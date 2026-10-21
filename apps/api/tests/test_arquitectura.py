@@ -54,6 +54,7 @@ def test_los_contratos_pasan_en_el_arbol_actual() -> None:
         ("perfil/dominio/_prohibido.py", "import sqlalchemy", "dominio-puro"),
         ("catalogo/dominio/_prohibido.py", "import fivequestions.catalogo.aplicacion", "capas"),
         ("shared/_prohibido.py", "import fivequestions.perfil", "shared-independiente"),
+        ("vocabulario.py", "import fivequestions.catalogo", "vocabulario-puro"),
     ],
 )
 def test_un_import_prohibido_rompe_su_contrato(
@@ -61,7 +62,9 @@ def test_un_import_prohibido_rompe_su_contrato(
 ) -> None:
     copia = tmp_path / "src" / "fivequestions"
     shutil.copytree(PAQUETE, copia, ignore=shutil.ignore_patterns("__pycache__"))
-    (copia / archivo).write_text(f"{import_prohibido}\n", encoding="utf-8")
+    destino = copia / archivo
+    previo = destino.read_text(encoding="utf-8") if destino.exists() else ""
+    destino.write_text(f"{previo}\n{import_prohibido}\n", encoding="utf-8")
 
     resultado = _lint_imports(tmp_path / "src")
 
