@@ -1,0 +1,58 @@
+{
+  "id": "HD-FQ-SRC-001",
+  "statement": "Nada se inventa: lo que no está en los documentos fuente se abre como issue con la etiqueta 'pregunta' y se sigue con lo que no dependa de esa respuesta. Los datos que no son de ejemplo requieren la fuente que indique el dueño.",
+  "level": "MUST",
+  "scope": {
+    "repositories": [
+      "VECTORG99/FiveQuestions"
+    ],
+    "tasks": [
+      "planificacion",
+      "backend",
+      "frontend",
+      "datos",
+      "docs"
+    ],
+    "roles": [
+      "agente"
+    ],
+    "files": [
+      "**"
+    ],
+    "tools": [
+      "*"
+    ],
+    "environments": [
+      "local"
+    ]
+  },
+  "authority": {
+    "source": "Plan del dueño (regla de fuentes); ADEV.md regla 10",
+    "level": "user"
+  },
+  "precedence": {
+    "authorityRank": 2,
+    "priority": 90,
+    "tieBreaker": "narrower-scope"
+  },
+  "rationale": "Un supuesto no verificado que se convierte en código o en dato es un defecto difícil de detectar.",
+  "exceptions": [],
+  "evidence": {
+    "requirements": [
+      "Issue 'pregunta' enlazado desde el issue o el PR afectado"
+    ],
+    "retention": "repository-record"
+  },
+  "owner": {
+    "role": "dueño del repositorio",
+    "reviewer": "revisor humano del PR"
+  },
+  "review": {
+    "trigger": "Nuevos documentos fuente o cambio de alcance",
+    "dueOn": "2027-04-30"
+  },
+  "expiry": {
+    "expiresOn": "2027-10-31",
+    "action": "review"
+  }
+}
