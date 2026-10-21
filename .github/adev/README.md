@@ -80,7 +80,7 @@ Los comandos de red, las pruebas y los gates corren sin TTY interactivo: stdin c
 
 ## Upstream y licencia
 
-- Upstream fijado: `scanalesespinoza/adev` en el commit `82bf9d8` (23-ago-2026); el detalle está en [`upstream.json`](upstream.json).
+- Upstream fijado: `scanalesespinoza/adev` en el commit `82bf9d8533121b2f7e95af8dead1780fd9155673` (23-ago-2026); el detalle está en [`upstream.json`](upstream.json).
 - Espejos sin ediciones locales: `ADEV.md`, `policy-schema.json`, `fixtures/` y `LICENSE-ADEV`. `validar_harness.py` compara su sha256.
 - Derivados, traducidos y adaptados: [`skills/fq-inspeccion/SKILL.md`](skills/fq-inspeccion/SKILL.md) (de `adev-read-only-inspection`) y la estructura de `expectativas.md` y de `skills/fq-ciclo-issue/SKILL.md` (de las plantillas de Hardness).
 - Esos archivos se distribuyen bajo Apache-2.0 ([`LICENSE-ADEV`](LICENSE-ADEV)). El resto del repositorio: todos los derechos reservados.

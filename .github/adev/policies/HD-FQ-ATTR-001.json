@@ -39,7 +39,7 @@
   "rationale": "La autoría y la responsabilidad del repositorio son del dueño.",
   "exceptions": [
     {
-      "condition": "Archivos del harness que definen y prueban los patrones de detección (.github/adev/**)",
+      "condition": "Scripts del harness que definen y prueban los patrones de detección (.github/adev/scripts/**)",
       "disposition": "not-applicable"
     }
   ],

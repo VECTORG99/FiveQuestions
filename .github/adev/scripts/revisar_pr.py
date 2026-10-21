@@ -67,7 +67,8 @@ RUTAS_CON_APROBACION = (
 )
 MANIFIESTOS = ("pyproject.toml", "requirements", "package.json", "uv.lock", "poetry.lock",
                "package-lock.json", "pnpm-lock.yaml", "yarn.lock")
-EXCLUIDOS_DE_ATRIBUCION = (".github/adev/",)
+# Solo los scripts del harness, que definen y prueban los patrones; el resto de .github/adev se revisa.
+EXCLUIDOS_DE_ATRIBUCION = (".github/adev/scripts/",)
 # Formatos binarios: su contenido no se escanea (sí su nombre y su estado).
 EXT_BINARIAS = (".pdf", ".xlsx", ".xls", ".docx", ".pptx", ".png", ".jpg", ".jpeg", ".gif", ".webp",
                 ".ico", ".svgz", ".woff", ".woff2", ".ttf", ".otf", ".zip", ".gz", ".tgz")

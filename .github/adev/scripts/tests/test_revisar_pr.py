@@ -73,9 +73,10 @@ def test_texto_legitimo_no_es_atribucion():
         assert not hallazgos_atribucion(texto), texto
 
 
-def test_harness_puede_documentar_los_patrones():
-    lineas = {".github/adev/policies/HD-FQ-ATTR-001.json": [f"Generado con {IA_NOMBRE}"]}
-    assert not fallas(pr(lineas=lineas))
+def test_solo_los_scripts_del_harness_pueden_contener_los_patrones():
+    assert not fallas(pr(lineas={".github/adev/scripts/revisar_pr.py": [f"Generado con {IA_NOMBRE}"]}))
+    assert fallas(pr(lineas={".github/adev/policies/HD-FQ-ATTR-001.json": [f"Generado con {IA_NOMBRE}"]}))
+    assert fallas(pr(lineas={".github/adev/README.md": [f"Escrito por {IA_NOMBRE}"]}))
 
 
 def test_secretos_en_lineas_agregadas_fallan():
