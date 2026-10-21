@@ -39,8 +39,7 @@ infra/      Docker Compose y configuración de GitHub como código
 ## Cómo se trabaja
 
 - Doctrina: [A-Dev](https://github.com/scanalesespinoza/adev), con su espejo en [`ADEV.md`](ADEV.md).
-- Harness: [`.github/adev/`](.github/adev), con las políticas del proyecto y el check «Harness A-Dev».
-- Guía para agentes y forma de trabajo: [`AGENTS.md`](AGENTS.md).
+- Harness: [`.github/adev/`](.github/adev), con las políticas del proyecto y el check «Harness A-Dev». Su [README](.github/adev/README.md) es la entrada para agentes: orden de lectura, precedencia y forma de trabajo.
 - Un issue por tarea, una rama `tipo/numero-descripcion` por issue y un PR con `Closes #N`. `main` está protegida: todo entra por PR con la CI en verde y el merge lo decide una persona.
 
 Las instrucciones para levantar y probar el proyecto llegan con F1 ([#9](https://github.com/VECTORG99/FiveQuestions/issues/9)) y se completan en F7 ([#41](https://github.com/VECTORG99/FiveQuestions/issues/41)).
