@@ -4,6 +4,29 @@ Web de FiveQuestions en Next.js (App Router) con TypeScript (ADR-04): una sola a
 
 Consume la API real a través de un cliente tipado que se genera desde el contrato OpenAPI publicado en `docs/api`. El código del producto no lleva datos simulados (HD-FQ-TEST-001).
 
+## Desarrollo local
+
+Requisitos: Node.js 20.9 o superior. Desde `apps/web`:
+
+```bash
+npm ci                                            # dependencias fijadas en package-lock.json
+export NEXT_PUBLIC_API_URL=http://127.0.0.1:8000  # la API real (ver apps/api/README.md)
+npm run dev                                       # http://localhost:3000
+```
+
+`NEXT_PUBLIC_API_URL` se incorpora al compilar: para un build distinto hay que recompilar.
+
+## Calidad
+
+```bash
+npm run lint        # ESLint con las reglas de Next.js (core web vitals y TypeScript), sin advertencias
+npm run typecheck   # tsc --noEmit en modo estricto
+npm test            # Vitest
+npm run build       # build de producción (salida standalone para el contenedor)
+```
+
+ESLint queda en la serie 9 porque los plugins de `eslint-config-next` (react, import y jsx-a11y) todavía no declaran soporte para ESLint 10.
+
 ## Plan
 
 | Issue | Qué agrega |
