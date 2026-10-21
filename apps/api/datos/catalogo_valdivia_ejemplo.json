@@ -1,0 +1,865 @@
+{
+  "_nota": "Catálogo de EJEMPLO para desarrollo, pruebas y e2e. No usar como datos reales (#12).",
+  "destinos": [
+    {
+      "id": "valdivia",
+      "nombre": "Valdivia"
+    }
+  ],
+  "servicios": [
+    {
+      "id": "vdv-mercado-fluvial",
+      "destino": "valdivia",
+      "tipo": "atractivo",
+      "nombre": "Mercado Fluvial y costanera",
+      "descripcion": "Productos del río y lobos marinos, a pie desde el centro.",
+      "zona": "Centro",
+      "latitud": -39.8139,
+      "longitud": -73.2486,
+      "precio_por_persona": 0,
+      "capacidad_min": 1,
+      "capacidad_max": 200,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "comida-y-cerveza",
+        "rio-y-navegacion"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja",
+        "trabajo-y-tiempo-libre"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-jardin-botanico",
+      "destino": "valdivia",
+      "tipo": "atractivo",
+      "nombre": "Jardín Botánico, Isla Teja",
+      "descripcion": "Senderos entre bosque nativo, al otro lado del río.",
+      "zona": "Isla Teja",
+      "latitud": -39.8069,
+      "longitud": -73.254,
+      "precio_por_persona": 3000,
+      "capacidad_min": 1,
+      "capacidad_max": 60,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-museo-historico",
+      "destino": "valdivia",
+      "tipo": "atractivo",
+      "nombre": "Museo Histórico y Antropológico, Isla Teja",
+      "descripcion": "La casa Anwandter y la historia de la ciudad.",
+      "zona": "Isla Teja",
+      "latitud": -39.809,
+      "longitud": -73.252,
+      "precio_por_persona": 2500,
+      "capacidad_min": 1,
+      "capacidad_max": 40,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "trabajo-y-tiempo-libre"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-museo-arte-contemporaneo",
+      "destino": "valdivia",
+      "tipo": "atractivo",
+      "nombre": "Museo de Arte Contemporáneo, Isla Teja",
+      "descripcion": "Arte actual en una antigua cervecería junto al río.",
+      "zona": "Isla Teja",
+      "latitud": -39.8095,
+      "longitud": -73.2535,
+      "precio_por_persona": 2000,
+      "capacidad_min": 1,
+      "capacidad_max": 50,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "trabajo-y-tiempo-libre",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-torreon-los-canelos",
+      "destino": "valdivia",
+      "tipo": "atractivo",
+      "nombre": "Torreón Los Canelos",
+      "descripcion": "Torreón defensivo del siglo XVIII en pleno centro.",
+      "zona": "Centro",
+      "latitud": -39.8167,
+      "longitud": -73.241,
+      "precio_por_persona": 0,
+      "capacidad_min": 1,
+      "capacidad_max": 100,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "trabajo-y-tiempo-libre",
+        "descansar"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-barrio-general-lagos",
+      "destino": "valdivia",
+      "tipo": "atractivo",
+      "nombre": "Calle General Lagos y sus casonas",
+      "descripcion": "Barrio de casonas del siglo XIX para recorrer a pie.",
+      "zona": "Centro",
+      "latitud": -39.8215,
+      "longitud": -73.239,
+      "precio_por_persona": 0,
+      "capacidad_min": 1,
+      "capacidad_max": 100,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "escapada-en-pareja",
+        "trabajo-y-tiempo-libre"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-paseo-en-bote",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Paseo en bote por el río Valdivia",
+      "descripcion": "Navegación por los ríos Valdivia y Cruces hacia el santuario de la naturaleza.",
+      "zona": "Centro",
+      "latitud": -39.8131,
+      "longitud": -73.2482,
+      "precio_por_persona": 25000,
+      "capacidad_min": 2,
+      "capacidad_max": 40,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "rio-y-navegacion",
+        "naturaleza"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-bicicleta-costanera",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Bicicleta por la costanera e Isla Teja",
+      "descripcion": "Ruta plana de 12 km con arriendo de bicicleta.",
+      "zona": "Centro",
+      "latitud": -39.815,
+      "longitud": -73.246,
+      "precio_por_persona": 8000,
+      "capacidad_min": 1,
+      "capacidad_max": 20,
+      "intensidad": "media",
+      "accesible": false,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "rio-y-navegacion"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "trabajo-y-tiempo-libre"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-recorrido-cervecero",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Recorrido cervecero en Torobayo",
+      "descripcion": "Visita guiada a una cervecería artesanal con degustación, solo para mayores de 18.",
+      "zona": "Torobayo",
+      "latitud": -39.833,
+      "longitud": -73.288,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 30,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [
+        "gluten"
+      ],
+      "opciones_sin": [],
+      "categorias": [
+        "comida-y-cerveza"
+      ],
+      "motivos": [
+        "escapada-en-pareja",
+        "trabajo-y-tiempo-libre",
+        "descansar"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-kayak-rio-cruces",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Kayak en el río Cruces",
+      "descripcion": "Remada guiada por los humedales; pide buena condición física.",
+      "zona": "Humedales del río Cruces",
+      "latitud": -39.76,
+      "longitud": -73.24,
+      "precio_por_persona": 30000,
+      "capacidad_min": 2,
+      "capacidad_max": 8,
+      "intensidad": "alta",
+      "accesible": false,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "rio-y-navegacion",
+        "naturaleza"
+      ],
+      "motivos": [
+        "aventura"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-fuerte-de-niebla",
+      "destino": "valdivia",
+      "tipo": "atractivo",
+      "nombre": "Fuerte de Niebla",
+      "descripcion": "Fuerte colonial con vista a la bahía de Corral.",
+      "zona": "Niebla y la costa",
+      "latitud": -39.871,
+      "longitud": -73.4,
+      "precio_por_persona": 2000,
+      "capacidad_min": 1,
+      "capacidad_max": 80,
+      "intensidad": "baja",
+      "accesible": false,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "familia-con-ninos",
+        "descansar",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-navegacion-a-corral",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Navegación de Niebla a Corral",
+      "descripcion": "Cruce en bote de la bahía hasta Corral y su castillo.",
+      "zona": "Niebla y la costa",
+      "latitud": -39.8735,
+      "longitud": -73.399,
+      "precio_por_persona": 8000,
+      "capacidad_min": 1,
+      "capacidad_max": 60,
+      "intensidad": "baja",
+      "accesible": false,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "rio-y-navegacion",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "familia-con-ninos",
+        "aventura",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-playa-los-molinos",
+      "destino": "valdivia",
+      "tipo": "atractivo",
+      "nombre": "Playa Los Molinos",
+      "descripcion": "Playa y roqueríos camino a la costa.",
+      "zona": "Niebla y la costa",
+      "latitud": -39.856,
+      "longitud": -73.393,
+      "precio_por_persona": 0,
+      "capacidad_min": 1,
+      "capacidad_max": 200,
+      "intensidad": "baja",
+      "accesible": false,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-parque-oncol",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Parque Oncol",
+      "descripcion": "Selva valdiviana y miradores al mar.",
+      "zona": "Oncol y Curiñanco",
+      "latitud": -39.7005,
+      "longitud": -73.307,
+      "precio_por_persona": 6000,
+      "capacidad_min": 1,
+      "capacidad_max": 40,
+      "intensidad": "media",
+      "accesible": false,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "descansar"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-sendero-curinanco",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Sendero del bosque costero de Curiñanco",
+      "descripcion": "Bosque costero y miradores al Pacífico, con un ascenso exigente.",
+      "zona": "Oncol y Curiñanco",
+      "latitud": -39.736,
+      "longitud": -73.386,
+      "precio_por_persona": 0,
+      "capacidad_min": 1,
+      "capacidad_max": 30,
+      "intensidad": "alta",
+      "accesible": false,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza"
+      ],
+      "motivos": [
+        "aventura"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-canopy-oncol",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Canopy en el bosque valdiviano",
+      "descripcion": "Recorrido de tirolesas entre árboles nativos.",
+      "zona": "Oncol y Curiñanco",
+      "latitud": -39.704,
+      "longitud": -73.31,
+      "precio_por_persona": 22000,
+      "capacidad_min": 1,
+      "capacidad_max": 10,
+      "intensidad": "alta",
+      "accesible": false,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza"
+      ],
+      "motivos": [
+        "aventura"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-almuerzo-costanera",
+      "destino": "valdivia",
+      "tipo": "gastronomia",
+      "nombre": "Almuerzo en la costanera (restaurante de ejemplo)",
+      "descripcion": "Cocina del sur frente al río.",
+      "zona": "Centro",
+      "latitud": -39.8136,
+      "longitud": -73.2477,
+      "precio_por_persona": 16000,
+      "capacidad_min": 1,
+      "capacidad_max": 60,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [
+        "gluten",
+        "crustaceos-y-mariscos",
+        "pescado",
+        "leche",
+        "huevo"
+      ],
+      "opciones_sin": [
+        "gluten",
+        "crustaceos-y-mariscos"
+      ],
+      "categorias": [
+        "comida-y-cerveza"
+      ],
+      "motivos": [
+        "descansar",
+        "escapada-en-pareja",
+        "familia-con-ninos",
+        "trabajo-y-tiempo-libre"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-cocineria-del-mercado",
+      "destino": "valdivia",
+      "tipo": "gastronomia",
+      "nombre": "Cocinería del mercado (ejemplo)",
+      "descripcion": "Platos del día con productos del río.",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.249,
+      "precio_por_persona": 9000,
+      "capacidad_min": 1,
+      "capacidad_max": 30,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [
+        "gluten",
+        "crustaceos-y-mariscos",
+        "pescado",
+        "huevo"
+      ],
+      "opciones_sin": [],
+      "categorias": [
+        "comida-y-cerveza"
+      ],
+      "motivos": [
+        "trabajo-y-tiempo-libre",
+        "aventura"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-picada-familiar",
+      "destino": "valdivia",
+      "tipo": "gastronomia",
+      "nombre": "Picada familiar del centro (ejemplo)",
+      "descripcion": "Comida casera con menú infantil.",
+      "zona": "Centro",
+      "latitud": -39.818,
+      "longitud": -73.243,
+      "precio_por_persona": 11000,
+      "capacidad_min": 1,
+      "capacidad_max": 80,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [
+        "gluten",
+        "leche",
+        "huevo"
+      ],
+      "opciones_sin": [
+        "gluten",
+        "leche",
+        "huevo"
+      ],
+      "categorias": [
+        "comida-y-cerveza"
+      ],
+      "motivos": [
+        "familia-con-ninos",
+        "descansar"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-cocina-vegetariana",
+      "destino": "valdivia",
+      "tipo": "gastronomia",
+      "nombre": "Cocina vegetariana del centro (ejemplo)",
+      "descripcion": "Platos de temporada sin carne.",
+      "zona": "Centro",
+      "latitud": -39.8195,
+      "longitud": -73.2405,
+      "precio_por_persona": 12000,
+      "capacidad_min": 1,
+      "capacidad_max": 30,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [
+        "soya",
+        "gluten",
+        "frutos-secos"
+      ],
+      "opciones_sin": [
+        "gluten",
+        "frutos-secos"
+      ],
+      "categorias": [
+        "comida-y-cerveza"
+      ],
+      "motivos": [
+        "descansar",
+        "trabajo-y-tiempo-libre"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-cafe-isla-teja",
+      "destino": "valdivia",
+      "tipo": "gastronomia",
+      "nombre": "Café y repostería en Isla Teja (ejemplo)",
+      "descripcion": "Kuchen y café de grano junto al campus.",
+      "zona": "Isla Teja",
+      "latitud": -39.808,
+      "longitud": -73.2525,
+      "precio_por_persona": 8000,
+      "capacidad_min": 1,
+      "capacidad_max": 25,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [
+        "gluten",
+        "leche",
+        "huevo",
+        "frutos-secos"
+      ],
+      "opciones_sin": [
+        "gluten",
+        "leche"
+      ],
+      "categorias": [
+        "comida-y-cerveza"
+      ],
+      "motivos": [
+        "descansar",
+        "escapada-en-pareja",
+        "trabajo-y-tiempo-libre"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-restaurante-cervecero",
+      "destino": "valdivia",
+      "tipo": "gastronomia",
+      "nombre": "Restaurante cervecero en Torobayo (ejemplo)",
+      "descripcion": "Cocina alemana del sur junto a la cervecería.",
+      "zona": "Torobayo",
+      "latitud": -39.8335,
+      "longitud": -73.2875,
+      "precio_por_persona": 20000,
+      "capacidad_min": 1,
+      "capacidad_max": 100,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [
+        "gluten",
+        "crustaceos-y-mariscos",
+        "leche"
+      ],
+      "opciones_sin": [
+        "crustaceos-y-mariscos"
+      ],
+      "categorias": [
+        "comida-y-cerveza"
+      ],
+      "motivos": [
+        "escapada-en-pareja",
+        "trabajo-y-tiempo-libre",
+        "aventura"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-almuerzo-en-niebla",
+      "destino": "valdivia",
+      "tipo": "gastronomia",
+      "nombre": "Almuerzo en Niebla (restaurante de ejemplo)",
+      "descripcion": "Pescados y mariscos frente a la bahía.",
+      "zona": "Niebla y la costa",
+      "latitud": -39.8725,
+      "longitud": -73.398,
+      "precio_por_persona": 15000,
+      "capacidad_min": 1,
+      "capacidad_max": 50,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [
+        "gluten",
+        "crustaceos-y-mariscos",
+        "pescado"
+      ],
+      "opciones_sin": [
+        "gluten"
+      ],
+      "categorias": [
+        "comida-y-cerveza"
+      ],
+      "motivos": [
+        "familia-con-ninos",
+        "descansar",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-almuerzo-campestre-oncol",
+      "destino": "valdivia",
+      "tipo": "gastronomia",
+      "nombre": "Almuerzo campestre camino a Oncol (ejemplo)",
+      "descripcion": "Asado y ensaladas de huerta.",
+      "zona": "Oncol y Curiñanco",
+      "latitud": -39.708,
+      "longitud": -73.3,
+      "precio_por_persona": 13000,
+      "capacidad_min": 1,
+      "capacidad_max": 40,
+      "intensidad": "baja",
+      "accesible": false,
+      "alergenos": [
+        "gluten",
+        "leche"
+      ],
+      "opciones_sin": [
+        "gluten"
+      ],
+      "categorias": [
+        "comida-y-cerveza",
+        "naturaleza"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-hostal-centro",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "Hostal de ejemplo en el centro",
+      "descripcion": "Habitaciones compartidas o privadas cerca de la costanera.",
+      "zona": "Centro",
+      "latitud": -39.816,
+      "longitud": -73.2445,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 4,
+      "intensidad": "baja",
+      "accesible": false,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [],
+      "motivos": [
+        "trabajo-y-tiempo-libre",
+        "aventura",
+        "descansar"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-hotel-costanera",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "Hotel de ejemplo en la costanera",
+      "descripcion": "Hotel con vista al río y ascensor.",
+      "zona": "Centro",
+      "latitud": -39.8128,
+      "longitud": -73.247,
+      "precio_por_persona": 45000,
+      "capacidad_min": 1,
+      "capacidad_max": 4,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [],
+      "motivos": [
+        "descansar",
+        "escapada-en-pareja",
+        "trabajo-y-tiempo-libre"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-departamento-isla-teja",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "Departamento de ejemplo en Isla Teja",
+      "descripcion": "Departamento con cocina para familias, en primer piso.",
+      "zona": "Isla Teja",
+      "latitud": -39.8075,
+      "longitud": -73.2545,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [],
+      "motivos": [
+        "familia-con-ninos",
+        "trabajo-y-tiempo-libre",
+        "descansar"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-casa-para-grupos",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "Casa de ejemplo para grupos grandes",
+      "descripcion": "Casa de cinco dormitorios cerca del centro.",
+      "zona": "Centro",
+      "latitud": -39.8205,
+      "longitud": -73.242,
+      "precio_por_persona": 20000,
+      "capacidad_min": 6,
+      "capacidad_max": 12,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [],
+      "motivos": [
+        "familia-con-ninos",
+        "aventura",
+        "trabajo-y-tiempo-libre"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-cabanas-niebla",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "Cabañas de ejemplo en Niebla",
+      "descripcion": "Cabañas entre árboles, a pasos de la playa.",
+      "zona": "Niebla y la costa",
+      "latitud": -39.865,
+      "longitud": -73.395,
+      "precio_por_persona": 22000,
+      "capacidad_min": 2,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": false,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza"
+      ],
+      "motivos": [
+        "familia-con-ninos",
+        "descansar",
+        "aventura",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    },
+    {
+      "id": "vdv-camping-oncol",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "Camping de ejemplo cerca de Oncol",
+      "descripcion": "Sitios de camping con baños y agua caliente.",
+      "zona": "Oncol y Curiñanco",
+      "latitud": -39.702,
+      "longitud": -73.305,
+      "precio_por_persona": 7000,
+      "capacidad_min": 1,
+      "capacidad_max": 8,
+      "intensidad": "media",
+      "accesible": false,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza"
+      ],
+      "motivos": [
+        "aventura"
+      ],
+      "es_ejemplo": true,
+      "fuente": "Datos de ejemplo del MVP (#15): precios, capacidades y alérgenos ilustrativos, no verificados. Los datos reales esperan la fuente que defina #12."
+    }
+  ]
+}
