@@ -74,6 +74,13 @@ def base_vacia() -> Iterator[str]:
         _borrar_base(nombre)
 
 
+@pytest.fixture
+def base_migrada(base_vacia: str) -> str:
+    """Una base recién creada y con todas las migraciones, solo para esta prueba."""
+    command.upgrade(config_alembic(base_vacia), "head")
+    return base_vacia
+
+
 @pytest.fixture(scope="session")
 def url_base() -> Iterator[str]:
     """Una base con todas las migraciones aplicadas, compartida por la sesión de pruebas."""

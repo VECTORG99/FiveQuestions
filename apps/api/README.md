@@ -56,6 +56,21 @@ Las pruebas de integración (`-m integracion`) crean una base temporal vacía en
 
 Cada solicitud deja una línea JSON en stdout con `request_id`, método, ruta, estado y duración (ERR-02). El `request_id` se devuelve en la cabecera `X-Request-ID`; si la solicitud trae uno seguro, se reusa. Nunca se registran cuerpos ni cadenas de consulta.
 
+## Catálogo
+
+El catálogo se carga desde JSON o CSV con `fq-catalogo`. Valida cada servicio y, si una fila falla, no escribe nada e informa fila, campo y motivo. Volver a cargar un archivo actualiza los servicios por su `id`, sin duplicarlos.
+
+```bash
+uv run fq-catalogo cargar datos/catalogo_valdivia_ejemplo.json
+uv run fq-catalogo cargar mi_catalogo.csv --destino valdivia=Valdivia
+```
+
+- `datos/catalogo_valdivia_ejemplo.json` es una semilla de **datos de ejemplo**: precios, capacidades y alérgenos ilustrativos y no verificados. Cada servicio lleva `es_ejemplo: true`, y los datos reales esperan la fuente que defina [#12](https://github.com/VECTORG99/FiveQuestions/issues/12).
+- Obligatorios: `id`, `destino`, `tipo`, `nombre`, `zona`, `latitud`, `longitud`, `precio_por_persona` (0 si es sin costo; en alojamiento, por persona y noche), `capacidad_min`, `capacidad_max`, `intensidad`, `accesible`, `alergenos`, `es_ejemplo` y `fuente`.
+- Opcionales: `descripcion`, `opciones_sin`, `categorias` (alternativas de P3) y `motivos` (alternativas de P5).
+- En CSV hay una fila por servicio, con esos encabezados. Las listas se separan con `|`, y `ninguno` declara de forma explícita que no hay alérgenos: una celda vacía se rechaza.
+- El destino es un dato: agregar otra ciudad es cargar sus servicios con otro `destino`, sin cambiar código.
+
 ## Plan
 
 El esqueleto con `/health` llega en F1 ([#7](https://github.com/VECTORG99/FiveQuestions/issues/7)); el catálogo en F2, el cuestionario y el perfil en F3, el motor en F4 y el itinerario en F5.
