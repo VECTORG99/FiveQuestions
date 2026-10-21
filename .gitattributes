@@ -1,0 +1,9 @@
+# Fin de línea LF en todo el repositorio, también en clones de Windows.
+* text=auto eol=lf
+
+# Documentos fuente y recursos binarios: sin conversión ni diff de texto.
+*.pdf binary
+*.xlsx binary
+*.png binary
+*.jpg binary
+*.woff2 binary

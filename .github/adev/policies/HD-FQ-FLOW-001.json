@@ -1,0 +1,64 @@
+{
+  "id": "HD-FQ-FLOW-001",
+  "statement": "Cada issue se entrega en su propia rama tipo/numero-descripcion (tipos: feat, fix, test, docs, chore y refactor) y en un único PR que lo enlaza con 'Closes #N', con título y commits en Conventional Commits y la CI en verde.",
+  "level": "MUST",
+  "scope": {
+    "repositories": [
+      "VECTORG99/FiveQuestions"
+    ],
+    "tasks": [
+      "commit",
+      "pull_request"
+    ],
+    "roles": [
+      "agente",
+      "desarrollador"
+    ],
+    "files": [
+      "**"
+    ],
+    "tools": [
+      "git",
+      "gh",
+      "github-actions"
+    ],
+    "environments": [
+      "local",
+      "ci"
+    ]
+  },
+  "authority": {
+    "source": "Plan del dueño (reglas de GitHub); ADEV.md reglas 1 a 3 y 48 a 50",
+    "level": "repository"
+  },
+  "precedence": {
+    "authorityRank": 3,
+    "priority": 90,
+    "tieBreaker": "narrower-scope"
+  },
+  "rationale": "Un objetivo por rama y por PR mantiene cada cambio revisable, trazable y reversible.",
+  "exceptions": [
+    {
+      "condition": "Commits de merge que crea 'Update branch' de GitHub",
+      "disposition": "not-applicable"
+    }
+  ],
+  "evidence": {
+    "requirements": [
+      "Check 'Harness A-Dev': rama, título, enlace al issue y commits"
+    ],
+    "retention": "repository-record"
+  },
+  "owner": {
+    "role": "dueño del repositorio",
+    "reviewer": "revisor humano del PR"
+  },
+  "review": {
+    "trigger": "Cambio en las reglas de GitHub del plan",
+    "dueOn": "2027-04-30"
+  },
+  "expiry": {
+    "expiresOn": "2027-10-31",
+    "action": "review"
+  }
+}

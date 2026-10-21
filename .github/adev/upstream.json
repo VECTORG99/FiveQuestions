@@ -1,0 +1,33 @@
+{
+  "repositorio": "https://github.com/scanalesespinoza/adev",
+  "commit": "82bf9d8533121b2f7e95af8dead1780fd9155673",
+  "fecha": "2026-08-23",
+  "licencia": "Apache-2.0 (texto en .github/adev/LICENSE-ADEV)",
+  "espejos": {
+    "ADEV.md": {
+      "origen": "ADEV.md",
+      "sha256": "e23e3002740263363227684451f922257020a2a5676231ae0bf2bc18e59329c6"
+    },
+    ".github/adev/policy-schema.json": {
+      "origen": "framework/hardness/policy-schema.json",
+      "sha256": "aa8adbf3763b215ad6dfecfde19dfcfa8644ee0b1abf9a2464562699309959f4"
+    },
+    ".github/adev/fixtures/valid-policy.json": {
+      "origen": "framework/hardness/fixtures/valid-policy.json",
+      "sha256": "f9829573fa7527790ae875948577be06aaa491b0e4043697e1fcac1846faf787"
+    },
+    ".github/adev/fixtures/invalid-policy-missing-owner.json": {
+      "origen": "framework/hardness/fixtures/invalid-policy-missing-owner.json",
+      "sha256": "14b5d005351a690cdb5c2385638f8b66c2668a6b95732030c3d2db36079d598a"
+    },
+    ".github/adev/LICENSE-ADEV": {
+      "origen": "LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    }
+  },
+  "derivados": {
+    ".github/adev/skills/fq-inspeccion/SKILL.md": "framework/hardness/skills/adev-read-only-inspection/SKILL.md, traducido y adaptado a FiveQuestions",
+    ".github/adev/skills/fq-ciclo-issue/SKILL.md": "estructura de framework/hardness/02-skill-contract-template.md",
+    ".github/adev/expectativas.md": "estructura de framework/hardness/03-human-expectations-contract.md y 04-action-risk-authority-model.md"
+  }
+}

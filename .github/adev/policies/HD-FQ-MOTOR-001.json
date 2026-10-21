@@ -1,0 +1,61 @@
+{
+  "id": "HD-FQ-MOTOR-001",
+  "statement": "Las restricciones duras (presupuesto, capacidad, salud y alérgenos) viven en código determinista; el LLM solo ordena y redacta sobre candidatos ya válidos, y si el validador rechaza su propuesta se entrega el plan heurístico.",
+  "level": "MUST",
+  "scope": {
+    "repositories": [
+      "VECTORG99/FiveQuestions"
+    ],
+    "tasks": [
+      "motor",
+      "itinerario"
+    ],
+    "roles": [
+      "agente",
+      "desarrollador"
+    ],
+    "files": [
+      "apps/api/**"
+    ],
+    "tools": [
+      "*"
+    ],
+    "environments": [
+      "local",
+      "ci",
+      "staging",
+      "produccion"
+    ]
+  },
+  "authority": {
+    "source": "ADR-02; arc42 §4, §5.2, §6.2 y §8.3",
+    "level": "repository"
+  },
+  "precedence": {
+    "authorityRank": 3,
+    "priority": 100,
+    "tieBreaker": "narrower-scope"
+  },
+  "rationale": "La meta de calidad número uno es que ninguna recomendación viole el presupuesto ni las restricciones de salud (arc42 §1.2).",
+  "exceptions": [],
+  "evidence": {
+    "requirements": [
+      "Pruebas por propiedades Q1, Q2 y Q3 con 0 violaciones en 1.000 perfiles o más",
+      "Prueba con un LLM falso que propone algo inválido y termina en el plan heurístico",
+      "Itinerario válido con el LLM apagado"
+    ],
+    "retention": "repository-record"
+  },
+  "owner": {
+    "role": "dueño del repositorio",
+    "reviewer": "revisor humano del PR"
+  },
+  "review": {
+    "trigger": "Cambio en ADR-02 o en las reglas RN-5Q-02 a RN-5Q-05",
+    "dueOn": "2027-04-30"
+  },
+  "expiry": {
+    "expiresOn": "2027-10-31",
+    "action": "review"
+  }
+}
