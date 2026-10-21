@@ -44,7 +44,7 @@ Si después de aplicar este orden queda un conflicto material, el agente se deti
 
 | ID | Autoridad | Qué exige | Cómo se verifica |
 |---|---|---|---|
-| HD-FQ-PRIV-001 | Seguridad (1) | P4 cifrada por campo, clave fuera de la base, nunca en un LLM, logs ni serializaciones; lecturas auditadas. | Prueba Q4 y pruebas de logs y payload (F3, F4). |
+| HD-FQ-PRIV-001 | Seguridad (1) | P4 cifrada por campo, clave fuera de la base, nunca en un LLM, logs ni errores; solo se serializa en la respuesta a su dueño; lecturas auditadas. | Prueba Q4 y pruebas de logs y payload (F3, F4). |
 | HD-FQ-SEC-001 | Seguridad (1) | Ningún secreto en el repo; `.env.example` solo con nombres. | Check del PR. |
 | HD-FQ-TEST-001 | Dueño (2) | APIs reales y probadas: integración contra PostgreSQL real, contrato OpenAPI sin deriva y e2e contra el stack. | CI desde F1. |
 | HD-FQ-GOV-001 | Dueño (2) | Aprobación del dueño para borrados ajenos, protecciones, dependencias pesadas, ADR y despliegue; merge delegado con revisión independiente. Sin auto-merge. | Aviso del check y revisión publicada en el PR antes del merge. |
@@ -71,9 +71,10 @@ El check no aprueba ni mergea: el merge sigue HD-FQ-GOV-001.
 ## Correrlo en local
 
 ```bash
-python -m pip install -r .github/adev/scripts/requirements.txt
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/true
+python -m pip install -r .github/adev/scripts/requirements.txt </dev/null
 python -m pytest -q .github/adev/scripts/tests </dev/null
-python .github/adev/scripts/validar_harness.py
+python .github/adev/scripts/validar_harness.py </dev/null
 ```
 
 Los comandos de red, las pruebas y los gates corren sin TTY interactivo: stdin cerrado (`</dev/null`), `GIT_TERMINAL_PROMPT=0` y `GIT_ASKPASS=/bin/true`. Ninguno debe pedir una contraseña en la terminal del dueño.

@@ -60,7 +60,14 @@ Inspeccionar el estado del proyecto y reportar lo pedido, las restricciones que 
 Al cerrar una fase con punto de control (HD-FQ-FASE-001):
 
 ```json
-{ "fase": "F<n>", "issues_cerrados": [], "criterios_cumplidos": [], "riesgos_nuevos": [], "preguntas_abiertas": [], "siguiente_paso_propuesto": "" }
+{
+  "fase": "F<n>",
+  "issues_cerrados": [],
+  "criterios_cumplidos": [],
+  "riesgos_nuevos": [],
+  "preguntas_abiertas": [],
+  "siguiente_paso_propuesto": ""
+}
 ```
 
 Los casos de evaluación están en [`evaluaciones.md`](evaluaciones.md).

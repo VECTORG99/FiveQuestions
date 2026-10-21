@@ -1,6 +1,6 @@
 {
   "id": "HD-FQ-PRIV-001",
-  "statement": "P4 (salud) se cifra a nivel de campo con una clave que vive fuera de la base de datos; nunca se envía a un LLM, nunca aparece en logs, mensajes de error ni serializaciones, y cada lectura queda auditada.",
+  "statement": "P4 (salud) se cifra a nivel de campo con una clave que vive fuera de la base de datos; nunca se envía a un LLM, nunca aparece en logs ni mensajes de error, nunca se serializa salvo en la respuesta a su dueño (quien tiene el token del perfil), y cada lectura queda auditada.",
   "level": "MUST",
   "scope": {
     "repositories": [
@@ -21,7 +21,8 @@
     ],
     "files": [
       "apps/api/**",
-      "infra/**"
+      "infra/**",
+      "apps/web/**"
     ],
     "tools": [
       "*"

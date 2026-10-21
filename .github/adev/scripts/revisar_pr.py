@@ -67,8 +67,10 @@ RUTAS_CON_APROBACION = (
 )
 MANIFIESTOS = ("pyproject.toml", "requirements", "package.json", "uv.lock", "poetry.lock",
                "package-lock.json", "pnpm-lock.yaml", "yarn.lock")
-# Solo los scripts del harness, que definen y prueban los patrones; el resto de .github/adev se revisa.
-EXCLUIDOS_DE_ATRIBUCION = (".github/adev/scripts/",)
+# Los scripts del harness, que definen y prueban los patrones, y los espejos del upstream, que no se editan aquí
+# (su sha256 lo verifica validar_harness.py). El resto de .github/adev se revisa.
+EXCLUIDOS_DE_ATRIBUCION = (".github/adev/scripts/", "ADEV.md", ".github/adev/LICENSE-ADEV", ".github/adev/policy-schema.json",
+                           ".github/adev/fixtures/")
 # Formatos binarios: su contenido no se escanea (sí su nombre y su estado).
 EXT_BINARIAS = (".pdf", ".xlsx", ".xls", ".docx", ".pptx", ".png", ".jpg", ".jpeg", ".gif", ".webp",
                 ".ico", ".svgz", ".woff", ".woff2", ".ttf", ".otf", ".zip", ".gz", ".tgz")
@@ -206,8 +208,11 @@ def resumen(resultados: list[Resultado]) -> str:
 
 def git(*args: str) -> str:
     # Los archivos que git no reconoce como binarios pueden traer bytes que no son UTF-8.
-    salida = subprocess.run(["git", *args], capture_output=True, check=True, stdin=subprocess.DEVNULL).stdout
-    return salida.decode("utf-8", errors="replace")
+    proceso = subprocess.run(["git", *args], capture_output=True, check=False, stdin=subprocess.DEVNULL)
+    if proceso.returncode != 0:
+        detalle = proceso.stderr.decode("utf-8", errors="replace").strip()
+        raise SystemExit(f"git {' '.join(args)} falló con código {proceso.returncode}: {detalle}")
+    return proceso.stdout.decode("utf-8", errors="replace")
 
 
 def recolectar_git(base: str) -> tuple[list[Commit], list[tuple[str, str]], dict[str, list[str]]]:
@@ -219,13 +224,19 @@ def recolectar_git(base: str) -> tuple[list[Commit], list[tuple[str, str]], dict
         if len(partes) >= 2:
             archivos.append((partes[0], partes[-1]))
     lineas: dict[str, list[str]] = {}
-    actual = None
+    actual: str | None = None
+    en_cabecera = False
     for linea in git("diff", "-U0", "--no-color", "--no-ext-diff", f"{base}...HEAD").splitlines():
-        if linea.startswith("+++ "):
+        if linea.startswith("diff --git "):
+            actual, en_cabecera = None, True
+        elif en_cabecera and linea.startswith("+++ "):
+            # Solo dentro de la cabecera: en un hunk, «+++» es una línea agregada que empieza con «++».
             actual = linea[6:] if linea.startswith("+++ b/") else None
             if actual and actual.lower().endswith(EXT_BINARIAS):
                 actual = None
-        elif actual and linea.startswith("+") and not linea.startswith("+++"):
+        elif linea.startswith("@@"):
+            en_cabecera = False
+        elif not en_cabecera and actual and linea.startswith("+"):
             lineas.setdefault(actual, []).append(linea[1:])
     return commits, archivos, lineas
 

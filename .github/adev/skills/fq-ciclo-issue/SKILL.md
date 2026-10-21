@@ -58,7 +58,14 @@ description: Entregar un issue del plan de FiveQuestions de punta a punta (rama,
 ## Reporte por issue
 
 ```json
-{ "issue": "#N", "estado": "hecho | en revisión | bloqueado", "pr": "#N", "pruebas": "x pasan / y total", "requerimientos_cubiertos": [], "notas": "" }
+{
+  "issue": "#N",
+  "estado": "hecho | en revisión | bloqueado",
+  "pr": "#N",
+  "pruebas": "x pasan / y total",
+  "requerimientos_cubiertos": [],
+  "notas": ""
+}
 ```
 
 ## Modos de falla

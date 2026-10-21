@@ -4,7 +4,7 @@ import json
 import shutil
 from pathlib import Path
 
-from validar_harness import raiz_por_defecto, validar
+from validar_harness import RANGO_POR_NIVEL, niveles_del_schema, raiz_por_defecto, validar
 
 RAIZ = raiz_por_defecto()
 
@@ -82,3 +82,18 @@ def test_politica_vencida_falla_y_revision_vencida_avisa():
     assert errores == [] and avisos  # pasó la revisión, no la expiración
     errores, _ = validar(RAIZ, hoy=dt.date(2027, 11, 1))
     assert any("expiró" in e for e in errores)
+
+
+def test_rango_por_nivel_cubre_los_niveles_del_schema():
+    schema = json.loads((RAIZ / ".github/adev/policy-schema.json").read_text(encoding="utf-8"))
+    assert niveles_del_schema(schema) == set(RANGO_POR_NIVEL)
+
+
+def test_una_politica_que_cita_otra_inexistente_falla(tmp_path):
+    repo = copia(tmp_path)
+    archivo = repo / ".github/adev/policies/HD-FQ-FASE-001.json"
+    politica = json.loads(archivo.read_text(encoding="utf-8"))
+    politica["rationale"] += " Ver HD-FQ-NOEXISTE-002."
+    archivo.write_text(json.dumps(politica, ensure_ascii=False), encoding="utf-8")
+    errores, _ = validar(repo)
+    assert any("HD-FQ-NOEXISTE-002" in e for e in errores)

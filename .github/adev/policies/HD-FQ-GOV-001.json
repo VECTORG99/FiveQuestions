@@ -1,6 +1,6 @@
 {
   "id": "HD-FQ-GOV-001",
-  "statement": "Requieren aprobación explícita del dueño: borrar ramas o archivos que el agente no creó, cambiar las protecciones del repositorio, agregar dependencias pesadas o servicios de pago, cualquier cambio a un ADR y desplegar. El merge a main lo hace el agente por delegación del dueño, solo con los checks requeridos en verde y una revisión independiente publicada en el PR, con cada hallazgo corregido o respondido. No se habilita auto-merge.",
+  "statement": "Requieren aprobación explícita del dueño: borrar ramas o archivos que el agente no creó, cambiar las protecciones del repositorio, agregar dependencias pesadas o servicios de pago, agregar o cambiar políticas del harness, cualquier cambio a un ADR y desplegar. El merge a main lo hace el agente por delegación del dueño, solo con los checks en verde y una revisión independiente publicada en el PR, con cada hallazgo corregido o respondido. No se habilita auto-merge.",
   "level": "MUST",
   "scope": {
     "repositories": [
@@ -21,7 +21,12 @@
       ".github/adev/**",
       ".github/workflows/**",
       "infra/github/**",
-      "ADEV.md"
+      "ADEV.md",
+      "**/package.json",
+      "**/package-lock.json",
+      "**/pyproject.toml",
+      "**/uv.lock",
+      "**/requirements*.txt"
     ],
     "tools": [
       "git",

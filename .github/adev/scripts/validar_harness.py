@@ -44,7 +44,12 @@ def raiz_por_defecto() -> Path:
 
 def errores_de_schema(validador: Draft7Validator, registro: Any) -> list[str]:
     return [f"{'/'.join(map(str, e.absolute_path)) or '(raíz)'}: {e.message}"
-            for e in sorted(validador.iter_errors(registro), key=lambda e: list(e.absolute_path))]
+            for e in sorted(validador.iter_errors(registro), key=lambda e: [str(p) for p in e.absolute_path])]
+
+
+def niveles_del_schema(schema: dict[str, Any]) -> set[str]:
+    """Niveles de autoridad que admite el schema del upstream (authority.level)."""
+    return set(schema["properties"]["authority"]["properties"]["level"]["enum"])
 
 
 def validar(raiz: Path, hoy: dt.date | None = None) -> tuple[list[str], list[str]]:
@@ -62,6 +67,8 @@ def validar(raiz: Path, hoy: dt.date | None = None) -> tuple[list[str], list[str
 
     schema = json.loads((adev / "policy-schema.json").read_text(encoding="utf-8"))
     validador = Draft7Validator(schema, format_checker=FormatChecker())
+    if niveles_del_schema(schema) != set(RANGO_POR_NIVEL):
+        errores.append("los niveles de autoridad del schema cambiaron: actualiza RANGO_POR_NIVEL en validar_harness.py")
 
     # 1. El validador detecta lo que debe detectar.
     valido = json.loads((adev / "fixtures" / "valid-policy.json").read_text(encoding="utf-8"))
@@ -128,6 +135,7 @@ def validar(raiz: Path, hoy: dt.date | None = None) -> tuple[list[str], list[str
     if not skills:
         errores.append("no hay skills en .github/adev/skills")
     citas: list[Path] = [raiz / d for d in DOCS_QUE_CITAN]
+    citas += sorted((adev / "policies").glob("*.json"))  # una política puede citar a otra
     for carpeta in skills:
         skill = carpeta / "SKILL.md"
         nombre = carpeta.relative_to(raiz).as_posix()

@@ -1,6 +1,8 @@
 """Pruebas del revisor de PR. Los secretos y las firmas de IA se arman en tiempo de
 ejecución para que el propio archivo no contenga los patrones que se detectan."""
 import subprocess
+
+import pytest
 from dataclasses import replace
 
 from revisar_pr import (Commit, DatosPR, archivo_prohibido, evaluar, hallazgos_atribucion, hallazgos_secretos,
@@ -139,3 +141,40 @@ def test_recolectar_git_tolera_binarios_y_bytes_que_no_son_utf8(tmp_path, monkey
     assert [c.mensaje.splitlines()[0] for c in commits] == ["docs: agrega documentos"]
     assert ("A", "informe.pdf") in archivos and "informe.pdf" not in lineas
     assert lineas["notas.md"][0] == "hola"
+
+
+def _repo_con_rama(tmp_path, monkeypatch, archivos):
+    def sh(*args):
+        subprocess.run(["git", "-c", "user.name=Prueba", "-c", "user.email=prueba@example.com", *args],
+                       cwd=tmp_path, check=True, capture_output=True, stdin=subprocess.DEVNULL)
+    sh("init", "-q", "-b", "main")
+    (tmp_path / "base.txt").write_text("base\n", encoding="utf-8")
+    sh("add", ".")
+    sh("commit", "-q", "-m", "chore: base")
+    sh("switch", "-q", "-c", "feat/1-algo")
+    for nombre, contenido in archivos.items():
+        (tmp_path / nombre).write_text(contenido, encoding="utf-8")
+    sh("add", ".")
+    sh("commit", "-q", "-m", "feat: algo")
+    monkeypatch.chdir(tmp_path)
+
+
+def test_una_linea_agregada_que_empieza_con_mas_se_escanea(tmp_path, monkeypatch):
+    token = "gh" + "p_" + "B" * 36
+    _repo_con_rama(tmp_path, monkeypatch, {"notas.md": f"++ {token}\nsigue\n", "otro.md": "hola\n"})
+
+    _, _, lineas = recolectar_git("main")
+
+    assert lineas["notas.md"] == [f"++ {token}", "sigue"]
+    assert lineas["otro.md"] == ["hola"]
+    assert hallazgos_secretos("\n".join(lineas["notas.md"]))
+
+
+def test_git_que_falla_explica_que_revision_falto(tmp_path, monkeypatch):
+    _repo_con_rama(tmp_path, monkeypatch, {"a.md": "a\n"})
+    with pytest.raises(SystemExit, match="origin/no-existe"):
+        recolectar_git("origin/no-existe")
+
+
+def test_los_espejos_del_upstream_no_se_escanean_por_atribucion():
+    assert not fallas(pr(lineas={"ADEV.md": [f"Generated with {IA_NOMBRE}"]}))
