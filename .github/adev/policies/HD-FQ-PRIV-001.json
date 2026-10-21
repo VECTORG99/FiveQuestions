@@ -1,0 +1,69 @@
+{
+  "id": "HD-FQ-PRIV-001",
+  "statement": "P4 (salud) se cifra a nivel de campo con una clave que vive fuera de la base de datos; nunca se envía a un LLM, nunca aparece en logs ni mensajes de error, nunca se serializa salvo en la respuesta a su dueño (quien tiene el token del perfil), y cada lectura queda auditada.",
+  "level": "MUST",
+  "scope": {
+    "repositories": [
+      "VECTORG99/FiveQuestions"
+    ],
+    "tasks": [
+      "perfil",
+      "motor",
+      "itinerario",
+      "logs",
+      "respaldos",
+      "llm"
+    ],
+    "roles": [
+      "agente",
+      "desarrollador",
+      "ci"
+    ],
+    "files": [
+      "apps/api/**",
+      "infra/**",
+      "apps/web/**"
+    ],
+    "tools": [
+      "*"
+    ],
+    "environments": [
+      "local",
+      "ci",
+      "staging",
+      "produccion"
+    ]
+  },
+  "authority": {
+    "source": "Ley 21.719 (datos de salud); ADR-03; arc42 §2 y §8.2",
+    "level": "safety"
+  },
+  "precedence": {
+    "authorityRank": 1,
+    "priority": 100,
+    "tieBreaker": "escalate"
+  },
+  "rationale": "Los datos de salud son sensibles por ley y Q4 exige que P4 sea ilegible sin la clave en el 100 % de los registros.",
+  "exceptions": [],
+  "evidence": {
+    "requirements": [
+      "Prueba Q4: leer la tabla sin la clave no revela P4",
+      "Prueba que captura logs y errores y no encuentra P4",
+      "Prueba sobre el payload del puerto LLM sin P4",
+      "Registro de auditoría por cada lectura de P4"
+    ],
+    "retention": "repository-record"
+  },
+  "owner": {
+    "role": "dueño del repositorio",
+    "reviewer": "revisor humano del PR"
+  },
+  "review": {
+    "trigger": "Cambio en la Ley 21.719 o en su vigencia, cambio en ADR-03 o incidente de privacidad",
+    "dueOn": "2027-04-30"
+  },
+  "expiry": {
+    "expiresOn": "2027-10-31",
+    "action": "review"
+  }
+}
