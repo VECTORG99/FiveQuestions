@@ -1,6 +1,6 @@
 {
   "id": "HD-FQ-FASE-001",
-  "statement": "Al cerrar una fase con punto de control humano (F0, F2, F3, F4, F6 y F7) el agente se detiene, entrega el reporte de fase y no empieza la siguiente sin aprobación. Tras dos intentos fallidos con el mismo error, etiqueta el issue como 'bloqueado' y explica lo que probó.",
+  "statement": "Al cerrar una fase con punto de control (F0, F2, F3, F4, F6 y F7) el agente publica el reporte de fase en el issue o PR de cierre y sigue con la fase siguiente, como indicó el dueño, salvo que esta dependa de una acción que requiere aprobación. Tras dos intentos fallidos con el mismo error, etiqueta el issue como 'bloqueado' y explica lo que probó.",
   "level": "MUST",
   "scope": {
     "repositories": [
@@ -24,7 +24,7 @@
     ]
   },
   "authority": {
-    "source": "Plan del dueño (forma de trabajo)",
+    "source": "Plan del dueño (forma de trabajo) e indicación del 21-oct-2026 de avanzar por todas las fases",
     "level": "user"
   },
   "precedence": {
@@ -32,7 +32,7 @@
     "priority": 90,
     "tieBreaker": "narrower-scope"
   },
-  "rationale": "Los puntos de control evitan acumular trabajo sobre decisiones no validadas y los bloqueos visibles evitan bucles.",
+  "rationale": "Los reportes de fase dejan visible qué se validó antes de construir encima, y los bloqueos visibles evitan bucles.",
   "exceptions": [],
   "evidence": {
     "requirements": [

@@ -14,15 +14,15 @@ description: Entregar un issue del plan de FiveQuestions de punta a punta (rama,
 ## Activación
 
 - **Se activa con**: «trabaja el issue #N», «sigue con la siguiente tarea de F<n>», o un issue del plan asignado.
-- **No se activa con**: mergear, cambiar un ADR, cambiar protecciones, desplegar, investigar sin implementar (usar `fq-inspeccion`) o trabajo que no tiene issue.
-- **Precondiciones**: el issue existe y tiene criterios verificables; sus dependencias («Depende de») están mergeadas; el árbol de trabajo está limpio; la fase anterior con punto de control está aprobada.
+- **No se activa con**: cambiar un ADR, cambiar protecciones, desplegar, investigar sin implementar (usar `fq-inspeccion`) o trabajo que no tiene issue.
+- **Precondiciones**: el issue existe y tiene criterios verificables; sus dependencias («Depende de») están mergeadas; el árbol de trabajo está limpio; el reporte de la fase anterior con punto de control está publicado.
 
 ## Contrato
 
 - **Entradas**: el número del issue.
 - **Salidas**: la rama `tipo/N-descripcion`, commits en Conventional Commits y en español, un PR con `Closes #N` y el reporte por issue.
 - **Herramientas**: git, gh y las herramientas locales del proyecto.
-- **Efectos**: R1 en el workspace. R3 autorizados por el ciclo: push de la rama del issue, abrir su PR y comentar o etiquetar el issue. Ningún otro efecto remoto.
+- **Efectos**: R1 en el workspace. R3 autorizados por el ciclo: push de la rama del issue, abrir su PR, comentar o etiquetar el issue, publicar la revisión y mergear con squash cuando se cumplen las condiciones de HD-FQ-GOV-001. Ningún otro efecto remoto.
 - **Invariantes**: `main` nunca recibe pushes; solo se tocan rutas del issue; nada de secretos ni de P4 fuera de su lugar; la terminal nunca pide credenciales: los comandos de red, las pruebas y los gates corren con stdin cerrado (`</dev/null`), `GIT_TERMINAL_PROMPT=0` y `GIT_ASKPASS=/bin/true`.
 - **Políticas**: HD-FQ-FLOW-001, HD-FQ-TEST-001, HD-FQ-SEC-001, HD-FQ-PRIV-001, HD-FQ-ATTR-001, HD-FQ-GOV-001, HD-FQ-SRC-001, HD-FQ-FASE-001 y HD-FQ-LANG-001; además HD-FQ-MOTOR-001 y HD-FQ-ARCH-001 según el área.
 
@@ -37,7 +37,10 @@ description: Entregar un issue del plan de FiveQuestions de punta a punta (rama,
 7. Hacer commits atómicos en Conventional Commits, en español y sin atribución.
 8. Hacer push de la rama y abrir el PR con la plantilla: `Closes #N`, qué cambia, cómo probarlo y requerimientos.
 9. Verificar los checks con `gh pr checks` y mover el issue a «En revisión».
-10. Reportar con el formato por issue. Si el issue cierra una fase con punto de control, entregar además el reporte de fase y detenerse.
+10. Pedir la revisión independiente a un segundo modelo con el diff, el issue y las políticas; verificar cada hallazgo, corregir los válidos con commits nuevos y responder los que no aplican.
+11. Publicar la revisión en el PR (`gh pr review N --comment`) con los hallazgos y cómo se resolvió cada uno, sin nombrar al modelo como autor (HD-FQ-ATTR-001).
+12. Con los checks en verde y la rama al día, mergear con squash y borrar la rama (`gh pr merge N --squash --delete-branch`); mover el issue a «Hecho».
+13. Reportar con el formato por issue. Si el issue cierra una fase con punto de control, publicar además el reporte de fase (HD-FQ-FASE-001) y seguir.
 
 ## Juicio, aprobaciones y detención
 

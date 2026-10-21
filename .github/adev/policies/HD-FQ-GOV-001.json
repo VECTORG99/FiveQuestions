@@ -1,6 +1,6 @@
 {
   "id": "HD-FQ-GOV-001",
-  "statement": "Requieren aprobación humana explícita: el merge a main, borrar ramas o archivos que el agente no creó, cambiar las protecciones del repositorio, agregar dependencias pesadas o servicios de pago y cualquier cambio a un ADR. No se habilita auto-merge.",
+  "statement": "Requieren aprobación explícita del dueño: borrar ramas o archivos que el agente no creó, cambiar las protecciones del repositorio, agregar dependencias pesadas o servicios de pago, cualquier cambio a un ADR y desplegar. El merge a main lo hace el agente por delegación del dueño, solo con los checks requeridos en verde y una revisión independiente publicada en el PR, con cada hallazgo corregido o respondido. No se habilita auto-merge.",
   "level": "MUST",
   "scope": {
     "repositories": [
@@ -34,7 +34,7 @@
     ]
   },
   "authority": {
-    "source": "Plan del dueño (acciones que requieren aprobación); prevalece sobre la regla 29 de ADEV.md",
+    "source": "Plan del dueño (acciones que requieren aprobación) y delegación de la revisión y el merge al agente (21-oct-2026); prevalece sobre la regla 29 de ADEV.md",
     "level": "user"
   },
   "precedence": {
@@ -51,17 +51,18 @@
   ],
   "evidence": {
     "requirements": [
-      "Aprobación registrada en el issue o el PR antes de la acción",
-      "Check 'Harness A-Dev' marca para revisión humana los cambios a docs/adr, .github/adev, .github/workflows, ADEV.md, infra/github y manifiestos de dependencias"
+      "Aprobación del dueño registrada en el issue o el PR antes de cada acción que la requiere",
+      "Revisión independiente publicada en el PR antes del merge, con cada hallazgo corregido o respondido",
+      "Check 'Harness A-Dev' marca los cambios a docs/adr, .github/adev, .github/workflows, ADEV.md, infra/github y manifiestos de dependencias"
     ],
     "retention": "repository-record"
   },
   "owner": {
     "role": "dueño del repositorio",
-    "reviewer": "revisor humano del PR"
+    "reviewer": "revisión independiente del PR, delegada por el dueño"
   },
   "review": {
-    "trigger": "Cambio en la forma de trabajo del plan",
+    "trigger": "Cambio en la forma de trabajo del plan o un segundo integrante en el repositorio",
     "dueOn": "2027-04-30"
   },
   "expiry": {

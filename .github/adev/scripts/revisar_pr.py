@@ -8,7 +8,7 @@ Evalúa título, cuerpo, rama, commits y diff del PR:
   enlaces a sesiones de agentes ni agentes como autores.
 - HD-FQ-SEC-001: sin archivos .env, claves ni secretos en las líneas agregadas, y
   .env.example solo con nombres de variables.
-- HD-FQ-GOV-001: avisa qué rutas requieren aprobación humana explícita.
+- HD-FQ-GOV-001: avisa qué rutas exigen una revisión explícita antes del merge.
 - Trazabilidad y plantilla (SHOULD): requerimientos citados y secciones del PR.
 
 Las violaciones MUST hacen fallar el check; lo demás solo se informa. El resumen se
@@ -169,7 +169,7 @@ def evaluar(pr: DatosPR) -> list[Resultado]:
     r.append(Resultado("HD-FQ-SEC-001", "MUST", not secretos,
                        "sin secretos ni archivos sensibles" if not secretos else "; ".join(secretos)))
 
-    # HD-FQ-GOV-001 (aviso: lo decide una persona al mergear)
+    # HD-FQ-GOV-001 (aviso: lo resuelve la revisión antes del merge)
     rutas = [ruta for _, ruta in pr.archivos]
     sensibles = sorted({motivo for ruta in rutas for prefijo, motivo in RUTAS_CON_APROBACION
                         if ruta == prefijo or ruta.startswith(prefijo)})
@@ -177,7 +177,7 @@ def evaluar(pr: DatosPR) -> list[Resultado]:
         sensibles.append("cambio en dependencias (revisar si son pesadas o de pago)")
     r.append(Resultado("HD-FQ-GOV-001", "APROBACION", not sensibles,
                        "nada que requiera aprobación especial" if not sensibles
-                       else "requiere aprobación humana explícita: " + "; ".join(sensibles)))
+                       else "requiere revisión explícita antes del merge: " + "; ".join(sensibles)))
 
     # Trazabilidad y plantilla (SHOULD)
     trazas = sorted(set(RE_TRAZA.findall(pr.cuerpo or "")))
@@ -200,7 +200,7 @@ def resumen(resultados: list[Resultado]) -> str:
     veredicto = ("**Resultado:** cumple las políticas MUST." if not fallas
                  else f"**Resultado:** {fallas} violación(es) de políticas MUST.")
     return (f"### Harness A-Dev · revisión del PR\n\n| | Política | Nivel | Detalle |\n|---|---|---|---|\n{filas}\n\n"
-            f"{veredicto} Este check no aprueba ni mergea: el merge a `main` lo decide una persona.\n")
+            f"{veredicto} Este check no aprueba ni mergea: el merge sigue HD-FQ-GOV-001.\n")
 
 
 def git(*args: str) -> str:

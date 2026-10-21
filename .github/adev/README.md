@@ -19,7 +19,7 @@ Este directorio aplica el marco Hardness de [A-Dev](https://github.com/scanalese
 Cuando dos instrucciones chocan, manda la de mayor autoridad (modelo de precedencia de A-Dev Hardness): 1, seguridad, ley y privacidad; 2, decisiones explícitas del dueño, es decir, el plan del proyecto; 3, doctrina del repositorio (`ADEV.md`) y arquitectura; 4, overlays por tarea o carpeta; 5, la skill elegida; 6, prácticas generales y ejemplos. Por eso, en este repositorio:
 
 - se escribe en español de Chile, aunque la regla 8 de `ADEV.md` pida inglés (HD-FQ-LANG-001);
-- no se habilita auto-merge y nada se mergea sin aprobación del dueño, aunque la regla 29 lo sugiera (HD-FQ-GOV-001);
+- no se habilita auto-merge, aunque la regla 29 lo sugiera: el agente mergea por delegación del dueño, con los checks en verde y una revisión independiente publicada en el PR (HD-FQ-GOV-001);
 - ningún agente figura como autor, aunque la regla 10 de colaboración multiagente lo sugiera (HD-FQ-ATTR-001);
 - el handoff es el issue y su PR: no hay workspace compartido, así que las reglas 26 y 27 no aplican.
 
@@ -47,11 +47,11 @@ Si después de aplicar este orden queda un conflicto material, el agente se deti
 | HD-FQ-PRIV-001 | Seguridad (1) | P4 cifrada por campo, clave fuera de la base, nunca en un LLM, logs ni serializaciones; lecturas auditadas. | Prueba Q4 y pruebas de logs y payload (F3, F4). |
 | HD-FQ-SEC-001 | Seguridad (1) | Ningún secreto en el repo; `.env.example` solo con nombres. | Check del PR. |
 | HD-FQ-TEST-001 | Dueño (2) | APIs reales y probadas: integración contra PostgreSQL real, contrato OpenAPI sin deriva y e2e contra el stack. | CI desde F1. |
-| HD-FQ-GOV-001 | Dueño (2) | Aprobación humana para merge, borrados ajenos, protecciones, dependencias pesadas y ADR. Sin auto-merge. | Aviso del check; el merge lo hace una persona. |
+| HD-FQ-GOV-001 | Dueño (2) | Aprobación del dueño para borrados ajenos, protecciones, dependencias pesadas, ADR y despliegue; merge delegado con revisión independiente. Sin auto-merge. | Aviso del check y revisión publicada en el PR antes del merge. |
 | HD-FQ-ATTR-001 | Dueño (2) | Ninguna atribución a agentes. | Check del PR. |
 | HD-FQ-LANG-001 | Dueño (2) | Español de Chile en docs, issues, PRs y commits. | Revisión humana. |
 | HD-FQ-SRC-001 | Dueño (2) | No inventar: lo que falta en las fuentes va a un issue `pregunta`. | Revisión humana. |
-| HD-FQ-FASE-001 | Dueño (2) | Detenerse en los puntos de control y marcar los bloqueos. | Reporte de fase. |
+| HD-FQ-FASE-001 | Dueño (2) | Publicar el reporte en cada punto de control y marcar los bloqueos. | Reporte de fase. |
 | HD-FQ-MOTOR-001 | Repositorio (3) | Restricciones duras deterministas; validador y plan heurístico de respaldo. | Pruebas por propiedades (F4). |
 | HD-FQ-ARCH-001 | Repositorio (3) | Un módulo solo usa a otro por su capa de aplicación. | Prueba de arquitectura (F1). |
 | HD-FQ-FLOW-001 | Repositorio (3) | Rama por issue, PR con `Closes #N`, Conventional Commits y CI en verde. | Check del PR. |
@@ -66,7 +66,7 @@ Lo define [`.github/workflows/harness.yml`](../workflows/harness.yml), corre en 
 2. Corre `validar_harness.py`.
 3. En un PR, corre `revisar_pr.py`: una violación MUST hace fallar el check; los cambios que requieren aprobación y las recomendaciones SHOULD solo se informan en el resumen del job.
 
-El check no aprueba ni mergea: el merge a `main` lo decide una persona.
+El check no aprueba ni mergea: el merge sigue HD-FQ-GOV-001.
 
 ## Correrlo en local
 
