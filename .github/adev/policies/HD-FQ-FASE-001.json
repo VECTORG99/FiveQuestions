@@ -1,0 +1,56 @@
+{
+  "id": "HD-FQ-FASE-001",
+  "statement": "Al cerrar una fase con punto de control humano (F0, F2, F3, F4, F6 y F7) el agente se detiene, entrega el reporte de fase y no empieza la siguiente sin aprobación. Tras dos intentos fallidos con el mismo error, etiqueta el issue como 'bloqueado' y explica lo que probó.",
+  "level": "MUST",
+  "scope": {
+    "repositories": [
+      "VECTORG99/FiveQuestions"
+    ],
+    "tasks": [
+      "planificacion",
+      "pull_request"
+    ],
+    "roles": [
+      "agente"
+    ],
+    "files": [
+      "**"
+    ],
+    "tools": [
+      "gh"
+    ],
+    "environments": [
+      "local"
+    ]
+  },
+  "authority": {
+    "source": "Plan del dueño (forma de trabajo)",
+    "level": "user"
+  },
+  "precedence": {
+    "authorityRank": 2,
+    "priority": 90,
+    "tieBreaker": "narrower-scope"
+  },
+  "rationale": "Los puntos de control evitan acumular trabajo sobre decisiones no validadas y los bloqueos visibles evitan bucles.",
+  "exceptions": [],
+  "evidence": {
+    "requirements": [
+      "Reporte de fase publicado en el issue o PR de cierre",
+      "Comentario con lo probado en cada issue 'bloqueado'"
+    ],
+    "retention": "repository-record"
+  },
+  "owner": {
+    "role": "dueño del repositorio",
+    "reviewer": "revisor humano del PR"
+  },
+  "review": {
+    "trigger": "Cambio en las fases del plan",
+    "dueOn": "2027-04-30"
+  },
+  "expiry": {
+    "expiresOn": "2027-10-31",
+    "action": "review"
+  }
+}

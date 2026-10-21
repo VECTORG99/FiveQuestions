@@ -1,0 +1,71 @@
+{
+  "id": "HD-FQ-GOV-001",
+  "statement": "Requieren aprobación humana explícita: el merge a main, borrar ramas o archivos que el agente no creó, cambiar las protecciones del repositorio, agregar dependencias pesadas o servicios de pago y cualquier cambio a un ADR. No se habilita auto-merge.",
+  "level": "MUST",
+  "scope": {
+    "repositories": [
+      "VECTORG99/FiveQuestions"
+    ],
+    "tasks": [
+      "merge",
+      "protecciones",
+      "dependencias",
+      "adr",
+      "borrado"
+    ],
+    "roles": [
+      "agente"
+    ],
+    "files": [
+      "docs/adr/**",
+      ".github/adev/**",
+      ".github/workflows/**",
+      "infra/github/**",
+      "ADEV.md"
+    ],
+    "tools": [
+      "git",
+      "gh"
+    ],
+    "environments": [
+      "local",
+      "ci",
+      "produccion"
+    ]
+  },
+  "authority": {
+    "source": "Plan del dueño (acciones que requieren aprobación); prevalece sobre la regla 29 de ADEV.md",
+    "level": "user"
+  },
+  "precedence": {
+    "authorityRank": 2,
+    "priority": 100,
+    "tieBreaker": "escalate"
+  },
+  "rationale": "El dueño conserva la decisión sobre los efectos difíciles de revertir o visibles fuera del repositorio (R2 y R3).",
+  "exceptions": [
+    {
+      "condition": "Borrar ramas propias ya mergeadas durante la limpieza",
+      "disposition": "not-applicable"
+    }
+  ],
+  "evidence": {
+    "requirements": [
+      "Aprobación registrada en el issue o el PR antes de la acción",
+      "Check 'Harness A-Dev' marca para revisión humana los cambios a docs/adr, .github/adev, .github/workflows, ADEV.md, infra/github y manifiestos de dependencias"
+    ],
+    "retention": "repository-record"
+  },
+  "owner": {
+    "role": "dueño del repositorio",
+    "reviewer": "revisor humano del PR"
+  },
+  "review": {
+    "trigger": "Cambio en la forma de trabajo del plan",
+    "dueOn": "2027-04-30"
+  },
+  "expiry": {
+    "expiresOn": "2027-10-31",
+    "action": "review"
+  }
+}
