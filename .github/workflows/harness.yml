@@ -43,6 +43,11 @@ jobs:
       - name: Pruebas del harness
         run: python -m pytest -q -p no:cacheprovider .github/adev/scripts/tests
 
+      - name: Configuración del repositorio como código
+        run: |
+          jq empty infra/github/*.json
+          shellcheck infra/github/configurar-repo.sh
+
       - name: Políticas, espejos del upstream y skills
         run: python .github/adev/scripts/validar_harness.py
 

@@ -1,0 +1,20 @@
+[
+  { "name": "fase-0", "color": "B2DFDB", "description": "F0 · Preparar el repositorio" },
+  { "name": "fase-1", "color": "80CBC4", "description": "F1 · Esqueleto e integración continua" },
+  { "name": "fase-2", "color": "4DB6AC", "description": "F2 · Datos y catálogo" },
+  { "name": "fase-3", "color": "26A69A", "description": "F3 · Cuestionario y perfil" },
+  { "name": "fase-4", "color": "009688", "description": "F4 · Motor de recomendación" },
+  { "name": "fase-5", "color": "00897B", "description": "F5 · Itinerario" },
+  { "name": "fase-6", "color": "00796B", "description": "F6 · Frontend" },
+  { "name": "fase-7", "color": "00695C", "description": "F7 · Endurecer y entregar" },
+  { "name": "backend", "color": "1D76DB", "description": "API FastAPI y módulos de dominio" },
+  { "name": "frontend", "color": "FF7A45", "description": "Web Next.js" },
+  { "name": "motor", "color": "5319E7", "description": "Motor de recomendación" },
+  { "name": "datos", "color": "FBCA04", "description": "Catálogo, migraciones y respaldos" },
+  { "name": "seguridad", "color": "B60205", "description": "P4, secretos, TLS y privacidad" },
+  { "name": "infra", "color": "5A6B7B", "description": "Docker, CI, GitHub y despliegue" },
+  { "name": "pruebas", "color": "0E8A16", "description": "Pruebas y su infraestructura" },
+  { "name": "docs", "color": "0075CA", "description": "Documentación" },
+  { "name": "pregunta", "color": "FF6F61", "description": "Falta una decisión del dueño: no está en los documentos fuente" },
+  { "name": "bloqueado", "color": "2D2D2D", "description": "Dos intentos fallidos con el mismo error; ver el último comentario" }
+]

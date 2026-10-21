@@ -1,0 +1,34 @@
+[
+  {
+    "title": "F0 · Preparar el repositorio",
+    "description": "Estructura del monorepo, documentación fuente y ADR, etiquetas, milestones, plantillas, protección de main y harness A-Dev. Criterios: el repo clona y muestra la estructura; existen todos los milestones y etiquetas; main no acepta push directo. Punto de control humano."
+  },
+  {
+    "title": "F1 · Esqueleto e integración continua",
+    "description": "Docker Compose (web, api, db), FastAPI hexagonal con /health, Next.js con TypeScript y ESLint, CI (ruff, mypy, pytest con PostgreSQL real, eslint, tsc, vitest, build) y prueba de arquitectura. Criterios: CI en verde en un PR de ejemplo; /health responde 200; la prueba de arquitectura falla con un import prohibido."
+  },
+  {
+    "title": "F2 · Datos y catálogo",
+    "description": "Modelo y migración del catálogo etiquetado (arc42 §8.1), validador y carga desde CSV/JSON con una semilla de Valdivia marcada como ejemplo. Criterios: la carga rechaza filas incompletas con un mensaje claro; los datos de ejemplo están marcados como tales. Punto de control humano."
+  },
+  {
+    "title": "F3 · Cuestionario y perfil",
+    "description": "GET /cuestionario, POST /perfiles y PUT /respuestas con 422 y versionado, token anónimo (ADR-08), cifrado de P4 y contrato OpenAPI en docs/api. Criterios: Q4 verificado leyendo la tabla sin la clave; faltar una respuesta devuelve 422; editar crea una nueva versión del perfil. Punto de control humano."
+  },
+  {
+    "title": "F4 · Motor de recomendación",
+    "description": "Cinco etapas: perfil, filtrado duro, ranking, planificación y validador con plan heurístico de respaldo; puerto LLM con adaptador falso. Criterios: Q1, Q2 y Q3 con 0 violaciones en 1.000 perfiles o más; con el LLM apagado hay itinerario válido; un LLM falso que propone algo inválido termina en el plan heurístico. Punto de control humano."
+  },
+  {
+    "title": "F5 · Itinerario",
+    "description": "POST /perfiles/{id}/itinerarios y GET /itinerarios/{id} con el «por qué» de cada ítem; desactualizar y regenerar al editar respuestas. Criterios: cada ítem trae su justificación; editar respuestas deja el itinerario anterior marcado como desactualizado."
+  },
+  {
+    "title": "F6 · Frontend",
+    "description": "Tokens del Design System, pantallas del prototipo, cliente tipado desde el OpenAPI, accesibilidad AA y responsive. Criterios: flujo completo contra la API local; e2e Playwright del flujo feliz y de editar respuestas; sin errores de axe en las pantallas principales. Punto de control humano."
+  },
+  {
+    "title": "F7 · Endurecer y entregar",
+    "description": "Mensajes de error al turista, respaldo diario con restauración probada, despliegue con TLS y secretos en el gestor de la plataforma, documentación. Criterios: despliegue reproducible desde main; restauración probada una vez; el README permite levantar el proyecto en menos de 15 minutos. Punto de control humano."
+  }
+]
