@@ -1,0 +1,75 @@
+{
+  "id": "HD-FQ-TEST-001",
+  "statement": "El MVP funciona contra APIs reales y probadas: la web consume la API real, sin datos simulados en el código del producto; cada endpoint tiene pruebas de integración contra PostgreSQL real; el contrato OpenAPI publicado no deriva del generado; y el flujo completo se prueba de punta a punta contra el stack levantado.",
+  "level": "MUST",
+  "scope": {
+    "repositories": [
+      "VECTORG99/FiveQuestions"
+    ],
+    "tasks": [
+      "backend",
+      "frontend",
+      "ci",
+      "pruebas"
+    ],
+    "roles": [
+      "agente",
+      "desarrollador",
+      "ci"
+    ],
+    "files": [
+      "apps/**",
+      ".github/workflows/**",
+      "docs/api/**"
+    ],
+    "tools": [
+      "pytest",
+      "playwright",
+      "github-actions"
+    ],
+    "environments": [
+      "local",
+      "ci"
+    ]
+  },
+  "authority": {
+    "source": "Indicación del dueño (21-oct-2026); arc42 §8.5; RNF-16",
+    "level": "user"
+  },
+  "precedence": {
+    "authorityRank": 2,
+    "priority": 90,
+    "tieBreaker": "narrower-scope"
+  },
+  "rationale": "El objetivo es un MVP real conectado a APIs probadas, no un prototipo con datos fijos.",
+  "exceptions": [
+    {
+      "condition": "Pruebas unitarias del dominio con dobles en memoria, siempre que el endpoint también tenga su prueba de integración",
+      "disposition": "not-applicable"
+    },
+    {
+      "condition": "En pruebas se usa el adaptador LLM falso; el adaptador real es opcional (ADR-02)",
+      "disposition": "not-applicable"
+    }
+  ],
+  "evidence": {
+    "requirements": [
+      "Job de CI con PostgreSQL real en verde",
+      "Prueba de deriva del contrato OpenAPI",
+      "e2e Playwright contra docker compose en verde"
+    ],
+    "retention": "repository-record"
+  },
+  "owner": {
+    "role": "dueño del repositorio",
+    "reviewer": "revisor humano del PR"
+  },
+  "review": {
+    "trigger": "Respuesta del dueño al issue #23 o cambio en ADR-07",
+    "dueOn": "2027-04-30"
+  },
+  "expiry": {
+    "expiresOn": "2027-10-31",
+    "action": "review"
+  }
+}
