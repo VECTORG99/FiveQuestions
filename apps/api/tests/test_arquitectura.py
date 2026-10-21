@@ -1,0 +1,81 @@
+"""Criterio de #11: la prueba de arquitectura pasa en el árbol actual y falla con un import prohibido.
+
+Los contratos de import-linter viven en `pyproject.toml` (HD-FQ-ARCH-001, ADR-01). Cada caso copia el
+paquete a un directorio temporal, agrega un import prohibido y verifica que el contrato correcto falle.
+"""
+
+import shutil
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+import pytest
+
+RAIZ_API = Path(__file__).resolve().parents[1]
+PAQUETE = RAIZ_API / "src" / "fivequestions"
+LINT_IMPORTS = Path(sys.executable).parent / "lint-imports"
+
+
+def _contratos() -> list[dict[str, object]]:
+    datos = tomllib.loads((RAIZ_API / "pyproject.toml").read_text(encoding="utf-8"))
+    contratos: list[dict[str, object]] = datos["tool"]["importlinter"]["contracts"]
+    return contratos
+
+
+def _lint_imports(raiz_src: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [str(LINT_IMPORTS), "--config", str(RAIZ_API / "pyproject.toml"), "--no-cache", "--no-logo"],
+        capture_output=True,
+        text=True,
+        check=False,
+        stdin=subprocess.DEVNULL,
+        env={"PYTHONPATH": str(raiz_src), "PATH": "/usr/bin:/bin"},
+        cwd=raiz_src,
+    )
+
+
+def test_los_contratos_pasan_en_el_arbol_actual() -> None:
+    resultado = _lint_imports(RAIZ_API / "src")
+    assert resultado.returncode == 0, resultado.stdout + resultado.stderr
+
+
+@pytest.mark.parametrize(
+    ("archivo", "import_prohibido", "contrato"),
+    [
+        ("motor/aplicacion/_prohibido.py", "import fivequestions.catalogo.dominio", "solo-aplicacion-motor"),
+        (
+            "itinerario/adaptadores/_prohibido.py",
+            "import fivequestions.perfil.adaptadores",
+            "solo-aplicacion-itinerario",
+        ),
+        ("perfil/dominio/_prohibido.py", "import sqlalchemy", "dominio-puro"),
+        ("catalogo/dominio/_prohibido.py", "import fivequestions.catalogo.aplicacion", "capas"),
+        ("shared/_prohibido.py", "import fivequestions.perfil", "shared-independiente"),
+    ],
+)
+def test_un_import_prohibido_rompe_su_contrato(
+    tmp_path: Path, archivo: str, import_prohibido: str, contrato: str
+) -> None:
+    copia = tmp_path / "src" / "fivequestions"
+    shutil.copytree(PAQUETE, copia, ignore=shutil.ignore_patterns("__pycache__"))
+    (copia / archivo).write_text(f"{import_prohibido}\n", encoding="utf-8")
+
+    resultado = _lint_imports(tmp_path / "src")
+
+    assert resultado.returncode == 1, resultado.stdout
+    nombre = next(c["name"] for c in _contratos() if c["id"] == contrato)
+    assert f"{nombre} BROKEN" in resultado.stdout
+
+
+def test_cada_modulo_queda_cubierto_por_los_contratos() -> None:
+    modulos = {p.name for p in PAQUETE.iterdir() if (p / "__init__.py").is_file() and p.name != "shared"}
+    contratos = {str(c["id"]): c for c in _contratos()}
+
+    capas = contratos["capas"]["containers"]
+    assert isinstance(capas, list)
+    assert {c.removeprefix("fivequestions.") for c in capas} == modulos
+    assert {i.removeprefix("solo-aplicacion-") for i in contratos if i.startswith("solo-aplicacion-")} == modulos
+    for modulo in modulos:
+        for capa in ("dominio", "aplicacion", "adaptadores"):
+            assert (PAQUETE / modulo / capa / "__init__.py").is_file(), f"falta la capa {capa} en {modulo}"

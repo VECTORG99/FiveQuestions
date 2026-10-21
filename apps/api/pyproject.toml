@@ -21,6 +21,7 @@ dev = [
     "httpx2>=2.0",
     "ruff>=0.8",
     "mypy>=1.13",
+    "import-linter>=2.1",
 ]
 
 [build-system]
@@ -41,7 +42,7 @@ select = ["E", "W", "F", "I", "B", "UP", "N", "S", "SIM", "RUF"]
 ignore = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106", "S608"]
+"tests/**" = ["S101", "S105", "S106", "S603", "S608"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -54,3 +55,151 @@ plugins = ["pydantic.mypy"]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = ["integracion: necesita un PostgreSQL real (FQ_TEST_DATABASE_URL)"]
+
+[tool.importlinter]
+root_package = "fivequestions"
+include_external_packages = true
+exclude_type_checking_imports = false
+
+# HD-FQ-ARCH-001 y ADR-01. Si agregas un módulo, súmalo a estos contratos:
+# tests/test_arquitectura.py falla si un paquete de módulo queda sin cubrir.
+
+[[tool.importlinter.contracts]]
+id = "capas"
+name = "En cada módulo: adaptadores → aplicacion → dominio, nunca al revés"
+type = "layers"
+layers = ["adaptadores", "aplicacion", "dominio"]
+containers = [
+    "fivequestions.cuestionario",
+    "fivequestions.perfil",
+    "fivequestions.catalogo",
+    "fivequestions.motor",
+    "fivequestions.itinerario",
+]
+
+[[tool.importlinter.contracts]]
+id = "dominio-puro"
+name = "El dominio no importa frameworks, base de datos ni infraestructura"
+type = "forbidden"
+source_modules = [
+    "fivequestions.cuestionario.dominio",
+    "fivequestions.perfil.dominio",
+    "fivequestions.catalogo.dominio",
+    "fivequestions.motor.dominio",
+    "fivequestions.itinerario.dominio",
+]
+forbidden_modules = [
+    "fastapi",
+    "starlette",
+    "sqlalchemy",
+    "psycopg",
+    "alembic",
+    "pydantic",
+    "pydantic_settings",
+    "httpx",
+    "uvicorn",
+    "fivequestions.shared",
+]
+
+[[tool.importlinter.contracts]]
+id = "shared-independiente"
+name = "shared no depende de ningún módulo"
+type = "forbidden"
+source_modules = ["fivequestions.shared"]
+forbidden_modules = [
+    "fivequestions.cuestionario",
+    "fivequestions.perfil",
+    "fivequestions.catalogo",
+    "fivequestions.motor",
+    "fivequestions.itinerario",
+]
+
+[[tool.importlinter.contracts]]
+id = "solo-aplicacion-cuestionario"
+name = "cuestionario usa a los demás módulos solo por su capa aplicacion"
+type = "forbidden"
+source_modules = ["fivequestions.cuestionario"]
+forbidden_modules = [
+    "fivequestions.perfil.dominio",
+    "fivequestions.perfil.adaptadores",
+    "fivequestions.catalogo.dominio",
+    "fivequestions.catalogo.adaptadores",
+    "fivequestions.motor.dominio",
+    "fivequestions.motor.adaptadores",
+    "fivequestions.itinerario.dominio",
+    "fivequestions.itinerario.adaptadores",
+]
+# Solo los imports directos: usar la aplicación de otro módulo trae su dominio de forma indirecta.
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "solo-aplicacion-perfil"
+name = "perfil usa a los demás módulos solo por su capa aplicacion"
+type = "forbidden"
+source_modules = ["fivequestions.perfil"]
+forbidden_modules = [
+    "fivequestions.cuestionario.dominio",
+    "fivequestions.cuestionario.adaptadores",
+    "fivequestions.catalogo.dominio",
+    "fivequestions.catalogo.adaptadores",
+    "fivequestions.motor.dominio",
+    "fivequestions.motor.adaptadores",
+    "fivequestions.itinerario.dominio",
+    "fivequestions.itinerario.adaptadores",
+]
+# Solo los imports directos: usar la aplicación de otro módulo trae su dominio de forma indirecta.
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "solo-aplicacion-catalogo"
+name = "catalogo usa a los demás módulos solo por su capa aplicacion"
+type = "forbidden"
+source_modules = ["fivequestions.catalogo"]
+forbidden_modules = [
+    "fivequestions.cuestionario.dominio",
+    "fivequestions.cuestionario.adaptadores",
+    "fivequestions.perfil.dominio",
+    "fivequestions.perfil.adaptadores",
+    "fivequestions.motor.dominio",
+    "fivequestions.motor.adaptadores",
+    "fivequestions.itinerario.dominio",
+    "fivequestions.itinerario.adaptadores",
+]
+# Solo los imports directos: usar la aplicación de otro módulo trae su dominio de forma indirecta.
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "solo-aplicacion-motor"
+name = "motor usa a los demás módulos solo por su capa aplicacion"
+type = "forbidden"
+source_modules = ["fivequestions.motor"]
+forbidden_modules = [
+    "fivequestions.cuestionario.dominio",
+    "fivequestions.cuestionario.adaptadores",
+    "fivequestions.perfil.dominio",
+    "fivequestions.perfil.adaptadores",
+    "fivequestions.catalogo.dominio",
+    "fivequestions.catalogo.adaptadores",
+    "fivequestions.itinerario.dominio",
+    "fivequestions.itinerario.adaptadores",
+]
+# Solo los imports directos: usar la aplicación de otro módulo trae su dominio de forma indirecta.
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "solo-aplicacion-itinerario"
+name = "itinerario usa a los demás módulos solo por su capa aplicacion"
+type = "forbidden"
+source_modules = ["fivequestions.itinerario"]
+forbidden_modules = [
+    "fivequestions.cuestionario.dominio",
+    "fivequestions.cuestionario.adaptadores",
+    "fivequestions.perfil.dominio",
+    "fivequestions.perfil.adaptadores",
+    "fivequestions.catalogo.dominio",
+    "fivequestions.catalogo.adaptadores",
+    "fivequestions.motor.dominio",
+    "fivequestions.motor.adaptadores",
+]
+# Solo los imports directos: usar la aplicación de otro módulo trae su dominio de forma indirecta.
+allow_indirect_imports = true
