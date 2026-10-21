@@ -20,4 +20,4 @@ Closes #
 - [ ] Si el cambio toca el perfil, P4 no aparece en logs, errores ni respuestas.
 - [ ] Si toca un ADR, `.github/adev`, la CI, `infra/github` o dependencias, queda pedida la aprobación del dueño.
 
-El check «Harness A-Dev» revisa la forma de este PR. El merge a `main` lo decide una persona.
+El check «Harness A-Dev» revisa la forma de este PR. La revisión y el merge siguen HD-FQ-GOV-001.
