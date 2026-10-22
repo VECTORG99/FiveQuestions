@@ -4,6 +4,8 @@ Los contratos de import-linter viven en `pyproject.toml` (HD-FQ-ARCH-001, ADR-01
 paquete a un directorio temporal, agrega un import prohibido y verifica que el contrato correcto falle.
 """
 
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -30,7 +32,7 @@ def _lint_imports(raiz_src: Path) -> subprocess.CompletedProcess[str]:
         text=True,
         check=False,
         stdin=subprocess.DEVNULL,
-        env={"PYTHONPATH": str(raiz_src), "PATH": "/usr/bin:/bin"},
+        env={**os.environ, "PYTHONPATH": str(raiz_src)},
         cwd=raiz_src,
     )
 
@@ -63,9 +65,12 @@ def test_un_import_prohibido_rompe_su_contrato(
 
     resultado = _lint_imports(tmp_path / "src")
 
-    assert resultado.returncode == 1, resultado.stdout
+    salida = resultado.stdout + resultado.stderr
+    assert resultado.returncode == 1, salida
     nombre = next(c["name"] for c in _contratos() if c["id"] == contrato)
-    assert f"{nombre} BROKEN" in resultado.stdout
+    # Resumen de lint-imports: una línea «<contrato> KEPT|BROKEN» por contrato y el total al final.
+    assert re.search(rf"^{re.escape(str(nombre))} BROKEN$", resultado.stdout, re.MULTILINE), salida
+    assert re.search(r"^Contracts: \d+ kept, 1 broken\.$", resultado.stdout, re.MULTILINE), salida
 
 
 def test_cada_modulo_queda_cubierto_por_los_contratos() -> None:
@@ -76,6 +81,10 @@ def test_cada_modulo_queda_cubierto_por_los_contratos() -> None:
     assert isinstance(capas, list)
     assert {c.removeprefix("fivequestions.") for c in capas} == modulos
     assert {i.removeprefix("solo-aplicacion-") for i in contratos if i.startswith("solo-aplicacion-")} == modulos
+    puros = contratos["dominio-puro"]["source_modules"]
+    assert isinstance(puros, list)
+    assert {m.removeprefix("fivequestions.").removesuffix(".dominio") for m in puros} == modulos
+    assert contratos["shared-independiente"]["source_modules"] == ["fivequestions.shared"]
     for modulo in modulos:
         for capa in ("dominio", "aplicacion", "adaptadores"):
             assert (PAQUETE / modulo / capa / "__init__.py").is_file(), f"falta la capa {capa} en {modulo}"
