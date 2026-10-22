@@ -44,6 +44,10 @@ def _errores(respuesta: Response) -> list[tuple[str, str]]:
     return [(d["campo"], d["mensaje"]) for d in respuesta.json()["error"]["detalles"]]
 
 
+def _con_token(perfil: dict[str, Any]) -> dict[str, str]:
+    return {"Authorization": f"Bearer {perfil['token']}"}
+
+
 def _crear(cliente: TestClient, **cambios: Any) -> dict[str, Any]:
     respuesta = cliente.post("/api/v1/perfiles", json=VALIDAS | cambios)
     assert respuesta.status_code == 201, respuesta.text
@@ -57,6 +61,7 @@ def test_crear_un_perfil_devuelve_201_con_la_version_1(cliente: TestClient) -> N
     assert UUID(cuerpo["id"]).version == 4
     assert cuerpo["version"] == 1
     assert cuerpo["respuestas"] == {k: v for k, v in VALIDAS.items() if k != "consentimiento_salud"}
+    assert len(cuerpo["token"]) >= 43
 
 
 @pytest.mark.parametrize("pregunta", ["duracion", "p1", "p2", "p3", "p4", "p5"])
@@ -105,7 +110,7 @@ def test_editar_crea_una_version_nueva_y_conserva_la_anterior(cliente: TestClien
     creado = _crear(cliente)
     cambios = VALIDAS | {"p1": "6-o-mas", "p4": "ninguna", "alergenos": []}
 
-    editado = cliente.put(f"/api/v1/perfiles/{creado['id']}/respuestas", json=cambios)
+    editado = cliente.put(f"/api/v1/perfiles/{creado['id']}/respuestas", json=cambios, headers=_con_token(creado))
 
     assert editado.status_code == 200, editado.text
     assert (editado.json()["version"], editado.json()["respuestas"]["p1"]) == (2, "6-o-mas")
@@ -121,13 +126,19 @@ def test_editar_revalida_todas_las_respuestas(cliente: TestClient) -> None:
     creado = _crear(cliente)
     sin_p5 = {k: v for k, v in VALIDAS.items() if k != "p5"}
 
-    errores = _errores(cliente.put(f"/api/v1/perfiles/{creado['id']}/respuestas", json=sin_p5))
+    errores = _errores(
+        cliente.put(f"/api/v1/perfiles/{creado['id']}/respuestas", json=sin_p5, headers=_con_token(creado))
+    )
 
     assert [campo for campo, _ in errores] == ["p5"]
 
 
 def test_editar_un_perfil_inexistente_devuelve_404(cliente: TestClient) -> None:
-    respuesta = cliente.put("/api/v1/perfiles/00000000-0000-4000-8000-000000000000/respuestas", json=VALIDAS)
+    respuesta = cliente.put(
+        "/api/v1/perfiles/00000000-0000-4000-8000-000000000000/respuestas",
+        json=VALIDAS,
+        headers={"Authorization": "Bearer un-token-cualquiera"},
+    )
 
     assert respuesta.status_code == 404
     assert respuesta.json()["error"]["codigo"] == "perfil_no_encontrado"

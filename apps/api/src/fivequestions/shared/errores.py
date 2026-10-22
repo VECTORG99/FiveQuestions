@@ -27,10 +27,18 @@ class RespuestaError(BaseModel):
 class ErrorDeApi(Exception):
     """Error esperado que los adaptadores HTTP traducen a una respuesta con el formato común."""
 
-    def __init__(self, estado: int, codigo: str, mensaje: str, detalles: list[DetalleError] | None = None) -> None:
+    def __init__(
+        self,
+        estado: int,
+        codigo: str,
+        mensaje: str,
+        detalles: list[DetalleError] | None = None,
+        encabezados: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(codigo)  # el texto de la excepción no lleva datos de la solicitud
         self.estado = estado
         self.cuerpo = CuerpoError(codigo=codigo, mensaje=mensaje, detalles=detalles or [])
+        self.encabezados = encabezados or {}
 
 
 _MENSAJES_DE_VALIDACION = {
@@ -52,8 +60,8 @@ def _campo(ubicacion: tuple[int | str, ...]) -> str:
     return ".".join(partes) or "cuerpo"
 
 
-def responder(estado: int, cuerpo: CuerpoError) -> JSONResponse:
-    return JSONResponse(status_code=estado, content=RespuestaError(error=cuerpo).model_dump())
+def responder(estado: int, cuerpo: CuerpoError, encabezados: dict[str, str] | None = None) -> JSONResponse:
+    return JSONResponse(status_code=estado, content=RespuestaError(error=cuerpo).model_dump(), headers=encabezados)
 
 
 def instalar(app: FastAPI) -> None:
@@ -61,7 +69,7 @@ def instalar(app: FastAPI) -> None:
 
     @app.exception_handler(ErrorDeApi)
     async def _error_de_api(_: Request, exc: ErrorDeApi) -> JSONResponse:
-        return responder(exc.estado, exc.cuerpo)
+        return responder(exc.estado, exc.cuerpo, exc.encabezados)
 
     @app.exception_handler(RequestValidationError)
     async def _validacion(_: Request, exc: RequestValidationError) -> JSONResponse:

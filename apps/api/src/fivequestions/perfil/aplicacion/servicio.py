@@ -1,4 +1,7 @@
-"""Casos de uso del perfil: crear, editar (cada edición es una versión nueva) y consultar (RF-5Q-03 a RF-5Q-06)."""
+"""Casos de uso del perfil: crear, editar (cada edición es una versión nueva) y consultar (RF-5Q-03 a RF-5Q-06).
+
+El perfil es anónimo (ADR-08): al crearlo se entrega un token una sola vez, y leerlo o editarlo lo exige.
+"""
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -8,6 +11,7 @@ from uuid import UUID, uuid4
 from fivequestions.cuestionario.aplicacion.validacion import ErrorDeRespuesta, validar_respuestas
 from fivequestions.perfil.aplicacion.puertos import CifradorSalud, RepositorioPerfiles, VersionGuardada, VersionNueva
 from fivequestions.perfil.dominio.perfil import DatosDeSalud, Respuestas, VersionDePerfil
+from fivequestions.perfil.dominio.token import hash_del_token, nuevo_token, token_valido
 from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, Salud
 
 
@@ -19,6 +23,10 @@ class RespuestasInvalidas(Exception):
 
 class PerfilNoEncontrado(Exception):
     """No hay un perfil con ese id."""
+
+
+class AccesoDenegado(Exception):
+    """El token no corresponde a este perfil."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +44,15 @@ class RespuestasRecibidas:
 
     def __repr__(self) -> str:
         return "RespuestasRecibidas(<reservado>)"
+
+
+@dataclass(frozen=True, slots=True)
+class PerfilCreado:
+    version: VersionDePerfil
+    token: str
+
+    def __repr__(self) -> str:
+        return f"PerfilCreado(perfil_id={self.version.perfil_id}, token=<reservado>)"
 
 
 CONSENTIMIENTO = ErrorDeRespuesta(
@@ -65,15 +82,26 @@ class ServicioPerfiles:
         self._cifrador = cifrador
         self._reloj = reloj
 
-    def crear(self, recibidas: RespuestasRecibidas) -> VersionDePerfil:
+    def crear(self, recibidas: RespuestasRecibidas) -> PerfilCreado:
+        """Crea el perfil y entrega su token; es la única vez que el token sale de la API."""
         respuestas = self._validar(recibidas)
         perfil_id = uuid4()
+        token = nuevo_token()
         nueva = self._version_nueva(perfil_id, respuestas)
-        self._repositorio.crear(perfil_id, nueva)
-        return self._version(perfil_id, 1, respuestas, nueva)
+        self._repositorio.crear(perfil_id, hash_del_token(token), nueva)
+        return PerfilCreado(self._version(perfil_id, 1, respuestas, nueva), token)
 
-    def editar(self, perfil_id: UUID, recibidas: RespuestasRecibidas) -> VersionDePerfil:
+    def verificar_acceso(self, perfil_id: UUID, token: str) -> None:
+        """Exige el token del perfil: PerfilNoEncontrado si no existe y AccesoDenegado si el token es de otro."""
+        guardado = self._repositorio.hash_del_token(perfil_id)
+        if guardado is None:
+            raise PerfilNoEncontrado
+        if not token_valido(token, guardado):
+            raise AccesoDenegado
+
+    def editar(self, perfil_id: UUID, token: str, recibidas: RespuestasRecibidas) -> VersionDePerfil:
         """Revalida todo y guarda una versión nueva; las anteriores se conservan (arc42 §6.1, ERR-04)."""
+        self.verificar_acceso(perfil_id, token)
         respuestas = self._validar(recibidas)
         nueva = self._version_nueva(perfil_id, respuestas)
         numero = self._repositorio.agregar_version(perfil_id, nueva)
@@ -81,7 +109,9 @@ class ServicioPerfiles:
             raise PerfilNoEncontrado
         return self._version(perfil_id, numero, respuestas, nueva)
 
-    def consultar(self, perfil_id: UUID) -> VersionDePerfil:
+    def consultar(self, perfil_id: UUID, token: str) -> VersionDePerfil:
+        """La versión vigente, con P4, solo para quien tiene el token del perfil."""
+        self.verificar_acceso(perfil_id, token)
         guardada = self._repositorio.version_actual(perfil_id)
         if guardada is None:
             raise PerfilNoEncontrado

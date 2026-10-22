@@ -1,13 +1,20 @@
-"""Perfiles de viaje: `POST /api/v1/perfiles` y `PUT /api/v1/perfiles/{id}/respuestas` (#19)."""
+"""Perfiles de viaje (#19 y #20).
+
+- `POST /api/v1/perfiles` crea el perfil y entrega su token una sola vez.
+- `GET /api/v1/perfiles/{id}` lee la versión vigente, con P4, solo con el token.
+- `PUT /api/v1/perfiles/{id}/respuestas` crea una versión nueva, solo con el token.
+"""
 
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response, Security
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
 from fivequestions.perfil.aplicacion.servicio import (
+    AccesoDenegado,
     PerfilNoEncontrado,
     RespuestasInvalidas,
     RespuestasRecibidas,
@@ -18,6 +25,12 @@ from fivequestions.shared.errores import DetalleError, ErrorDeApi, RespuestaErro
 from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, Salud
 
 router = APIRouter(prefix="/api/v1/perfiles", tags=["perfil"])
+
+esquema_token = HTTPBearer(
+    auto_error=False,
+    scheme_name="TokenDePerfil",
+    description="Token anónimo que entrega `POST /api/v1/perfiles` una sola vez (ADR-08).",
+)
 
 EJEMPLO: dict[str, JsonValue] = {
     "duracion": "2-dias",
@@ -55,7 +68,7 @@ class RespuestasSalida(BaseModel):
     p1: Personas
     p2: Presupuesto
     p3: Categoria
-    p4: Salud = Field(description="Solo se entrega a quien responde el perfil.")
+    p4: Salud = Field(description="Solo se entrega a quien tiene el token del perfil.")
     alergenos: list[Alergeno]
     p5: Motivo
 
@@ -67,15 +80,40 @@ class PerfilSalida(BaseModel):
     actualizado_en: datetime
 
 
+class PerfilCreadoSalida(PerfilSalida):
+    token: str = Field(
+        description=(
+            "Token anónimo del perfil. Se entrega solo esta vez: guárdalo para leer o editar el perfil y generar "
+            "itinerarios. Se envía como `Authorization: Bearer <token>`."
+        )
+    )
+
+
 def _servicio(request: Request) -> ServicioPerfiles:
     servicio: ServicioPerfiles = request.app.state.perfiles
     return servicio
 
 
-Servicio = Annotated[ServicioPerfiles, Depends(_servicio)]
+def _token(credenciales: Annotated[HTTPAuthorizationCredentials | None, Security(esquema_token)]) -> str:
+    if credenciales is None or not credenciales.credentials:
+        raise ErrorDeApi(
+            401,
+            "token_requerido",
+            "Falta el token del perfil de viaje.",
+            encabezados={"WWW-Authenticate": "Bearer"},
+        )
+    return credenciales.credentials
 
-RESPUESTA_422 = {"model": RespuestaError, "description": "Falta una respuesta, sobra una o la alternativa no existe."}
-RESPUESTA_404 = {"model": RespuestaError, "description": "No hay un perfil con ese id."}
+
+Servicio = Annotated[ServicioPerfiles, Depends(_servicio)]
+Token = Annotated[str, Depends(_token)]
+
+ERRORES: dict[int | str, dict[str, Any]] = {
+    401: {"model": RespuestaError, "description": "Falta el token del perfil."},
+    403: {"model": RespuestaError, "description": "El token no corresponde a este perfil."},
+    404: {"model": RespuestaError, "description": "No hay un perfil con ese id."},
+    422: {"model": RespuestaError, "description": "Falta una respuesta, sobra una o la alternativa no existe."},
+}
 
 
 def _recibidas(e: RespuestasEntrada) -> RespuestasRecibidas:
@@ -118,30 +156,65 @@ def _no_encontrado() -> ErrorDeApi:
     return ErrorDeApi(404, "perfil_no_encontrado", "No encontramos ese perfil de viaje.")
 
 
+def _acceso_denegado() -> ErrorDeApi:
+    return ErrorDeApi(403, "acceso_denegado", "Ese token no corresponde a este perfil de viaje.")
+
+
+def _sin_cache(response: Response) -> None:
+    """Las respuestas con el token o con P4 no se guardan en cachés intermedios ni del navegador."""
+    response.headers["Cache-Control"] = "no-store"
+
+
 @router.post(
     "",
     status_code=201,
-    response_model=PerfilSalida,
+    response_model=PerfilCreadoSalida,
     summary="Crear el perfil con la duración y P1 a P5",
-    responses={422: RESPUESTA_422},
+    description="Responde con el perfil y su token. El token se entrega solo esta vez.",
+    responses={422: ERRORES[422]},
 )
-def crear_perfil(entrada: RespuestasEntrada, servicio: Servicio) -> PerfilSalida:
+def crear_perfil(entrada: RespuestasEntrada, servicio: Servicio, response: Response) -> PerfilCreadoSalida:
     try:
-        return _salida(servicio.crear(_recibidas(entrada)))
+        creado = servicio.crear(_recibidas(entrada))
     except RespuestasInvalidas as exc:
         raise _invalidas(exc) from None
+    _sin_cache(response)
+    return PerfilCreadoSalida(**_salida(creado.version).model_dump(), token=creado.token)
+
+
+@router.get(
+    "/{perfil_id}",
+    response_model=PerfilSalida,
+    summary="Leer el perfil vigente, con P4, solo con su token",
+    responses={k: ERRORES[k] for k in (401, 403, 404, 422)},
+)
+def leer_perfil(perfil_id: UUID, token: Token, servicio: Servicio, response: Response) -> PerfilSalida:
+    try:
+        version = servicio.consultar(perfil_id, token)
+    except PerfilNoEncontrado:
+        raise _no_encontrado() from None
+    except AccesoDenegado:
+        raise _acceso_denegado() from None
+    _sin_cache(response)
+    return _salida(version)
 
 
 @router.put(
     "/{perfil_id}/respuestas",
     response_model=PerfilSalida,
     summary="Editar las respuestas: revalida todo y crea una versión nueva",
-    responses={404: RESPUESTA_404, 422: RESPUESTA_422},
+    responses=ERRORES,
 )
-def editar_respuestas(perfil_id: UUID, entrada: RespuestasEntrada, servicio: Servicio) -> PerfilSalida:
+def editar_respuestas(
+    perfil_id: UUID, entrada: RespuestasEntrada, token: Token, servicio: Servicio, response: Response
+) -> PerfilSalida:
     try:
-        return _salida(servicio.editar(perfil_id, _recibidas(entrada)))
+        version = servicio.editar(perfil_id, token, _recibidas(entrada))
     except RespuestasInvalidas as exc:
         raise _invalidas(exc) from None
     except PerfilNoEncontrado:
         raise _no_encontrado() from None
+    except AccesoDenegado:
+        raise _acceso_denegado() from None
+    _sin_cache(response)
+    return _salida(version)
