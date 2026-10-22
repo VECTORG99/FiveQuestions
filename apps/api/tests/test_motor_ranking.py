@@ -1,6 +1,5 @@
 """Criterios de #26: a igual precio gana lo afín, y ordenar no agrega ni quita candidatos."""
 
-from collections import Counter
 from dataclasses import replace
 
 from hypothesis import given, settings
@@ -11,6 +10,7 @@ from fivequestions.motor.dominio.restricciones import Restricciones
 from fivequestions.vocabulario import Categoria, Intensidad, Motivo, TipoServicio
 from motor_apoyo import catalogos, restricciones
 
+# noches = dias - 1: el costo del alojamiento se calcula por noche.
 R = Restricciones(
     dias=2, personas=2, presupuesto_total=400_000, actividad=Categoria.NATURALEZA, motivo=Motivo.DESCANSAR
 )
@@ -44,6 +44,13 @@ def test_la_actividad_elegida_pesa_mas_que_el_motivo() -> None:
     assert ordenar([por_motivo, por_actividad], R)[0].id == "z-actividad"
 
 
+def test_el_puntaje_es_la_clave_principal_por_sobre_el_precio() -> None:
+    afin = replace(BASE, id="z-afin", categorias=frozenset({Categoria.NATURALEZA}), precio_por_persona=40_000)
+    barato = replace(BASE, id="a-barato", motivos=frozenset({Motivo.AVENTURA}), precio_por_persona=1_000)
+
+    assert ordenar([barato, afin], R) == [afin, barato]  # gana el afín aunque sea más caro
+
+
 def test_a_igual_puntaje_gana_el_mas_barato_y_despues_el_id() -> None:
     caro, barato, gemelo = (
         replace(BASE, id="a", precio_por_persona=9_000),
@@ -68,5 +75,5 @@ def test_los_pesos_son_configurables_y_tienen_version() -> None:
 def test_ordenar_no_agrega_ni_quita_candidatos(r: Restricciones, catalogo: list[Candidato]) -> None:
     ordenados = ordenar(catalogo, r)
 
-    assert Counter(c.id for c in ordenados) == Counter(c.id for c in catalogo)
-    assert ordenar(list(reversed(catalogo)), r) == ordenados
+    assert sorted(ordenados, key=lambda c: c.id) == sorted(catalogo, key=lambda c: c.id)  # ids únicos en catalogos()
+    assert ordenados == ordenar(list(reversed(catalogo)), r)

@@ -22,9 +22,11 @@ class Pesos:
 PESOS = Pesos()
 
 
-def puntaje(c: Candidato, r: Restricciones, pesos: Pesos = PESOS) -> int:
+def puntaje(c: Candidato, r: Restricciones, pesos: Pesos | None = None) -> int:
+    pesos = PESOS if pesos is None else pesos  # resuelto en la llamada: si PESOS se reconfigura, se usa el nuevo
     return pesos.actividad * (r.actividad in c.categorias) + pesos.motivo * (r.motivo in c.motivos)
 
 
-def ordenar(candidatos: Iterable[Candidato], r: Restricciones, pesos: Pesos = PESOS) -> list[Candidato]:
+def ordenar(candidatos: Iterable[Candidato], r: Restricciones, pesos: Pesos | None = None) -> list[Candidato]:
+    """Orden reproducible: a igual puntaje y costo decide `Candidato.id`, que es único por catálogo."""
     return sorted(candidatos, key=lambda c: (-puntaje(c, r, pesos), c.costo(r.personas, r.noches), c.id))
