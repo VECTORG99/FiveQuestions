@@ -36,6 +36,8 @@ ZONAS = ["Centro", "Isla Teja", "Niebla y la costa", "Oncol y Curiñanco"]
 def _servicios() -> tuple[ServicioDTO, ...]:
     _, registros = leer_archivo(SEMILLA)
     servicios = [validar_registro(r, fila) for fila, r in enumerate(registros, start=1)]
+    if len(servicios) != len(registros):
+        raise ValueError(f"la semilla tiene {len(registros) - len(servicios)} registros inválidos")
     nombres = {f.name for f in fields(ServicioDTO)}
     return tuple(
         ServicioDTO(**{n: getattr(s, n) for n in nombres}) for s in servicios if isinstance(s, ServicioTuristico)
@@ -50,6 +52,7 @@ def candidatos_de_la_semilla() -> list[Candidato]:
     return [candidato_de(s) for s in servicios_de_la_semilla()]
 
 
+# CatalogoFijo y perfiles_enumerados los usa test_motor_q1_q3.py, que llega con #28 en esta misma pila.
 class CatalogoFijo:
     def __init__(self, servicios: list[ServicioDTO]) -> None:
         self._servicios = servicios
@@ -68,7 +71,11 @@ def _exclusiones(salud: Salud, alergenos: frozenset[Alergeno]) -> dict[str, obje
 
 
 def perfiles_enumerados() -> list[Restricciones]:
-    """Cada combinación de duración, P1, P2, P3 y P5 una vez (1.600), con P4 y alérgenos rotando."""
+    """Cada combinación de duración, P1, P2, P3 y P5 una vez (1.600), con P4 y alérgenos rotando.
+
+    Es distinto de `restricciones`, que genera al azar: este enumera todo el espacio para poder afirmar que se
+    cubrió entero.
+    """
     variantes_p4 = cycle(
         [(s, frozenset[Alergeno]()) for s in Salud if s is not Salud.ALERGIA_ALIMENTARIA]
         + [(Salud.ALERGIA_ALIMENTARIA, frozenset({a})) for a in Alergeno]

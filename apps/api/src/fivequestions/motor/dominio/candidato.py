@@ -5,8 +5,6 @@ from dataclasses import dataclass
 
 from fivequestions.vocabulario import Alergeno, Categoria, Intensidad, Motivo, TipoServicio
 
-ACTIVIDADES = frozenset({TipoServicio.ACTIVIDAD, TipoServicio.ATRACTIVO})
-
 
 @dataclass(frozen=True, slots=True)
 class Candidato:

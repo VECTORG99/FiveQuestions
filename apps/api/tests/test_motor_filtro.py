@@ -41,6 +41,7 @@ C = Candidato(
         (C, replace(R, alergenos_excluidos=frozenset({Alergeno.GLUTEN})), None),
         (C, replace(R, alergenos_excluidos=frozenset({Alergeno.PESCADO})), Exclusion.ALERGENOS),
         (replace(C, tipo=TipoServicio.ALOJAMIENTO), replace(R, dias=1), Exclusion.SIN_NOCHES),
+        (replace(C, precio_por_persona=50_000), R, None),  # igualdad exacta al tope: cabe
         (replace(C, precio_por_persona=50_001), R, Exclusion.PRESUPUESTO),
         (
             replace(C, tipo=TipoServicio.ALOJAMIENTO, precio_por_persona=30_000),
@@ -78,4 +79,8 @@ def test_ningun_candidato_que_pasa_el_filtro_viola_una_restriccion(r: Restriccio
 @settings(max_examples=300, deadline=None)
 @given(r=restricciones())
 def test_con_la_semilla_tampoco(r: Restricciones) -> None:
-    assert all(_cumple(c, r) for c in filtrar(candidatos_de_la_semilla(), r))
+    candidatos = candidatos_de_la_semilla()
+    filtrados = filtrar(candidatos, r)
+
+    assert all(_cumple(c, r) for c in filtrados)
+    assert [c for c in candidatos if _cumple(c, r)] == filtrados  # tampoco pierde servicios aptos
