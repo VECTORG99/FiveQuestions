@@ -111,6 +111,9 @@ def test_las_respuestas_con_token_o_p4_no_se_guardan_en_cache(cliente: TestClien
     creado = cliente.post("/api/v1/perfiles", json=VALIDAS)
     perfil = creado.json()
     leido = cliente.get(f"/api/v1/perfiles/{perfil['id']}", headers=_bearer(perfil["token"]))
+    editado = cliente.put(f"/api/v1/perfiles/{perfil['id']}/respuestas", json=VALIDAS, headers=_bearer(perfil["token"]))
 
-    assert creado.headers["cache-control"] == "no-store"
-    assert leido.headers["cache-control"] == "no-store"
+    assert creado.json()["token"] == perfil["token"]  # solo el POST lo entrega, y una sola vez
+    for respuesta in (leido, editado):
+        assert respuesta.headers["cache-control"] == "no-store"
+        assert "token" not in respuesta.json()
