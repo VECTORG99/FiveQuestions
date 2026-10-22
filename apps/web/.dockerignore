@@ -1,0 +1,6 @@
+# Solo entra a la imagen el código y los manifiestos; nada local ni generado.
+node_modules
+.next
+coverage
+.env*
+npm-debug.log*
