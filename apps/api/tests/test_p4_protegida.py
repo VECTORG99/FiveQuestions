@@ -123,7 +123,8 @@ def test_los_logs_de_crear_editar_y_leer_no_contienen_p4(cliente: TestClient, ca
     assert invalida.status_code == 422
     assert sum("/api/v1/perfiles" in linea for linea in lineas) >= 4
     for linea in lineas:
-        for texto in ("alergia-alimentaria", "movilidad-reducida", "gluten", "leche", "polen"):
+        # Cualquier alternativa de P4 o de alérgenos, más el dato inválido que se rechazó.
+        for texto in TEXTOS_DE_P4 | {"polen"}:
             assert texto not in linea
 
 
@@ -147,6 +148,7 @@ def test_cada_lectura_de_p4_queda_auditada_sin_su_contenido(cliente: TestClient,
         (2, "generar-itinerario", None),
     ]
     assert set(t.c.keys()) == {"id", "perfil_id", "version", "motivo", "request_id", "ocurrido_en"}
+    assert all(f.ocurrido_en is not None and f.ocurrido_en.tzinfo is not None for f in filas)
 
 
 @pytest.mark.parametrize(
@@ -168,3 +170,5 @@ def test_al_motor_llegan_etiquetas_y_no_la_respuesta_de_salud(
     assert (para_motor.solo_accesibles, para_motor.intensidad_maxima) == (accesibles, intensidad)
     assert {a.value for a in para_motor.alergenos_excluidos} == alergenos
     assert not {"p4", "salud", "alergenos"} & {f.name for f in dataclasses.fields(para_motor)}
+    assert "<reservado>" in repr(para_motor)  # ni en un log ni en una traza se ven los alérgenos
+    assert not any(a.value in repr(para_motor) for a in para_motor.alergenos_excluidos)

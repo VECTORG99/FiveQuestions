@@ -78,6 +78,15 @@ class PerfilParaMotor:
     intensidad_maxima: Intensidad
     alergenos_excluidos: frozenset[Alergeno]
 
+    def __repr__(self) -> str:
+        # Los alérgenos son parte de P4: nunca se muestran en un log ni en una traza (HD-FQ-PRIV-001).
+        return (
+            f"PerfilParaMotor(perfil_id={self.perfil_id}, version={self.version}, duracion={self.duracion!r}, "
+            f"personas={self.personas!r}, presupuesto={self.presupuesto!r}, actividad={self.actividad!r}, "
+            f"motivo={self.motivo!r}, solo_accesibles={self.solo_accesibles}, "
+            f"intensidad_maxima={self.intensidad_maxima!r}, alergenos_excluidos=<reservado>)"
+        )
+
 
 CONSENTIMIENTO = ErrorDeRespuesta(
     "consentimiento_salud", "Para guardar la respuesta de salud necesitamos que marques la casilla de consentimiento."
@@ -140,7 +149,7 @@ class ServicioPerfiles:
         return self._leer(self._vigente(perfil_id, token), MotivoDeLectura.CONSULTA_DEL_DUENO)
 
     def para_motor(self, perfil_id: UUID, token: str) -> PerfilParaMotor:
-        """El perfil vigente con P4 traducida a etiquetas de exclusión; P4 no sale de este módulo."""
+        """El perfil vigente, sin la respuesta de salud: solo las etiquetas que se derivaron de ella."""
         version = self._leer(self._vigente(perfil_id, token), MotivoDeLectura.GENERAR_ITINERARIO)
         r = version.respuestas
         exclusiones = derivar_exclusiones(r.salud)

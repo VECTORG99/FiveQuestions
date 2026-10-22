@@ -17,7 +17,15 @@ from typing import Any
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-request_id_actual: ContextVar[str] = ContextVar("request_id", default="-")
+# Sin solicitud en curso (por ejemplo, fuera del middleware), el identificador no existe.
+SIN_REQUEST_ID = "-"
+request_id_actual: ContextVar[str] = ContextVar("request_id", default=SIN_REQUEST_ID)
+
+
+def request_id_o_ninguno() -> str | None:
+    """El identificador de la solicitud en curso, o None si no hay ninguna."""
+    return request_id_actual.get() if request_id_actual.get() != SIN_REQUEST_ID else None
+
 
 _RE_REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _CAMPOS_EXTRA = ("metodo", "ruta", "estado", "duracion_ms")
