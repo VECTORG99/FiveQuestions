@@ -37,8 +37,12 @@ class VersionNueva:
 
 
 class RepositorioPerfiles(Protocol):
-    def crear(self, perfil_id: UUID, version: VersionNueva) -> None:
-        """Crea el perfil con su versión 1."""
+    def crear(self, perfil_id: UUID, token_hash: bytes, version: VersionNueva) -> None:
+        """Crea el perfil con su versión 1 y el hash de su token."""
+        ...
+
+    def hash_del_token(self, perfil_id: UUID) -> bytes | None:
+        """El hash guardado del token, o None si el perfil no existe."""
         ...
 
     def agregar_version(self, perfil_id: UUID, version: VersionNueva) -> int | None:

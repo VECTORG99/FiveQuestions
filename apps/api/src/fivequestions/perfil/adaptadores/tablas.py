@@ -9,6 +9,7 @@ perfil = Table(
     metadata,
     Column("id", Uuid, primary_key=True),
     Column("version_actual", Integer, nullable=False),
+    Column("token_hash", LargeBinary, nullable=False),  # SHA-256 del token; el token nunca se guarda
     Column("creado_en", DateTime(timezone=True), nullable=False),
     Column("actualizado_en", DateTime(timezone=True), nullable=False),
     CheckConstraint("version_actual >= 1", name="version_actual_positiva"),

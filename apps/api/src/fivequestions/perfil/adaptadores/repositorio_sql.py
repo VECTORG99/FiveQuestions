@@ -43,11 +43,15 @@ class RepositorioPerfilesSQL:
     def __init__(self, engine: Engine) -> None:
         self._engine = engine
 
-    def crear(self, perfil_id: UUID, version: VersionNueva) -> None:
+    def crear(self, perfil_id: UUID, token_hash: bytes, version: VersionNueva) -> None:
         with self._engine.begin() as conexion:
             conexion.execute(
                 insert(tablas.perfil).values(
-                    id=perfil_id, version_actual=1, creado_en=version.creada_en, actualizado_en=version.creada_en
+                    id=perfil_id,
+                    version_actual=1,
+                    token_hash=token_hash,
+                    creado_en=version.creada_en,
+                    actualizado_en=version.creada_en,
                 )
             )
             conexion.execute(insert(tablas.perfil_version).values(_fila(perfil_id, 1, version)))
@@ -65,6 +69,13 @@ class RepositorioPerfilesSQL:
                 return None
             conexion.execute(insert(tablas.perfil_version).values(_fila(perfil_id, numero, version)))
             return int(numero)
+
+    def hash_del_token(self, perfil_id: UUID) -> bytes | None:
+        with self._engine.connect() as conexion:
+            valor = conexion.execute(
+                select(tablas.perfil.c.token_hash).where(tablas.perfil.c.id == perfil_id)
+            ).scalar_one_or_none()
+        return None if valor is None else bytes(valor)
 
     def version_actual(self, perfil_id: UUID) -> VersionGuardada | None:
         p, v = tablas.perfil, tablas.perfil_version
