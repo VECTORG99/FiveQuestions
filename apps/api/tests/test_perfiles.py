@@ -1,5 +1,7 @@
 """Criterios de #19: perfiles con validación 422 en español y versionado, contra PostgreSQL real."""
 
+import base64
+import os
 from collections.abc import Iterator
 from typing import Any
 from uuid import UUID
@@ -10,6 +12,9 @@ from httpx2 import Response
 from sqlalchemy import Engine, create_engine, select
 
 from fivequestions.perfil.adaptadores import tablas
+from fivequestions.perfil.adaptadores.cifrado import CifradorAESGCM, DatosIlegibles
+from fivequestions.perfil.dominio.perfil import DatosDeSalud
+from fivequestions.vocabulario import Alergeno, Salud
 
 pytestmark = pytest.mark.integracion
 
@@ -33,9 +38,10 @@ def engine(url_base: str) -> Iterator[Engine]:
     e.dispose()
 
 
-def _errores(respuesta: Response) -> dict[str, str]:
+def _errores(respuesta: Response) -> list[tuple[str, str]]:
+    """Los detalles del 422 tal como llegan, sin colapsar dos errores del mismo campo."""
     assert respuesta.status_code == 422, respuesta.text
-    return {d["campo"]: d["mensaje"] for d in respuesta.json()["error"]["detalles"]}
+    return [(d["campo"], d["mensaje"]) for d in respuesta.json()["error"]["detalles"]]
 
 
 def _crear(cliente: TestClient, **cambios: Any) -> dict[str, Any]:
@@ -61,14 +67,15 @@ def test_faltar_una_respuesta_devuelve_422_en_espanol(cliente: TestClient, pregu
 
     errores = _errores(cliente.post("/api/v1/perfiles", json=datos))
 
-    assert list(errores) == [pregunta]
-    assert errores[pregunta].startswith("Falta la respuesta a «¿")
+    ((campo, mensaje),) = errores
+    assert campo == pregunta
+    assert mensaje.startswith("Falta la respuesta a «¿")
 
 
 def test_una_alternativa_inexistente_o_una_pregunta_de_mas_devuelven_422(cliente: TestClient) -> None:
     errores = _errores(cliente.post("/api/v1/perfiles", json=VALIDAS | {"p1": "siete-personas", "p6": "si"}))
 
-    assert errores == {"p1": "No es una de las alternativas.", "p6": "No es un campo de esta solicitud."}
+    assert sorted(errores) == [("p1", "No es una de las alternativas."), ("p6", "No es un campo de esta solicitud.")]
 
 
 def test_los_errores_no_repiten_lo_enviado(cliente: TestClient) -> None:
@@ -83,14 +90,14 @@ def test_alergia_exige_alergenos_y_los_alergenos_van_solo_con_alergia(cliente: T
     sin_alergenos = _errores(cliente.post("/api/v1/perfiles", json=VALIDAS | {"alergenos": []}))
     con_otra = _errores(cliente.post("/api/v1/perfiles", json=VALIDAS | {"p4": "ninguna"}))
 
-    assert sin_alergenos == {"alergenos": f"Marca al menos una opción de {ALERGENOS}."}
-    assert con_otra == {"alergenos": f"{ALERGENOS} se responde solo con «Alergia alimentaria»."}
+    assert sin_alergenos == [("alergenos", f"Marca al menos una opción de {ALERGENOS}.")]
+    assert con_otra == [("alergenos", f"{ALERGENOS} se responde solo con «Alergia alimentaria».")]
 
 
 def test_p4_exige_consentimiento_salvo_prefiero_no_decirlo(cliente: TestClient) -> None:
     errores = _errores(cliente.post("/api/v1/perfiles", json=VALIDAS | {"consentimiento_salud": False}))
 
-    assert list(errores) == ["consentimiento_salud"]
+    assert [campo for campo, _ in errores] == ["consentimiento_salud"]
     _crear(cliente, p4="prefiero-no-decirlo", alergenos=[], consentimiento_salud=False)
 
 
@@ -116,7 +123,7 @@ def test_editar_revalida_todas_las_respuestas(cliente: TestClient) -> None:
 
     errores = _errores(cliente.put(f"/api/v1/perfiles/{creado['id']}/respuestas", json=sin_p5))
 
-    assert list(errores) == ["p5"]
+    assert [campo for campo, _ in errores] == ["p5"]
 
 
 def test_editar_un_perfil_inexistente_devuelve_404(cliente: TestClient) -> None:
@@ -135,3 +142,9 @@ def test_p4_solo_se_guarda_cifrada(cliente: TestClient, engine: Engine) -> None:
     assert not {"p4", "alergenos"} & set(fila._mapping)
     assert b"alergia" not in fila.p4_cifrado
     assert b"gluten" not in fila.p4_cifrado
+    contexto = f"perfil:{creado['id']}".encode()  # el dato asociado que usa el servicio
+    otra_clave = CifradorAESGCM.desde_entorno(base64.urlsafe_b64encode(os.urandom(32)).decode())
+    with pytest.raises(DatosIlegibles):
+        otra_clave.descifrar(bytes(fila.p4_cifrado), contexto)
+    claro = CifradorAESGCM.desde_entorno(os.environ["P4_ENCRYPTION_KEY"]).descifrar(bytes(fila.p4_cifrado), contexto)
+    assert DatosDeSalud.desde_bytes(claro) == DatosDeSalud(Salud.ALERGIA_ALIMENTARIA, frozenset({Alergeno.GLUTEN}))
