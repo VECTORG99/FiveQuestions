@@ -102,6 +102,23 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
+id = "vocabulario-puro"
+name = "El vocabulario común es Python puro: no importa módulos, shared ni frameworks"
+type = "forbidden"
+source_modules = ["fivequestions.vocabulario"]
+forbidden_modules = [
+    "fivequestions.cuestionario",
+    "fivequestions.perfil",
+    "fivequestions.catalogo",
+    "fivequestions.motor",
+    "fivequestions.itinerario",
+    "fivequestions.shared",
+    "fastapi",
+    "sqlalchemy",
+    "pydantic",
+]
+
+[[tool.importlinter.contracts]]
 id = "shared-independiente"
 name = "shared no depende de ningún módulo"
 type = "forbidden"
