@@ -22,7 +22,7 @@ El MVP corre en contenedores sobre un solo servidor (arc42, sección 7). La plat
 Las imágenes corren con usuarios sin privilegios y los puertos se publican solo en `127.0.0.1`.
 
 ```bash
-cp .env.example .env    # completa POSTGRES_DB, POSTGRES_USER y POSTGRES_PASSWORD
+cp .env.example .env    # completa POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD y P4_ENCRYPTION_KEY
 docker compose up -d --build              # o: podman compose up -d --build
 docker compose ps                         # los tres servicios en «healthy»
 curl -s http://127.0.0.1:8000/health     # {"estado":"ok","base_de_datos":"ok","version":"0.1.0"}
