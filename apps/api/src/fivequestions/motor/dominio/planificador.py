@@ -1,0 +1,140 @@
+"""Etapa 4 del motor (#27): arma el plan por día agrupado por zona y lo ajusta al presupuesto.
+
+1. Cada día, la mejor actividad todavía libre fija la zona. La tarde y el almuerzo se buscan en esa zona o, si no
+   hay, en la más cercana. El alojamiento es uno solo para todas las noches.
+2. Mientras el total supere el presupuesto, reemplaza el gasto más caro (un ítem o la estadía completa) por la
+   mejor alternativa más barata de su franja; si no hay, deja la franja vacía. Lo gratuito nunca se quita, y el
+   alojamiento puede quedar fuera (decisión provisional de #43).
+
+Respeta el presupuesto, la capacidad y las exclusiones por construcción: solo usa candidatos que pasaron el filtro
+duro, y termina con el total dentro del presupuesto porque cada ajuste baja el total.
+"""
+
+from collections.abc import Sequence
+from dataclasses import replace
+
+from fivequestions.motor.dominio.candidato import ACTIVIDADES, Candidato
+from fivequestions.motor.dominio.justificacion import porque
+from fivequestions.motor.dominio.plan import Franja, Item, Plan
+from fivequestions.motor.dominio.restricciones import Restricciones
+from fivequestions.vocabulario import TipoServicio
+
+ESTADIA = (0, Franja.ALOJAMIENTO)
+NOMBRE_FRANJA = {Franja.MANANA: "la mañana", Franja.ALMUERZO: "el almuerzo", Franja.TARDE: "la tarde"}
+Clave = tuple[int, Franja]
+
+
+def _cercana(opciones: Sequence[Candidato], ancla: Candidato | None) -> Candidato | None:
+    """La mejor opción de la zona del ancla; si no hay, la más cercana. Las opciones ya vienen ordenadas."""
+    if not opciones:
+        return None
+    if ancla is None:
+        return opciones[0]
+    misma_zona = [o for o in opciones if o.zona == ancla.zona]
+    if misma_zona:
+        return misma_zona[0]
+    return min(opciones, key=lambda o: (round(o.distancia_km(ancla), 1), opciones.index(o)))
+
+
+def planificar(ordenados: Sequence[Candidato], r: Restricciones) -> Plan:
+    """`ordenados` son los candidatos que pasaron el filtro duro, de mejor a peor."""
+    actividades = [c for c in ordenados if c.tipo in ACTIVIDADES]
+    comidas = [c for c in ordenados if c.tipo is TipoServicio.GASTRONOMIA]
+    alojamientos = [c for c in ordenados if c.tipo is TipoServicio.ALOJAMIENTO]
+
+    eleccion: dict[Clave, Candidato] = {}
+    anclas: dict[int, Candidato] = {}
+    for dia in range(1, r.dias + 1):
+        en_uso = {c.id for c in eleccion.values()}
+        manana = _cercana([c for c in actividades if c.id not in en_uso], None)
+        if manana:
+            eleccion[(dia, Franja.MANANA)] = anclas[dia] = manana
+        en_uso = {c.id for c in eleccion.values()}
+        tarde = _cercana([c for c in actividades if c.id not in en_uso], manana)
+        if tarde:
+            eleccion[(dia, Franja.TARDE)] = tarde
+            anclas.setdefault(dia, tarde)
+        comidas_libres = [c for c in comidas if c.id not in en_uso] or comidas
+        almuerzo = _cercana(comidas_libres, anclas.get(dia))
+        if almuerzo:
+            eleccion[(dia, Franja.ALMUERZO)] = almuerzo
+    estadia = alojamientos[0] if r.noches and alojamientos else None
+
+    def total() -> int:
+        dias = sum(c.costo(r.personas) for c in eleccion.values())
+        return dias + (estadia.costo(r.personas, r.noches) if estadia else 0)
+
+    recortado = False
+    while total() > r.presupuesto_total:
+        recortado = True
+        gastos: list[tuple[int, Clave]] = [
+            (c.costo(r.personas), clave) for clave, c in eleccion.items() if c.precio_por_persona > 0
+        ]
+        if estadia and estadia.precio_por_persona > 0:
+            gastos.append((estadia.costo(r.personas, r.noches), ESTADIA))
+        gasto, clave = max(gastos)
+        if clave == ESTADIA:
+            mas_baratas = [a for a in alojamientos if a.costo(r.personas, r.noches) < gasto]
+            estadia = mas_baratas[0] if mas_baratas else None
+            continue
+        dia, franja = clave
+        actual = eleccion.pop(clave)
+        en_uso = {c.id for c in eleccion.values()}
+        grupo = comidas if franja is Franja.ALMUERZO else [c for c in actividades if c.id not in en_uso]
+        mas_baratas = [c for c in grupo if c.costo(r.personas) < gasto]
+        reemplazo = _cercana(mas_baratas, actual)
+        if reemplazo:
+            eleccion[clave] = reemplazo
+
+    return _armar(eleccion, estadia, r, recortado)
+
+
+def _armar(eleccion: dict[Clave, Candidato], estadia: Candidato | None, r: Restricciones, recortado: bool) -> Plan:
+    items: list[Item] = []
+    huecos: list[str] = []
+    for dia in range(1, r.dias + 1):
+        # La zona del día es la de la primera franja ocupada, ya con los ajustes de presupuesto.
+        del_dia = [eleccion[(dia, f)] for f in (Franja.MANANA, Franja.TARDE, Franja.ALMUERZO) if (dia, f) in eleccion]
+        zona = del_dia[0].zona if del_dia else None
+        for franja in (Franja.MANANA, Franja.ALMUERZO, Franja.TARDE):
+            c = eleccion.get((dia, franja))
+            if c is None:
+                huecos.append(f"{NOMBRE_FRANJA[franja]} del día {dia}")
+                continue
+            costo = c.costo(r.personas)
+            items.append(
+                Item(
+                    dia,
+                    franja,
+                    c,
+                    costo,
+                    porque(c, r, costo, zona_del_dia=zona),
+                    c.opciones_a_pedir(r.alergenos_excluidos),
+                )
+            )
+        if estadia and dia <= r.noches:
+            costo = estadia.costo(r.personas)
+            items.append(
+                Item(
+                    dia,
+                    Franja.ALOJAMIENTO,
+                    estadia,
+                    costo,
+                    porque(estadia, r, costo, zona_del_dia=None, noches=r.noches),
+                    estadia.opciones_a_pedir(r.alergenos_excluidos),
+                )
+            )
+    avisos: list[str] = []
+    if huecos:
+        avisos.append("No encontramos opciones que cumplan todas tus respuestas para " + ", ".join(huecos) + ".")
+    if r.noches and estadia is None:
+        avisos.append("El plan no incluye alojamiento: ninguno cabe en el presupuesto junto con lo demás.")
+    if avisos and recortado:
+        avisos.append("Para ver más opciones, prueba con un presupuesto mayor o con menos días.")
+    return Plan(r.dias, tuple(items), tuple(avisos))
+
+
+def anotar(plan: Plan, r: Restricciones) -> Plan:
+    """Vuelve a poner en cada ítem las opciones a pedir. Se usa con la propuesta del LLM, que las recibe vacías."""
+    items = tuple(replace(i, pedir_sin=i.candidato.opciones_a_pedir(r.alergenos_excluidos)) for i in plan.items)
+    return replace(plan, items=items)
