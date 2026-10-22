@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  api:
+    # Nombre estable: la protección de main exige checks por nombre exacto.
+    name: API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:17.11-alpine@sha256:1bcc18d81671b02906296aad470ec9778a6b71016ce953092024b680bad007b0
+        env:
+          POSTGRES_USER: fq
+          # Contenedor efímero del job, sin datos y sin acceso desde fuera: no es un secreto.
+          POSTGRES_PASSWORD: fq-ci-efimera
+          POSTGRES_DB: fq
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fq -d fq"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      FQ_TEST_DATABASE_URL: postgresql+psycopg://fq:fq-ci-efimera@localhost:5432/postgres
+      UV_PYTHON: "3.12"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@18d369b23da25a81e9458561248e1aafff6a70fa # v10.3.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+      - name: Dependencias (uv.lock)
+        run: uv sync --frozen
+      - name: Lint (ruff)
+        run: uv run ruff check . --output-format github
+      - name: Formato (ruff format)
+        run: uv run ruff format --check .
+      - name: Tipos (mypy)
+        run: uv run mypy
+      - name: Pruebas contra PostgreSQL real (pytest)
+        run: uv run pytest
+
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Dependencias (package-lock.json)
+        run: npm ci --no-audit --no-fund
+      - name: Lint (eslint)
+        run: npm run lint
+      - name: Tipos (tsc)
+        run: npm run typecheck
+      - name: Pruebas (vitest)
+        run: npm test
+      - name: Build
+        run: npm run build
