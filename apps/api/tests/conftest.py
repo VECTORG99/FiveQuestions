@@ -4,6 +4,7 @@ Las pruebas de integración crean una base temporal vacía en el servidor indica
 FQ_TEST_DATABASE_URL, le aplican las migraciones y la borran al terminar. No hay SQLite ni dobles.
 """
 
+import base64
 import os
 import uuid
 from collections.abc import Callable, Iterator
@@ -21,6 +22,9 @@ from fivequestions.shared.configuracion import Configuracion
 from fivequestions.shared.db import normalizar_url
 
 RAIZ_API = Path(__file__).resolve().parents[1]
+
+# Clave de P4 propia de cada sesión de pruebas: aleatoria y nunca la de un entorno real.
+os.environ["P4_ENCRYPTION_KEY"] = base64.urlsafe_b64encode(os.urandom(32)).decode()
 
 
 def _url_servidor() -> str:
