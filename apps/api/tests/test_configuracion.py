@@ -34,3 +34,16 @@ def test_falta_database_url(monkeypatch: pytest.MonkeyPatch) -> None:
 )
 def test_normaliza_el_driver(entrada: str, esperada: str) -> None:
     assert normalizar_url(entrada) == esperada
+
+
+def test_log_level_invalido_falla_nombrando_la_variable(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://fq@db:5432/fq")
+    monkeypatch.setenv("LOG_LEVEL", "verbose")
+    with pytest.raises(ValueError, match="LOG_LEVEL debe ser DEBUG, INFO, WARNING, ERROR"):
+        Configuracion()
+
+
+def test_log_level_acepta_minusculas(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://fq@db:5432/fq")
+    monkeypatch.setenv("LOG_LEVEL", "debug")
+    assert Configuracion().log_level == "DEBUG"

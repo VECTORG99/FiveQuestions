@@ -1,7 +1,9 @@
 """Configuración de la API desde variables de entorno (los nombres están en `.env.example`)."""
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+NIVELES_DE_LOG = ("DEBUG", "INFO", "WARNING", "ERROR")
 
 
 class Configuracion(BaseSettings):
@@ -12,6 +14,14 @@ class Configuracion(BaseSettings):
     database_url: str = Field(description="URL de PostgreSQL, por ejemplo postgresql+psycopg://usuario@host:5432/base")
     log_level: str = Field(default="INFO", description="Nivel de log: DEBUG, INFO, WARNING o ERROR")
     api_cors_origins: str = Field(default="", description="Orígenes permitidos para CORS, separados por coma")
+
+    @field_validator("log_level")
+    @classmethod
+    def _nivel_valido(cls, valor: str) -> str:
+        nivel = valor.strip().upper()
+        if nivel not in NIVELES_DE_LOG:
+            raise ValueError(f"LOG_LEVEL debe ser {', '.join(NIVELES_DE_LOG)}; vale «{valor}»")
+        return nivel
 
     @property
     def origenes_cors(self) -> list[str]:

@@ -6,7 +6,7 @@ FQ_TEST_DATABASE_URL, le aplican las migraciones y la borran al terminar. No hay
 
 import os
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -56,6 +56,12 @@ def _borrar_base(nombre: str) -> None:
     with admin.connect() as conexion:
         conexion.execute(text(f'DROP DATABASE IF EXISTS "{nombre}" WITH (FORCE)'))
     admin.dispose()
+
+
+@pytest.fixture(name="config_alembic")
+def _config_alembic() -> Callable[[str], Config]:
+    """La configuración de Alembic para una URL, sin tocar los logs de pytest."""
+    return config_alembic
 
 
 @pytest.fixture

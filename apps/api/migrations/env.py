@@ -10,7 +10,7 @@ from fivequestions.shared.db import crear_engine, metadata, normalizar_url
 
 config = context.config
 if config.config_file_name is not None and config.attributes.get("configurar_logs", True):
-    fileConfig(config.config_file_name)
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = metadata
 
@@ -29,8 +29,7 @@ def correr_offline() -> None:
 
 
 def correr_online() -> None:
-    engine = crear_engine(_url())
-    engine.pool = pool.NullPool(engine.pool._creator)  # sin conexiones abiertas al terminar
+    engine = crear_engine(_url(), poolclass=pool.NullPool)  # sin conexiones abiertas al terminar
     with engine.connect() as conexion:
         context.configure(connection=conexion, target_metadata=target_metadata, compare_type=True)
         with context.begin_transaction():

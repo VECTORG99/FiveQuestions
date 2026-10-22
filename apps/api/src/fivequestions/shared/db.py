@@ -4,7 +4,9 @@ Cada módulo declara sus tablas en sus propios adaptadores sobre este `metadata`
 ningún módulo lee ni escribe las tablas de otro (ADR-01).
 """
 
-from sqlalchemy import Engine, MetaData, create_engine, text
+from typing import Any
+
+from sqlalchemy import Engine, MetaData, Pool, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
 CONVENCION_NOMBRES = {
@@ -28,8 +30,12 @@ def normalizar_url(url: str) -> str:
     return url
 
 
-def crear_engine(url: str) -> Engine:
-    return create_engine(normalizar_url(url), pool_pre_ping=True, connect_args={"connect_timeout": 3})
+def crear_engine(url: str, *, poolclass: type[Pool] | None = None) -> Engine:
+    """Único lugar donde se arma el engine; `poolclass` permite NullPool para Alembic y comandos."""
+    opciones: dict[str, Any] = {"pool_pre_ping": True, "connect_args": {"connect_timeout": 3}}
+    if poolclass is not None:
+        opciones["poolclass"] = poolclass
+    return create_engine(normalizar_url(url), **opciones)
 
 
 def base_responde(engine: Engine) -> bool:

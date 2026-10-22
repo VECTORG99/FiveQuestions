@@ -59,3 +59,33 @@ def test_formato_json_incluye_los_campos_base() -> None:
 @pytest.mark.parametrize("valor", [None, "", "x" * 65, "a b", "ñandú"])
 def test_request_id_valido_rechaza_valores_inseguros(valor: str | None) -> None:
     assert request_id_valido(valor) != valor
+
+
+def test_un_error_no_controlado_responde_500_con_request_id_y_sin_filtrar_el_mensaje(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    app = create_app(Configuracion(database_url=URL_SIN_SERVIDOR))
+
+    dato = "alergia al " + "glu" + "ten"  # armado aquí: la línea del raise no lo trae literal
+
+    @app.get("/falla")
+    def falla() -> None:
+        raise RuntimeError(f"dato sensible: {dato}")
+
+    caplog.set_level(logging.INFO)
+    with TestClient(app, raise_server_exceptions=False) as cliente:
+        respuesta = cliente.get("/falla", headers={"X-Request-ID": "falla-1"})
+
+    assert respuesta.status_code == 500
+    assert respuesta.headers["x-request-id"] == "falla-1"
+    assert respuesta.json()["error"]["codigo"] == "error_interno"
+    assert "gluten" not in respuesta.text
+    (error,) = [r for r in caplog.records if r.name == "fivequestions.error"]
+    linea = FormatoJSON().format(error)
+    datos = json.loads(linea)
+    assert datos["request_id"] == "falla-1"
+    assert datos["error"]["tipo"] == "RuntimeError"
+    assert "gluten" not in linea
+    (solicitud,) = _registros_de_solicitud(caplog)
+    campos = {c: getattr(solicitud, c) for c in ("estado", "request_id")}
+    assert campos == {"estado": 500, "request_id": "falla-1"}
