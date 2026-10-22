@@ -126,3 +126,18 @@ def test_las_migraciones_coinciden_con_las_tablas_declaradas(engine: Engine) -> 
     with engine.connect() as conexion:
         diferencias = compare_metadata(MigrationContext.configure(conexion), metadata)
     assert diferencias == []
+
+
+@pytest.mark.parametrize("tipo", list(TipoServicio))
+@pytest.mark.parametrize("intensidad", list(Intensidad))
+def test_la_base_acepta_cada_valor_del_vocabulario(engine: Engine, tipo: TipoServicio, intensidad: Intensidad) -> None:
+    """compare_metadata no compara los CHECK: esta prueba detecta un valor nuevo del vocabulario sin su migración."""
+    destino = f"d-{uuid.uuid4().hex[:10]}"
+    repositorio = RepositorioCatalogoSQL(engine)
+
+    repositorio.guardar(
+        [Destino(destino, "Destino de prueba")], [servicio(f"s-{destino}", destino, tipo=tipo, intensidad=intensidad)]
+    )
+
+    (guardado,) = repositorio.servicios_de(destino)
+    assert (guardado.tipo, guardado.intensidad) == (tipo, intensidad)

@@ -44,6 +44,7 @@ class ServicioTuristico:
 
     def admite_grupo(self, personas: int) -> bool:
         """RN-5Q-03: el grupo completo cabe en el servicio."""
+        _exigir_grupo(personas)
         return self.capacidad_min <= personas <= self.capacidad_max
 
     def apto_para(self, alergeno: Alergeno) -> bool:
@@ -52,5 +53,13 @@ class ServicioTuristico:
 
     def costo(self, personas: int, noches: int = 1) -> int:
         """Costo para el grupo (RN-5Q-02 y RN-5Q-03). `noches` solo aplica al alojamiento."""
+        _exigir_grupo(personas)
+        if noches < 0:
+            raise ValueError("las noches no pueden ser negativas")
         unidades = noches if self.tipo is TipoServicio.ALOJAMIENTO else 1
         return self.precio_por_persona * personas * unidades
+
+
+def _exigir_grupo(personas: int) -> None:
+    if personas < 1:
+        raise ValueError("un grupo tiene al menos una persona")

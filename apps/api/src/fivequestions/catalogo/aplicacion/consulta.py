@@ -10,7 +10,11 @@ from fivequestions.vocabulario import Alergeno, Categoria, Intensidad, Motivo, T
 
 class RepositorioCatalogo(Protocol):
     def guardar(self, destinos: Sequence[Destino], servicios: Sequence[ServicioTuristico]) -> None:
-        """Inserta o actualiza todo en una sola transacción: o queda todo, o nada."""
+        """Inserta o actualiza por id en una sola transacción: o queda todo, o nada.
+
+        No borra: un servicio que deja de venir en la carga se retira a mano, porque el MVP no tiene
+        administración del catálogo.
+        """
 
     def servicios_de(self, destino: str) -> list[ServicioTuristico]: ...
 
