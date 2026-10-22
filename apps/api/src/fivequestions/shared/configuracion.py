@@ -1,6 +1,6 @@
 """Configuración de la API desde variables de entorno (los nombres están en `.env.example`)."""
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 NIVELES_DE_LOG = ("DEBUG", "INFO", "WARNING", "ERROR")
@@ -14,6 +14,9 @@ class Configuracion(BaseSettings):
     database_url: str = Field(description="URL de PostgreSQL, por ejemplo postgresql+psycopg://usuario@host:5432/base")
     log_level: str = Field(default="INFO", description="Nivel de log: DEBUG, INFO, WARNING o ERROR")
     api_cors_origins: str = Field(default="", description="Orígenes permitidos para CORS, separados por coma")
+    p4_encryption_key: SecretStr | None = Field(
+        default=None, description="Clave de cifrado de P4: 32 bytes en base64url que viven fuera de la base (ADR-03)"
+    )
 
     @field_validator("log_level")
     @classmethod
