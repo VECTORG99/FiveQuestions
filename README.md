@@ -24,7 +24,7 @@ El MVP es una aplicación real de punta a punta: la web consume la API, y la API
 | Web | Next.js (App Router) + TypeScript | [`apps/web`](apps/web) |
 | API | FastAPI (Python 3.12+), monolito modular hexagonal | [`apps/api`](apps/api) |
 | Base de datos | PostgreSQL con migraciones Alembic | [`apps/api`](apps/api) |
-| Entorno local | Docker Compose con `web`, `api` y `db` | [`infra`](infra) |
+| Entorno local | Docker Compose con `web`, `api` y `db` | [`compose.yaml`](compose.yaml) |
 
 ## Estructura
 
@@ -32,7 +32,8 @@ El MVP es una aplicación real de punta a punta: la web consume la API, y la API
 apps/web/   web Next.js
 apps/api/   API FastAPI: cuestionario, perfil, catalogo, motor e itinerario
 docs/       arquitectura (arc42 + 4+1), prototipo, requerimientos, ADR y contrato de la API
-infra/      Docker Compose y configuración de GitHub como código
+infra/      configuración de GitHub como código; luego respaldos y despliegue
+compose.yaml  entorno local con web, api y db
 .github/    harness A-Dev, workflows y plantillas
 ```
 
@@ -42,7 +43,7 @@ infra/      Docker Compose y configuración de GitHub como código
 - Harness: [`.github/adev/`](.github/adev), con las políticas del proyecto y el check «Harness A-Dev». Su [README](.github/adev/README.md) es la entrada para agentes: orden de lectura, precedencia y forma de trabajo.
 - Un issue por tarea, una rama `tipo/numero-descripcion` por issue y un PR con `Closes #N`. `main` está protegida: todo entra por PR con la CI en verde y el merge lo decide una persona.
 
-Las instrucciones para levantar y probar el proyecto llegan con F1 ([#9](https://github.com/VECTORG99/FiveQuestions/issues/9)) y se completan en F7 ([#41](https://github.com/VECTORG99/FiveQuestions/issues/41)).
+Para levantar web, api y db en local, sigue [infra/README.md](infra/README.md#entorno-local-con-docker-compose). La guía completa para levantar, probar y cargar el catálogo llega en F7 ([#41](https://github.com/VECTORG99/FiveQuestions/issues/41)).
 
 ## Licencia
 

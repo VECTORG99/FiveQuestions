@@ -1,0 +1,8 @@
+# Solo entra a la imagen lo que el Dockerfile copia; nada local ni de desarrollo.
+.venv
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+tests
+.env*
