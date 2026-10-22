@@ -12,7 +12,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from fivequestions import __version__
 from fivequestions.cuestionario.adaptadores import http as cuestionario_http
-from fivequestions.shared import health
+from fivequestions.perfil.adaptadores import http as perfil_http
+from fivequestions.perfil.adaptadores.cifrado import CifradorAESGCM
+from fivequestions.perfil.adaptadores.repositorio_sql import RepositorioPerfilesSQL
+from fivequestions.perfil.aplicacion.servicio import ServicioPerfiles
+from fivequestions.shared import errores, health
 from fivequestions.shared.configuracion import Configuracion
 from fivequestions.shared.db import crear_engine
 from fivequestions.shared.logs import MiddlewareSolicitud, configurar_logs
@@ -21,10 +25,14 @@ from fivequestions.shared.logs import MiddlewareSolicitud, configurar_logs
 def create_app(configuracion: Configuracion | None = None) -> FastAPI:
     config = configuracion or Configuracion()  # database_url llega por entorno
     configurar_logs(config.log_level)
+    clave = config.p4_encryption_key.get_secret_value() if config.p4_encryption_key else None
+    cifrador = CifradorAESGCM.desde_entorno(clave)  # sin clave válida, la API no arranca
 
     @asynccontextmanager
     async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
-        app.state.engine = crear_engine(config.database_url)
+        engine = crear_engine(config.database_url)
+        app.state.engine = engine
+        app.state.perfiles = ServicioPerfiles(RepositorioPerfilesSQL(engine), cifrador)
         try:
             yield
         finally:
@@ -46,4 +54,6 @@ def create_app(configuracion: Configuracion | None = None) -> FastAPI:
     app.add_middleware(MiddlewareSolicitud)
     app.include_router(health.router)
     app.include_router(cuestionario_http.router)
+    app.include_router(perfil_http.router)
+    errores.instalar(app)
     return app
