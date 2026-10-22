@@ -11,7 +11,7 @@ from hypothesis import given, settings
 from fivequestions.motor.aplicacion.catalogo import candidato_de
 from fivequestions.motor.aplicacion.generar import ContextoLLM, GenerarPlan
 from fivequestions.motor.dominio.candidato import Candidato
-from fivequestions.motor.dominio.plan import Plan
+from fivequestions.motor.dominio.plan import Franja, Plan
 from fivequestions.motor.dominio.restricciones import Restricciones, traducir
 from fivequestions.motor.dominio.validador import Violacion, validar
 from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, TipoServicio
@@ -37,9 +37,9 @@ def test_q1_q2_q3_sin_violaciones_en_1600_perfiles() -> None:
             violaciones["Q3"] += not c.capacidad_min <= r.personas <= c.capacidad_max
         violaciones["validador"] += bool(validar(plan, r, POR_ID))
 
-    assert len(perfiles) >= 1000
-    assert sum(r.personas == 6 for r in perfiles) >= 300  # Q3: grupos de 6 o más
-    assert sum(bool(r.alergenos_excluidos) for r in perfiles) >= 300  # Q2: con alergia
+    assert len(perfiles) == 1600
+    assert sum(r.personas == 6 for r in perfiles) == 400  # Q3: grupos de 6 o más
+    assert sum(bool(r.alergenos_excluidos) for r in perfiles) == 1140  # Q2: con alergia
     assert violaciones == {"Q1": 0, "Q2": 0, "Q3": 0, "validador": 0}
 
 
@@ -68,6 +68,16 @@ def test_con_el_llm_apagado_el_motor_entrega_un_itinerario_valido() -> None:
     assert resultado.version_motor and resultado.version_pesos
 
 
+R_ALERGIA = traducir(
+    Duracion.DOS_DIAS,
+    Personas.DOS_PERSONAS,
+    Presupuesto.DE_400000_A_800000,
+    Categoria.COMIDA_Y_CERVEZA,
+    Motivo.ESCAPADA_EN_PAREJA,
+    alergenos_excluidos=frozenset({Alergeno.GLUTEN, Alergeno.CRUSTACEOS_Y_MARISCOS}),
+)
+
+
 class ProponenteFijo:
     version = "prompt-prueba"
 
@@ -91,16 +101,6 @@ class ProponenteFijo:
         items = list(heuristico.items)
         items[indice] = alterado
         return replace(heuristico, items=tuple(items))
-
-
-R_ALERGIA = traducir(
-    Duracion.DOS_DIAS,
-    Personas.DOS_PERSONAS,
-    Presupuesto.DE_400000_A_800000,
-    Categoria.COMIDA_Y_CERVEZA,
-    Motivo.ESCAPADA_EN_PAREJA,
-    alergenos_excluidos=frozenset({Alergeno.GLUTEN, Alergeno.CRUSTACEOS_Y_MARISCOS}),
-)
 
 
 @pytest.mark.parametrize("cambio", ["precio", "alergeno"])
@@ -160,3 +160,9 @@ def test_el_validador_es_independiente_y_detecta_cada_violacion() -> None:
     assert Violacion.DIA in validar(replace(plan, dias=3), r, POR_ID)
     con_alergia = GenerarPlan(CatalogoFijo(SEMILLA)).con_restricciones(R_ALERGIA).plan
     assert Violacion.OPCION_SIN_INDICAR in validar(con_alergia.sin_datos_de_salud(), R_ALERGIA, POR_ID)
+    assert Violacion.PRESUPUESTO in validar(plan, replace(r, presupuesto_total=0), POR_ID)
+    assert Violacion.CAPACIDAD in validar(plan, replace(r, personas=20), POR_ID)  # nadie admite 20
+    alojado = replace(primero, franja=Franja.ALOJAMIENTO)
+    assert Violacion.FRANJA in validar(replace(plan, items=(alojado, *plan.items[1:])), r, POR_ID)
+    accesible = replace(r, solo_accesibles=True)
+    assert Violacion.EXCLUSION in validar(plan, accesible, POR_ID)

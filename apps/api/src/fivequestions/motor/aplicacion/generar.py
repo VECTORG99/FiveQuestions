@@ -12,7 +12,7 @@ from typing import Protocol
 
 from fivequestions.catalogo.aplicacion.consulta import ServicioDTO
 from fivequestions.motor.aplicacion.catalogo import candidato_de
-from fivequestions.motor.aplicacion.perfil import restricciones_de
+from fivequestions.motor.aplicacion.traduccion import restricciones_de
 from fivequestions.motor.dominio.candidato import Candidato
 from fivequestions.motor.dominio.filtro import filtrar
 from fivequestions.motor.dominio.plan import Plan
@@ -70,12 +70,12 @@ class GenerarPlan:
         catalogo: Catalogo,
         *,
         destino: str = "valdivia",
-        pesos: Pesos = PESOS,
+        pesos: Pesos | None = None,
         proponente: Proponente | None = None,
     ) -> None:
         self._catalogo = catalogo
         self._destino = destino
-        self._pesos = pesos
+        self._pesos = PESOS if pesos is None else pesos
         self._proponente = proponente
 
     def ejecutar(self, perfil: PerfilParaMotor) -> ResultadoMotor:
@@ -102,6 +102,9 @@ class GenerarPlan:
         motivo = "sin propuesta" if propuesta is None else "propuesta inválida"
         _logger.warning(
             "se entrega el plan heurístico",
-            extra={"motivo_caida": motivo, "violaciones": 0 if propuesta is None else len(violaciones)},
+            extra={
+                "motivo_caida": motivo,
+                "violaciones": 0 if propuesta is None else sorted({v.value for v in violaciones}),
+            },
         )
         return ResultadoMotor(heuristico, "heuristico", VERSION_MOTOR, self._pesos.version, version_prompt)
