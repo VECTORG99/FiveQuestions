@@ -15,6 +15,9 @@ dependencies = [
     "pydantic-settings>=2.6",
 ]
 
+[project.scripts]
+fq-catalogo = "fivequestions.catalogo.adaptadores.cli:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.3",
@@ -39,7 +42,8 @@ src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "N", "S", "SIM", "RUF"]
 # Textos en español: tildes, «comillas» y signos que RUF001-003 confunden con caracteres ambiguos.
-ignore = ["RUF001", "RUF002", "RUF003"]
+# N818: las excepciones se nombran en español por lo que pasó (CargaRechazada), sin el sufijo inglés Error.
+ignore = ["RUF001", "RUF002", "RUF003", "N818"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "S603", "S608"]
