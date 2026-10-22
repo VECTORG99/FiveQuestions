@@ -66,10 +66,14 @@ class _Lector:
         if _vacio(valor):
             self.error(campo, falta)
             return None
+        if isinstance(valor, float) and valor.is_integer():
+            valor = int(valor)  # JSON y planillas entregan 16000.0
         if isinstance(valor, bool) or not isinstance(valor, int | str):
             self.error(campo, "debe ser un número entero")
             return None
-        texto = str(valor).strip().replace(".", "") if isinstance(valor, str) else str(valor)
+        texto = str(valor).strip()
+        if re.fullmatch(r"-?\d{1,3}(?:\.\d{3})+", texto):
+            texto = texto.replace(".", "")  # separador de miles chileno: 16.000
         if not re.fullmatch(r"-?\d+", texto):
             self.error(campo, f"«{valor}» no es un número entero")
             return None
@@ -127,11 +131,18 @@ class _Lector:
             return frozenset()
         if isinstance(valor, str):
             partes = [p.strip().lower() for p in valor.split("|") if p.strip()]
+            if not partes:  # «|||» o « | »: vacía en sustancia
+                if obligatorio:
+                    self.error(campo, falta)
+                    return None
+                return frozenset()
         elif isinstance(valor, list | tuple):
             partes = [str(p).strip().lower() for p in valor]
         else:
             self.error(campo, "debe ser una lista")
             return None
+        # En JSON, una lista vacía declara que no hay alérgenos.
+        # En CSV, una celda vacía se rechaza y se escribe «ninguno».
         if admite_ninguno and partes == [SIN_ALERGENOS]:
             return frozenset()
         validos: set[E] = set()

@@ -134,3 +134,47 @@ def test_acumula_todos_los_errores_de_la_fila() -> None:
         del registro[campo]
 
     assert {e.campo for e in errores(registro)} == {"precio_por_persona", "intensidad", "alergenos"}
+
+
+@pytest.mark.parametrize(
+    "campo", ["id", "destino", "tipo", "nombre", "zona", "latitud", "longitud", "accesible", "es_ejemplo", "fuente"]
+)
+def test_los_demas_campos_obligatorios_tambien_se_exigen(campo: str) -> None:
+    registro = {k: v for k, v in COMPLETO_JSON.items() if k != campo}
+
+    resultado = errores(registro, fila=3)
+
+    assert {e.campo for e in resultado} == {campo}
+    assert any(e.motivo.startswith("falta") for e in resultado), resultado
+
+
+@pytest.mark.parametrize(
+    ("campo", "valor"),
+    [
+        ("precio_por_persona", "16.5"),
+        ("capacidad_max", "4.0"),
+        ("precio_por_persona", "160.00"),
+        ("precio_por_persona", 16000.5),
+    ],
+)
+def test_un_numero_con_decimales_no_se_convierte_en_otro(campo: str, valor: object) -> None:
+    (error,) = errores({**COMPLETO_JSON, campo: valor}, fila=2)
+
+    assert error.campo == campo
+    assert "número entero" in error.motivo
+
+
+def test_acepta_miles_con_punto_y_enteros_escritos_como_decimales() -> None:
+    con_miles = validar_registro({**COMPLETO_CSV, "precio_por_persona": "16.000"}, 1)
+    desde_planilla = validar_registro({**COMPLETO_JSON, "precio_por_persona": 16000.0, "capacidad_max": 40.0}, 1)
+
+    assert isinstance(con_miles, ServicioTuristico) and con_miles.precio_por_persona == 16000
+    assert isinstance(desde_planilla, ServicioTuristico) and desde_planilla.capacidad_max == 40
+
+
+@pytest.mark.parametrize("valor", ["|||", " | "])
+def test_una_celda_de_alergenos_vacia_en_sustancia_se_rechaza(valor: str) -> None:
+    (error,) = errores({**COMPLETO_CSV, "alergenos": valor}, fila=4)
+
+    assert error.campo == "alergenos"
+    assert "falta la información de alérgenos" in error.motivo
