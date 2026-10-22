@@ -2,11 +2,12 @@
 contienen P4."""
 
 import dataclasses
+import json
 from uuid import uuid4
 
 import pytest
 
-from fivequestions.motor.aplicacion.perfil import restricciones_de
+from fivequestions.motor.aplicacion.traduccion import restricciones_de
 from fivequestions.motor.dominio.restricciones import Restricciones, traducir
 from fivequestions.perfil.aplicacion.servicio import PerfilParaMotor
 from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Intensidad, Motivo, Personas, Presupuesto, Salud
@@ -34,7 +35,7 @@ def test_cada_duracion_se_traduce_a_dias_y_noches(duracion: Duracion, dias: int)
     ("personas", "cantidad"),
     [(Personas.SOLO_YO, 1), (Personas.DOS_PERSONAS, 2), (Personas.DE_3_A_5, 5), (Personas.SEIS_O_MAS, 6)],
 )
-def test_cada_alternativa_de_p1_usa_el_extremo_superior(personas: Personas, cantidad: int) -> None:
+def test_cada_alternativa_de_p1_se_traduce_a_su_cantidad_de_personas(personas: Personas, cantidad: int) -> None:
     r = traducir(Duracion.DOS_DIAS, personas, Presupuesto.HASTA_150000, Categoria.NATURALEZA, Motivo.AVENTURA)
 
     assert r.personas == cantidad
@@ -83,6 +84,11 @@ def test_las_restricciones_no_contienen_p4() -> None:
     assert not {f.name for f in dataclasses.fields(r)} & {"p4", "salud", "alergenos"}
     assert not any(isinstance(getattr(r, f.name), Salud) for f in dataclasses.fields(r))
     assert all(s.value not in repr(r) for s in Salud)
+    # Lo que viaja al LLM es la serialización, no el objeto en memoria: es ahí donde P4 podría colarse.
+    serializado = json.dumps(dataclasses.asdict(r), default=list, ensure_ascii=False)
+    # `alergenos_excluidos` es una etiqueta derivada que sí lleva el alérgeno: eso no es P4. P4 es la respuesta
+    # de salud, y ninguna de sus alternativas aparece en lo que viaja.
+    assert not any(s.value in serializado for s in Salud)
 
 
 def test_no_hay_restricciones_sin_dias_ni_personas() -> None:

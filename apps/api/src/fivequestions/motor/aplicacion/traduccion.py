@@ -1,4 +1,8 @@
-"""Del perfil al motor (#24): el perfil llega por `perfil.aplicacion`, ya sin P4, y aquí se traduce a restricciones."""
+"""Del perfil al motor (#24): la traducción de las respuestas a restricciones.
+
+Se llama `traduccion` y no `perfil`, para que al leer el paquete del motor «perfil» no signifique dos cosas
+distintas: el perfil de viaje vive en `fivequestions.perfil`, y acá solo se traduce a `Restricciones`.
+"""
 
 from fivequestions.motor.dominio.restricciones import Restricciones, traducir
 from fivequestions.perfil.aplicacion.servicio import PerfilParaMotor

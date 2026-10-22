@@ -1,11 +1,12 @@
 """Etapa 1 del motor (#24): traduce las respuestas a los números y etiquetas que usa el resto del motor.
 
-Las equivalencias son la decisión provisional de #16. Se usa el extremo superior de cada rango, porque es el
-único valor que nunca viola el presupuesto ni la capacidad dentro del rango:
+Las equivalencias son la decisión provisional de #16, y cada una se eligió aparte:
 
-- «5+» días planifica 5;
-- «Más de $800.000» usa $1.200.000;
-- «6 o más» usa 6.
+- la duración y P1, que son rangos cerrados o abiertos por arriba, toman el extremo superior: «2 días» son 2 días y
+  «de 3 a 5 personas» son 5, porque así el grupo nunca queda corto de capacidad;
+- P2 toma el tope del rango: «de $150.000 a $400.000» son $400.000, el máximo que el turista dijo que puede gastar;
+- «Más de $800.000» no es un rango: es un tope fijo de $1.200.000 que eligió el equipo, y es la única equivalencia
+  que puede exceder lo que el turista realmente tiene (#16).
 
 Las noches son los días menos uno. Las restricciones no llevan P4, solo las etiquetas de exclusión que el perfil
 ya derivó (#21).
