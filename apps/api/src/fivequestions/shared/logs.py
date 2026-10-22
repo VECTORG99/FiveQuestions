@@ -67,6 +67,8 @@ def configurar_logs(nivel: str) -> None:
     # Reemplaza solo el handler propio: los demás (por ejemplo, el de caplog en las pruebas) se conservan.
     raiz.handlers[:] = [h for h in raiz.handlers if h.get_name() != _NOMBRE_HANDLER]
     raiz.addHandler(handler)
+    # SQLAlchemy registra las sentencias con sus parámetros desde INFO: nunca en estos logs (ERR-02).
+    logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
     raiz.setLevel(nivel.upper())
     for nombre in ("uvicorn", "uvicorn.error"):
         logging.getLogger(nombre).handlers[:] = []

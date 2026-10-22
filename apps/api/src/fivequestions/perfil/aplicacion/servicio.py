@@ -9,10 +9,18 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from fivequestions.cuestionario.aplicacion.validacion import ErrorDeRespuesta, validar_respuestas
-from fivequestions.perfil.aplicacion.puertos import CifradorSalud, RepositorioPerfiles, VersionGuardada, VersionNueva
+from fivequestions.perfil.aplicacion.puertos import (
+    CifradorSalud,
+    MotivoDeLectura,
+    RegistroDeLecturas,
+    RepositorioPerfiles,
+    VersionGuardada,
+    VersionNueva,
+)
+from fivequestions.perfil.dominio.exclusiones import derivar_exclusiones
 from fivequestions.perfil.dominio.perfil import DatosDeSalud, Respuestas, VersionDePerfil
 from fivequestions.perfil.dominio.token import hash_del_token, nuevo_token, token_valido
-from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, Salud
+from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Intensidad, Motivo, Personas, Presupuesto, Salud
 
 
 class RespuestasInvalidas(Exception):
@@ -55,6 +63,22 @@ class PerfilCreado:
         return f"PerfilCreado(perfil_id={self.version.perfil_id}, token=<reservado>)"
 
 
+@dataclass(frozen=True, slots=True)
+class PerfilParaMotor:
+    """Lo que el motor ve del perfil: las respuestas sin P4 y las etiquetas de exclusión derivadas de P4."""
+
+    perfil_id: UUID
+    version: int
+    duracion: Duracion
+    personas: Personas
+    presupuesto: Presupuesto
+    actividad: Categoria
+    motivo: Motivo
+    solo_accesibles: bool
+    intensidad_maxima: Intensidad
+    alergenos_excluidos: frozenset[Alergeno]
+
+
 CONSENTIMIENTO = ErrorDeRespuesta(
     "consentimiento_salud", "Para guardar la respuesta de salud necesitamos que marques la casilla de consentimiento."
 )
@@ -76,10 +100,12 @@ class ServicioPerfiles:
         self,
         repositorio: RepositorioPerfiles,
         cifrador: CifradorSalud,
+        lecturas: RegistroDeLecturas,
         reloj: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self._repositorio = repositorio
         self._cifrador = cifrador
+        self._lecturas = lecturas
         self._reloj = reloj
 
     def crear(self, recibidas: RespuestasRecibidas) -> PerfilCreado:
@@ -111,13 +137,35 @@ class ServicioPerfiles:
 
     def consultar(self, perfil_id: UUID, token: str) -> VersionDePerfil:
         """La versión vigente, con P4, solo para quien tiene el token del perfil."""
+        return self._leer(self._vigente(perfil_id, token), MotivoDeLectura.CONSULTA_DEL_DUENO)
+
+    def para_motor(self, perfil_id: UUID, token: str) -> PerfilParaMotor:
+        """El perfil vigente con P4 traducida a etiquetas de exclusión; P4 no sale de este módulo."""
+        version = self._leer(self._vigente(perfil_id, token), MotivoDeLectura.GENERAR_ITINERARIO)
+        r = version.respuestas
+        exclusiones = derivar_exclusiones(r.salud)
+        return PerfilParaMotor(
+            perfil_id=perfil_id,
+            version=version.version,
+            duracion=r.duracion,
+            personas=r.personas,
+            presupuesto=r.presupuesto,
+            actividad=r.actividad,
+            motivo=r.motivo,
+            solo_accesibles=exclusiones.solo_accesibles,
+            intensidad_maxima=exclusiones.intensidad_maxima,
+            alergenos_excluidos=exclusiones.alergenos,
+        )
+
+    def _vigente(self, perfil_id: UUID, token: str) -> VersionGuardada:
         self.verificar_acceso(perfil_id, token)
         guardada = self._repositorio.version_actual(perfil_id)
         if guardada is None:
             raise PerfilNoEncontrado
-        return self._leer(guardada)
+        return guardada
 
-    def _leer(self, g: VersionGuardada) -> VersionDePerfil:
+    def _leer(self, g: VersionGuardada, motivo: MotivoDeLectura) -> VersionDePerfil:
+        self._lecturas.registrar(g.perfil_id, g.version, motivo)  # antes de descifrar: toda lectura queda registrada
         salud = DatosDeSalud.desde_bytes(self._cifrador.descifrar(g.p4_cifrado, _contexto(g.perfil_id)))
         respuestas = Respuestas(
             duracion=Duracion(g.duracion),
