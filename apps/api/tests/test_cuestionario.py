@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from fivequestions.cuestionario.dominio.modelo import Alternativa, Cuestionario, Pregunta
+from fivequestions.cuestionario.dominio.modelo import Alternativa, Complemento, Cuestionario, Pregunta
 from fivequestions.cuestionario.dominio.textos import CUESTIONARIO
 from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, Salud
 
@@ -73,6 +73,14 @@ def test_responde_200_con_la_duracion_y_p1_a_p5_de_seleccion_unica(cliente: Test
 def test_los_textos_coinciden_con_el_prototipo(cliente: TestClient) -> None:
     preguntas = _preguntas(cliente)
 
+    assert [p["etiqueta"] for p in preguntas.values()] == [
+        "Antes de empezar",
+        "Pregunta 1 de 5",
+        "Pregunta 2 de 5",
+        "Pregunta 3 de 5",
+        "Pregunta 4 de 5",
+        "Pregunta 5 de 5",
+    ]
     for id_pregunta, (titulo, ayuda, textos) in PROTOTIPO.items():
         p = preguntas[id_pregunta]
         assert (p["titulo"], p["ayuda"], [a["texto"] for a in p["alternativas"]]) == (titulo, ayuda, textos)
@@ -97,7 +105,14 @@ def test_alergia_alimentaria_abre_la_seleccion_de_alergenos(cliente: TestClient)
     assert alergenos["id"] == "alergenos" and alergenos["seleccion"] == "multiple"
     assert [a["id"] for a in alergenos["alternativas"]] == [a.value for a in Alergeno]
     assert all(c is None for c in complementos.values())
-    assert p4["consentimiento"]
+    # Textos de la decisión provisional de #17: si cambian, que sea a propósito.
+    assert (alergenos["titulo"], alergenos["ayuda"]) == (
+        "¿A qué alimentos son alérgicos?",
+        "Marca todos los que correspondan. Dejaremos fuera las comidas que los contengan.",
+    )
+    assert p4["consentimiento"] == (
+        "Acepto que FiveQuestions guarde esta respuesta cifrada y la use solo para armar el itinerario."
+    )
 
 
 def test_el_modelo_rechaza_ids_repetidos() -> None:
@@ -106,6 +121,8 @@ def test_el_modelo_rechaza_ids_repetidos() -> None:
         Pregunta("p", "Pregunta", "¿?", "", (alternativa, alternativa))
     with pytest.raises(ValueError, match="únicos"):
         Cuestionario((CUESTIONARIO.preguntas[0], CUESTIONARIO.preguntas[0]))
+    with pytest.raises(ValueError, match="ids únicos"):
+        Complemento("alergenos", "¿?", "", (alternativa, alternativa))
 
 
 def test_los_ids_del_vocabulario_quedan_como_texto() -> None:

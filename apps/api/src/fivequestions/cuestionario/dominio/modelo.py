@@ -27,6 +27,11 @@ class Complemento:
     ayuda: str
     alternativas: tuple[Alternativa, ...]
 
+    def __post_init__(self) -> None:
+        ids = [a.id for a in self.alternativas]
+        if not ids or len(set(ids)) != len(ids):
+            raise ValueError(f"el complemento «{self.id}» necesita alternativas con ids únicos")
+
     def ids(self) -> frozenset[str]:
         return frozenset(a.id for a in self.alternativas)
 
