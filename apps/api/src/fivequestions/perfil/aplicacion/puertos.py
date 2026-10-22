@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 from typing import Protocol
 from uuid import UUID
 
@@ -58,3 +59,16 @@ class CifradorSalud(Protocol):
     def cifrar(self, datos: bytes, contexto: bytes) -> bytes: ...
 
     def descifrar(self, cifrado: bytes, contexto: bytes) -> bytes: ...
+
+
+class MotivoDeLectura(StrEnum):
+    """Por qué se descifró P4; queda en la auditoría (arc42 §8.2)."""
+
+    CONSULTA_DEL_DUENO = "consulta-del-dueno"
+    GENERAR_ITINERARIO = "generar-itinerario"
+
+
+class RegistroDeLecturas(Protocol):
+    def registrar(self, perfil_id: UUID, version: int, motivo: MotivoDeLectura) -> None:
+        """Deja constancia de una lectura de P4, sin su contenido."""
+        ...

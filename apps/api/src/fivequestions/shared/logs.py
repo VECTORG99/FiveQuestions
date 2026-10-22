@@ -17,7 +17,15 @@ from typing import Any
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-request_id_actual: ContextVar[str] = ContextVar("request_id", default="-")
+# Sin solicitud en curso (por ejemplo, fuera del middleware), el identificador no existe.
+SIN_REQUEST_ID = "-"
+request_id_actual: ContextVar[str] = ContextVar("request_id", default=SIN_REQUEST_ID)
+
+
+def request_id_o_ninguno() -> str | None:
+    """El identificador de la solicitud en curso, o None si no hay ninguna."""
+    return request_id_actual.get() if request_id_actual.get() != SIN_REQUEST_ID else None
+
 
 _RE_REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _CAMPOS_EXTRA = ("metodo", "ruta", "estado", "duracion_ms")
@@ -67,6 +75,8 @@ def configurar_logs(nivel: str) -> None:
     # Reemplaza solo el handler propio: los demás (por ejemplo, el de caplog en las pruebas) se conservan.
     raiz.handlers[:] = [h for h in raiz.handlers if h.get_name() != _NOMBRE_HANDLER]
     raiz.addHandler(handler)
+    # SQLAlchemy registra las sentencias con sus parámetros desde INFO: nunca en estos logs (ERR-02).
+    logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
     raiz.setLevel(nivel.upper())
     for nombre in ("uvicorn", "uvicorn.error"):
         logging.getLogger(nombre).handlers[:] = []

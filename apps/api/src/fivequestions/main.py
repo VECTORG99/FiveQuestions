@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fivequestions import __version__
 from fivequestions.cuestionario.adaptadores import http as cuestionario_http
 from fivequestions.perfil.adaptadores import http as perfil_http
+from fivequestions.perfil.adaptadores.auditoria_sql import RegistroDeLecturasSQL
 from fivequestions.perfil.adaptadores.cifrado import CifradorAESGCM
 from fivequestions.perfil.adaptadores.repositorio_sql import RepositorioPerfilesSQL
 from fivequestions.perfil.aplicacion.servicio import ServicioPerfiles
@@ -32,7 +33,7 @@ def create_app(configuracion: Configuracion | None = None) -> FastAPI:
     async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
         engine = crear_engine(config.database_url)
         app.state.engine = engine
-        app.state.perfiles = ServicioPerfiles(RepositorioPerfilesSQL(engine), cifrador)
+        app.state.perfiles = ServicioPerfiles(RepositorioPerfilesSQL(engine), cifrador, RegistroDeLecturasSQL(engine))
         try:
             yield
         finally:
