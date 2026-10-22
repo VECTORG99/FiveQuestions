@@ -1,0 +1,18 @@
+/* Estilos base. Los tokens del Design System (paleta río, coral y naranja; Poppins) llegan con #32. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: #2d2d2d;
+  background: #ffffff;
+}
