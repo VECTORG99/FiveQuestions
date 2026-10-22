@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from fivequestions import __version__
+from fivequestions.cuestionario.adaptadores import http as cuestionario_http
 from fivequestions.shared import health
 from fivequestions.shared.configuracion import Configuracion
 from fivequestions.shared.db import crear_engine
@@ -44,4 +45,5 @@ def create_app(configuracion: Configuracion | None = None) -> FastAPI:
     )
     app.add_middleware(MiddlewareSolicitud)
     app.include_router(health.router)
+    app.include_router(cuestionario_http.router)
     return app
