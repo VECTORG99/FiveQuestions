@@ -25,8 +25,15 @@ def test_el_contrato_publicado_coincide_con_la_api() -> None:
     )
 
 
+METODOS = {"get", "post", "put", "delete", "patch", "head", "options"}
+
+
+def _operaciones(publicado: dict[str, Any]) -> list[dict[str, Any]]:
+    return [op for ops in publicado["paths"].values() for metodo, op in ops.items() if metodo in METODOS]
+
+
 def test_describe_los_endpoints_de_f3(publicado: dict[str, Any]) -> None:
-    operaciones = {(ruta, metodo) for ruta, ops in publicado["paths"].items() for metodo in ops}
+    operaciones = {(ruta, metodo) for ruta, ops in publicado["paths"].items() for metodo in ops if metodo in METODOS}
 
     assert operaciones >= {
         ("/api/v1/cuestionario", "get"),
@@ -37,11 +44,21 @@ def test_describe_los_endpoints_de_f3(publicado: dict[str, Any]) -> None:
 
 
 def test_documenta_el_token_y_el_formato_de_errores(publicado: dict[str, Any]) -> None:
-    perfiles = publicado["paths"]["/api/v1/perfiles/{perfil_id}"]["get"]
-
     assert publicado["components"]["securitySchemes"]["TokenDePerfil"]["scheme"] == "bearer"
-    assert perfiles["security"] == [{"TokenDePerfil": []}]
-    assert perfiles["responses"]["401"]["content"]["application/json"]["schema"]["$ref"].endswith("/RespuestaError")
+    # Las dos operaciones con token: ninguna se puede quedar sin exigirlo.
+    for clave in [("/api/v1/perfiles/{perfil_id}", "get"), ("/api/v1/perfiles/{perfil_id}/respuestas", "put")]:
+        op = publicado["paths"][clave[0]][clave[1]]
+        assert op["security"] == [{"TokenDePerfil": []}]
+        assert op["responses"]["401"]["content"]["application/json"]["schema"]["$ref"].endswith("/RespuestaError")
+
+
+def test_los_422_describen_los_errores_que_si_pueden_ocurrir(publicado: dict[str, Any]) -> None:
+    ops = {(ruta, metodo): op for ruta, ops in publicado["paths"].items() for metodo, op in ops.items()}
+
+    # GET no recibe cuerpo: su 422 es por el identificador, no por las respuestas del turista.
+    assert "identificador" in ops[("/api/v1/perfiles/{perfil_id}", "get")]["responses"]["422"]["description"]
+    for clave in [("/api/v1/perfiles", "post"), ("/api/v1/perfiles/{perfil_id}/respuestas", "put")]:
+        assert "Falta una respuesta" in ops[clave]["responses"]["422"]["description"]
 
 
 def test_todo_el_contrato_esta_en_espanol(publicado: dict[str, Any]) -> None:
@@ -49,6 +66,12 @@ def test_todo_el_contrato_esta_en_espanol(publicado: dict[str, Any]) -> None:
 
     for ingles in ("Successful Response", "Validation Error", "HTTPValidationError"):
         assert ingles not in texto
-    for ops in publicado["paths"].values():
-        for op in ops.values():
-            assert op["summary"] and op["responses"]
+    for etiqueta in publicado["tags"]:
+        assert etiqueta["description"]
+    for op in _operaciones(publicado):
+        assert op["summary"] and op["responses"]
+
+
+def test_el_cuerpo_de_respuestas_no_declara_campos_obligatorios(publicado: dict[str, Any]) -> None:
+    # Las respuestas del turista se validan en la API, que responde 422 en español; docs/api/README.md lo explica.
+    assert "required" not in publicado["components"]["schemas"]["RespuestasEntrada"]

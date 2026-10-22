@@ -112,6 +112,14 @@ ERRORES: dict[int | str, dict[str, Any]] = {
     401: {"model": RespuestaError, "description": "Falta el token del perfil."},
     403: {"model": RespuestaError, "description": "El token no corresponde a este perfil."},
     404: {"model": RespuestaError, "description": "No hay un perfil con ese id."},
+}
+# Dos 422 distintos: el del cuerpo llega con las respuestas, y el del identificador con la ruta.
+ERRORES_ID: dict[int | str, dict[str, Any]] = {
+    **ERRORES,
+    422: {"model": RespuestaError, "description": "El identificador del perfil no tiene el formato de un UUID."},
+}
+ERRORES_CUERPO: dict[int | str, dict[str, Any]] = {
+    **ERRORES,
     422: {"model": RespuestaError, "description": "Falta una respuesta, sobra una o la alternativa no existe."},
 }
 
@@ -172,7 +180,8 @@ def _sin_cache(response: Response) -> None:
     summary="Crear el perfil con la duración y P1 a P5",
     response_description="El perfil creado, con su versión 1 y su token.",
     description="Responde con el perfil y su token. El token se entrega solo esta vez.",
-    responses={422: ERRORES[422]},
+    operation_id="crear_perfil",
+    responses={422: ERRORES_CUERPO[422]},
 )
 def crear_perfil(entrada: RespuestasEntrada, servicio: Servicio, response: Response) -> PerfilCreadoSalida:
     try:
@@ -188,7 +197,8 @@ def crear_perfil(entrada: RespuestasEntrada, servicio: Servicio, response: Respo
     response_model=PerfilSalida,
     summary="Leer el perfil vigente, con P4, solo con su token",
     response_description="La versión vigente del perfil.",
-    responses={k: ERRORES[k] for k in (401, 403, 404, 422)},
+    operation_id="leer_perfil",
+    responses=ERRORES_ID,
 )
 def leer_perfil(perfil_id: UUID, token: Token, servicio: Servicio, response: Response) -> PerfilSalida:
     try:
@@ -206,7 +216,8 @@ def leer_perfil(perfil_id: UUID, token: Token, servicio: Servicio, response: Res
     response_model=PerfilSalida,
     summary="Editar las respuestas: revalida todo y crea una versión nueva",
     response_description="La versión nueva del perfil.",
-    responses=ERRORES,
+    operation_id="editar_respuestas",
+    responses=ERRORES_CUERPO,
 )
 def editar_respuestas(
     perfil_id: UUID, entrada: RespuestasEntrada, token: Token, servicio: Servicio, response: Response

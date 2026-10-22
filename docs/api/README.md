@@ -15,6 +15,12 @@
   {"error": {"codigo": "…", "mensaje": "…", "detalles": [{"campo": "…", "mensaje": "…"}]}}
   ```
 
-  Los mensajes van en español y nunca repiten lo enviado.
+  Los mensajes van en español y nunca repiten lo enviado. `/health` reporta estado con `EstadoServicio`, no error.
+
+  Un mismo código puede tener descripciones distintas según la operación: el `422` de `GET /api/v1/perfiles/{id}`
+  habla del identificador, y el de `POST` y `PUT .../respuestas`, de las respuestas del turista.
+
+- **Campos obligatorios:** el esquema de `RespuestasEntrada` no declara `required`, porque la obligatoriedad se
+  valida en la API y así responde con el formato de error de arriba. El cliente debe enviar la duración y P1 a P5.
 
 - **Token:** el perfil es anónimo (ADR-08). `POST /api/v1/perfiles` entrega un token una sola vez, y las demás operaciones del perfil lo piden como `Authorization: Bearer <token>`.

@@ -22,7 +22,8 @@ class EstadoServicio(BaseModel):
     summary="Estado del servicio",
     response_description="El servicio y su base de datos responden.",
     response_model=EstadoServicio,
-    responses={503: {"model": EstadoServicio, "description": "La base de datos no responde"}},
+    operation_id="ver_salud",
+    responses={503: {"model": EstadoServicio, "description": "La base de datos no responde."}},
 )
 def health(request: Request, response: Response) -> EstadoServicio:
     if base_responde(request.app.state.engine):

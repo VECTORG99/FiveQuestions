@@ -606,7 +606,7 @@
     }
   },
   "info": {
-    "description": "Cuestionario de cinco preguntas e itinerarios por día para Valdivia. Los errores siguen un formato común (`RespuestaError`) en español y nunca repiten lo enviado. El perfil es anónimo: su token se entrega una vez al crearlo y se envía como `Authorization: Bearer <token>`.",
+    "description": "Cuestionario de cinco preguntas e itinerarios por día para Valdivia. Los errores de la API siguen un formato común (`RespuestaError`) en español y nunca repiten lo enviado; `/health` reporta estado con `EstadoServicio`. El perfil es anónimo: su token se entrega una vez al crearlo y se envía como `Authorization: Bearer <token>`.",
     "title": "FiveQuestions API",
     "version": "0.1.0"
   },
@@ -615,7 +615,7 @@
     "/api/v1/cuestionario": {
       "get": {
         "description": "Textos e identificadores de las alternativas. Cada pregunta admite una sola alternativa.",
-        "operationId": "cuestionario_api_v1_cuestionario_get",
+        "operationId": "ver_cuestionario",
         "responses": {
           "200": {
             "content": {
@@ -637,7 +637,7 @@
     "/api/v1/perfiles": {
       "post": {
         "description": "Responde con el perfil y su token. El token se entrega solo esta vez.",
-        "operationId": "crear_perfil_api_v1_perfiles_post",
+        "operationId": "crear_perfil",
         "requestBody": {
           "content": {
             "application/json": {
@@ -678,7 +678,7 @@
     },
     "/api/v1/perfiles/{perfil_id}": {
       "get": {
-        "operationId": "leer_perfil_api_v1_perfiles__perfil_id__get",
+        "operationId": "leer_perfil",
         "parameters": [
           {
             "in": "path",
@@ -740,7 +740,7 @@
                 }
               }
             },
-            "description": "Falta una respuesta, sobra una o la alternativa no existe."
+            "description": "El identificador del perfil no tiene el formato de un UUID."
           }
         },
         "security": [
@@ -756,7 +756,7 @@
     },
     "/api/v1/perfiles/{perfil_id}/respuestas": {
       "put": {
-        "operationId": "editar_respuestas_api_v1_perfiles__perfil_id__respuestas_put",
+        "operationId": "editar_respuestas",
         "parameters": [
           {
             "in": "path",
@@ -844,7 +844,7 @@
     },
     "/health": {
       "get": {
-        "operationId": "health_health_get",
+        "operationId": "ver_salud",
         "responses": {
           "200": {
             "content": {
@@ -864,7 +864,7 @@
                 }
               }
             },
-            "description": "La base de datos no responde"
+            "description": "La base de datos no responde."
           }
         },
         "summary": "Estado del servicio",
