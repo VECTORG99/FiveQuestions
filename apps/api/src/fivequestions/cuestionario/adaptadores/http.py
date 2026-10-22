@@ -80,7 +80,9 @@ def _pregunta(p: Pregunta) -> PreguntaSalida:
     "/cuestionario",
     response_model=CuestionarioSalida,
     summary="Cuestionario: duración del viaje y preguntas P1 a P5",
+    response_description="El cuestionario completo, en el orden en que se pregunta.",
     description="Textos e identificadores de las alternativas. Cada pregunta admite una sola alternativa.",
+    operation_id="ver_cuestionario",
 )
 def cuestionario() -> CuestionarioSalida:
     return CuestionarioSalida(preguntas=[_pregunta(p) for p in obtener_cuestionario().preguntas])

@@ -1,0 +1,26 @@
+# Contrato de la API
+
+`openapi.json` es el contrato OpenAPI 3.1 de la API de FiveQuestions, generado desde FastAPI. La web lo consume para su cliente tipado (#33).
+
+- **Fuente de verdad:** el código de `apps/api`. Este archivo es la copia publicada, y la prueba `tests/test_contrato_openapi.py` falla si la API cambia sin regenerarlo, así que la CI lo detecta en el PR.
+- **Para regenerarlo**, desde `apps/api`:
+
+  ```bash
+  uv run python -m fivequestions.openapi --salida ../../docs/api/openapi.json
+  ```
+
+- **Errores:** todas las respuestas de error usan `RespuestaError`:
+
+  ```json
+  {"error": {"codigo": "…", "mensaje": "…", "detalles": [{"campo": "…", "mensaje": "…"}]}}
+  ```
+
+  Los mensajes van en español y nunca repiten lo enviado. `/health` reporta estado con `EstadoServicio`, no error.
+
+  Un mismo código puede tener descripciones distintas según la operación: el `422` de `GET /api/v1/perfiles/{id}`
+  habla del identificador, y el de `POST` y `PUT .../respuestas`, de las respuestas del turista.
+
+- **Campos obligatorios:** el esquema de `RespuestasEntrada` no declara `required`, porque la obligatoriedad se
+  valida en la API y así responde con el formato de error de arriba. El cliente debe enviar la duración y P1 a P5.
+
+- **Token:** el perfil es anónimo (ADR-08). `POST /api/v1/perfiles` entrega un token una sola vez, y las demás operaciones del perfil lo piden como `Authorization: Bearer <token>`.

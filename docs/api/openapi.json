@@ -1,0 +1,891 @@
+{
+  "components": {
+    "schemas": {
+      "Alergeno": {
+        "description": "Alérgenos que el Reglamento Sanitario de los Alimentos obliga a declarar en Chile (#17).",
+        "enum": [
+          "gluten",
+          "crustaceos-y-mariscos",
+          "huevo",
+          "pescado",
+          "mani",
+          "soya",
+          "leche",
+          "frutos-secos",
+          "sulfitos"
+        ],
+        "title": "Alergeno",
+        "type": "string"
+      },
+      "AlternativaSalida": {
+        "properties": {
+          "complemento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ComplementoSalida"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Selección múltiple que se abre al elegir esta alternativa."
+          },
+          "detalle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Texto secundario, si la alternativa lo tiene.",
+            "title": "Detalle"
+          },
+          "id": {
+            "description": "Identificador estable de la alternativa: es lo que se envía al crear el perfil.",
+            "title": "Id",
+            "type": "string"
+          },
+          "texto": {
+            "description": "Texto principal, tal como lo ve el turista.",
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "texto"
+        ],
+        "title": "AlternativaSalida",
+        "type": "object"
+      },
+      "Categoria": {
+        "description": "Alternativas de P3, «¿Qué les gustaría hacer?».",
+        "enum": [
+          "naturaleza",
+          "rio-y-navegacion",
+          "historia-y-cultura",
+          "comida-y-cerveza"
+        ],
+        "title": "Categoria",
+        "type": "string"
+      },
+      "ComplementoSalida": {
+        "properties": {
+          "alternativas": {
+            "items": {
+              "$ref": "#/components/schemas/OpcionSalida"
+            },
+            "title": "Alternativas",
+            "type": "array"
+          },
+          "ayuda": {
+            "title": "Ayuda",
+            "type": "string"
+          },
+          "id": {
+            "description": "Nombre del campo con que se envía la selección.",
+            "examples": [
+              "alergenos"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "seleccion": {
+            "const": "multiple",
+            "default": "multiple",
+            "description": "Se puede marcar más de una alternativa.",
+            "title": "Seleccion",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "titulo",
+          "ayuda",
+          "alternativas"
+        ],
+        "title": "ComplementoSalida",
+        "type": "object"
+      },
+      "CuerpoError": {
+        "properties": {
+          "codigo": {
+            "description": "Código estable para que la web decida qué mostrar.",
+            "title": "Codigo",
+            "type": "string"
+          },
+          "detalles": {
+            "items": {
+              "$ref": "#/components/schemas/DetalleError"
+            },
+            "title": "Detalles",
+            "type": "array"
+          },
+          "mensaje": {
+            "description": "Mensaje claro para el turista.",
+            "title": "Mensaje",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje"
+        ],
+        "title": "CuerpoError",
+        "type": "object"
+      },
+      "CuestionarioSalida": {
+        "properties": {
+          "preguntas": {
+            "description": "La duración del viaje y P1 a P5, en el orden en que se preguntan.",
+            "items": {
+              "$ref": "#/components/schemas/PreguntaSalida"
+            },
+            "title": "Preguntas",
+            "type": "array"
+          }
+        },
+        "required": [
+          "preguntas"
+        ],
+        "title": "CuestionarioSalida",
+        "type": "object"
+      },
+      "DetalleError": {
+        "properties": {
+          "campo": {
+            "description": "Campo con problemas, por ejemplo `p1` o `alergenos`.",
+            "title": "Campo",
+            "type": "string"
+          },
+          "mensaje": {
+            "description": "Qué corregir, en español y sin repetir el valor enviado.",
+            "title": "Mensaje",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campo",
+          "mensaje"
+        ],
+        "title": "DetalleError",
+        "type": "object"
+      },
+      "Duracion": {
+        "description": "Paso previo, «¿Cuántos días vas a estar en Valdivia?».",
+        "enum": [
+          "1-dia",
+          "2-dias",
+          "3-dias",
+          "4-dias",
+          "5-o-mas-dias"
+        ],
+        "title": "Duracion",
+        "type": "string"
+      },
+      "EstadoServicio": {
+        "properties": {
+          "base_de_datos": {
+            "enum": [
+              "ok",
+              "sin_respuesta"
+            ],
+            "title": "Base De Datos",
+            "type": "string"
+          },
+          "estado": {
+            "enum": [
+              "ok",
+              "degradado"
+            ],
+            "title": "Estado",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "estado",
+          "base_de_datos",
+          "version"
+        ],
+        "title": "EstadoServicio",
+        "type": "object"
+      },
+      "Motivo": {
+        "description": "Alternativas de P5, «¿Cuál es el motivo principal del viaje?».",
+        "enum": [
+          "descansar",
+          "aventura",
+          "familia-con-ninos",
+          "escapada-en-pareja",
+          "trabajo-y-tiempo-libre"
+        ],
+        "title": "Motivo",
+        "type": "string"
+      },
+      "OpcionSalida": {
+        "properties": {
+          "detalle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Texto secundario, si la alternativa lo tiene.",
+            "title": "Detalle"
+          },
+          "id": {
+            "description": "Identificador estable de la alternativa: es lo que se envía al crear el perfil.",
+            "title": "Id",
+            "type": "string"
+          },
+          "texto": {
+            "description": "Texto principal, tal como lo ve el turista.",
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "texto"
+        ],
+        "title": "OpcionSalida",
+        "type": "object"
+      },
+      "PerfilCreadoSalida": {
+        "properties": {
+          "actualizado_en": {
+            "format": "date-time",
+            "title": "Actualizado En",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "respuestas": {
+            "$ref": "#/components/schemas/RespuestasSalida"
+          },
+          "token": {
+            "description": "Token anónimo del perfil. Se entrega solo esta vez: guárdalo para leer o editar el perfil y generar itinerarios. Se envía como `Authorization: Bearer <token>`.",
+            "title": "Token",
+            "type": "string"
+          },
+          "version": {
+            "description": "Cada edición crea una versión nueva y conserva las anteriores.",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "respuestas",
+          "actualizado_en",
+          "token"
+        ],
+        "title": "PerfilCreadoSalida",
+        "type": "object"
+      },
+      "PerfilSalida": {
+        "properties": {
+          "actualizado_en": {
+            "format": "date-time",
+            "title": "Actualizado En",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "respuestas": {
+            "$ref": "#/components/schemas/RespuestasSalida"
+          },
+          "version": {
+            "description": "Cada edición crea una versión nueva y conserva las anteriores.",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "respuestas",
+          "actualizado_en"
+        ],
+        "title": "PerfilSalida",
+        "type": "object"
+      },
+      "Personas": {
+        "description": "Alternativas de P1, «¿Cuántas personas viajan?».",
+        "enum": [
+          "solo-yo",
+          "dos-personas",
+          "de-3-a-5",
+          "6-o-mas"
+        ],
+        "title": "Personas",
+        "type": "string"
+      },
+      "PreguntaSalida": {
+        "properties": {
+          "alternativas": {
+            "items": {
+              "$ref": "#/components/schemas/AlternativaSalida"
+            },
+            "title": "Alternativas",
+            "type": "array"
+          },
+          "aviso": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Aviso que acompaña a la pregunta; solo en P4.",
+            "title": "Aviso"
+          },
+          "ayuda": {
+            "title": "Ayuda",
+            "type": "string"
+          },
+          "consentimiento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Texto de la casilla de consentimiento; solo en P4.",
+            "title": "Consentimiento"
+          },
+          "etiqueta": {
+            "examples": [
+              "Pregunta 3 de 5"
+            ],
+            "title": "Etiqueta",
+            "type": "string"
+          },
+          "id": {
+            "description": "`duracion` o `p1` a `p5`.",
+            "examples": [
+              "p3"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "seleccion": {
+            "const": "unica",
+            "default": "unica",
+            "description": "Siempre una sola alternativa (RN-5Q-01).",
+            "title": "Seleccion",
+            "type": "string"
+          },
+          "titulo": {
+            "examples": [
+              "¿Qué les gustaría hacer?"
+            ],
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "etiqueta",
+          "titulo",
+          "ayuda",
+          "alternativas"
+        ],
+        "title": "PreguntaSalida",
+        "type": "object"
+      },
+      "Presupuesto": {
+        "description": "Alternativas de P2, «¿Cuánto quieren gastar en total?»: todo el grupo, sin el viaje hasta Valdivia.",
+        "enum": [
+          "hasta-150000",
+          "150000-a-400000",
+          "400000-a-800000",
+          "mas-de-800000"
+        ],
+        "title": "Presupuesto",
+        "type": "string"
+      },
+      "RespuestaError": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/CuerpoError"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "RespuestaError",
+        "type": "object"
+      },
+      "RespuestasEntrada": {
+        "additionalProperties": false,
+        "description": "Respuestas del turista. Todas son obligatorias; si falta alguna, la API responde 422 y dice cuál.",
+        "examples": [
+          {
+            "alergenos": [
+              "gluten"
+            ],
+            "consentimiento_salud": true,
+            "duracion": "2-dias",
+            "p1": "dos-personas",
+            "p2": "150000-a-400000",
+            "p3": "naturaleza",
+            "p4": "alergia-alimentaria",
+            "p5": "descansar"
+          }
+        ],
+        "properties": {
+          "alergenos": {
+            "description": "Solo con P4 `alergia-alimentaria`: uno o más alérgenos.",
+            "items": {
+              "$ref": "#/components/schemas/Alergeno"
+            },
+            "title": "Alergenos",
+            "type": "array"
+          },
+          "consentimiento_salud": {
+            "default": false,
+            "description": "Casilla de consentimiento de P4. Obligatoria salvo con `prefiero-no-decirlo`.",
+            "title": "Consentimiento Salud",
+            "type": "boolean"
+          },
+          "duracion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Duracion"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Días del viaje."
+          },
+          "p1": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Personas"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "P1: cuántas personas viajan."
+          },
+          "p2": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Presupuesto"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "P2: presupuesto total del grupo, sin el viaje."
+          },
+          "p3": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Categoria"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "P3: qué les gustaría hacer."
+          },
+          "p4": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Salud"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "P4: cuidados de salud. Se guarda cifrada."
+          },
+          "p5": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Motivo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "P5: motivo principal del viaje."
+          }
+        },
+        "title": "RespuestasEntrada",
+        "type": "object"
+      },
+      "RespuestasSalida": {
+        "properties": {
+          "alergenos": {
+            "items": {
+              "$ref": "#/components/schemas/Alergeno"
+            },
+            "title": "Alergenos",
+            "type": "array"
+          },
+          "duracion": {
+            "$ref": "#/components/schemas/Duracion"
+          },
+          "p1": {
+            "$ref": "#/components/schemas/Personas"
+          },
+          "p2": {
+            "$ref": "#/components/schemas/Presupuesto"
+          },
+          "p3": {
+            "$ref": "#/components/schemas/Categoria"
+          },
+          "p4": {
+            "$ref": "#/components/schemas/Salud",
+            "description": "Solo se entrega a quien tiene el token del perfil."
+          },
+          "p5": {
+            "$ref": "#/components/schemas/Motivo"
+          }
+        },
+        "required": [
+          "duracion",
+          "p1",
+          "p2",
+          "p3",
+          "p4",
+          "alergenos",
+          "p5"
+        ],
+        "title": "RespuestasSalida",
+        "type": "object"
+      },
+      "Salud": {
+        "description": "Alternativas de P4, «¿Alguien del grupo necesita cuidados de salud?». Es un dato sensible: se guarda cifrado.",
+        "enum": [
+          "ninguna",
+          "movilidad-reducida",
+          "evitar-esfuerzo-intenso",
+          "alergia-alimentaria",
+          "prefiero-no-decirlo"
+        ],
+        "title": "Salud",
+        "type": "string"
+      }
+    },
+    "securitySchemes": {
+      "TokenDePerfil": {
+        "description": "Token anónimo que entrega `POST /api/v1/perfiles` una sola vez (ADR-08).",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Cuestionario de cinco preguntas e itinerarios por día para Valdivia. Los errores de la API siguen un formato común (`RespuestaError`) en español y nunca repiten lo enviado; `/health` reporta estado con `EstadoServicio`. El perfil es anónimo: su token se entrega una vez al crearlo y se envía como `Authorization: Bearer <token>`.",
+    "title": "FiveQuestions API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/cuestionario": {
+      "get": {
+        "description": "Textos e identificadores de las alternativas. Cada pregunta admite una sola alternativa.",
+        "operationId": "ver_cuestionario",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CuestionarioSalida"
+                }
+              }
+            },
+            "description": "El cuestionario completo, en el orden en que se pregunta."
+          }
+        },
+        "summary": "Cuestionario: duración del viaje y preguntas P1 a P5",
+        "tags": [
+          "cuestionario"
+        ]
+      }
+    },
+    "/api/v1/perfiles": {
+      "post": {
+        "description": "Responde con el perfil y su token. El token se entrega solo esta vez.",
+        "operationId": "crear_perfil",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RespuestasEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilCreadoSalida"
+                }
+              }
+            },
+            "description": "El perfil creado, con su versión 1 y su token."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "Falta una respuesta, sobra una o la alternativa no existe."
+          }
+        },
+        "summary": "Crear el perfil con la duración y P1 a P5",
+        "tags": [
+          "perfil"
+        ]
+      }
+    },
+    "/api/v1/perfiles/{perfil_id}": {
+      "get": {
+        "operationId": "leer_perfil",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "perfil_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Perfil Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilSalida"
+                }
+              }
+            },
+            "description": "La versión vigente del perfil."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "Falta el token del perfil."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "El token no corresponde a este perfil."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "No hay un perfil con ese id."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "El identificador del perfil no tiene el formato de un UUID."
+          }
+        },
+        "security": [
+          {
+            "TokenDePerfil": []
+          }
+        ],
+        "summary": "Leer el perfil vigente, con P4, solo con su token",
+        "tags": [
+          "perfil"
+        ]
+      }
+    },
+    "/api/v1/perfiles/{perfil_id}/respuestas": {
+      "put": {
+        "operationId": "editar_respuestas",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "perfil_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Perfil Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RespuestasEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilSalida"
+                }
+              }
+            },
+            "description": "La versión nueva del perfil."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "Falta el token del perfil."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "El token no corresponde a este perfil."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "No hay un perfil con ese id."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "Falta una respuesta, sobra una o la alternativa no existe."
+          }
+        },
+        "security": [
+          {
+            "TokenDePerfil": []
+          }
+        ],
+        "summary": "Editar las respuestas: revalida todo y crea una versión nueva",
+        "tags": [
+          "perfil"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "ver_salud",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoServicio"
+                }
+              }
+            },
+            "description": "El servicio y su base de datos responden."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoServicio"
+                }
+              }
+            },
+            "description": "La base de datos no responde."
+          }
+        },
+        "summary": "Estado del servicio",
+        "tags": [
+          "plataforma"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Estado del servicio y de su base de datos.",
+      "name": "plataforma"
+    },
+    {
+      "description": "La duración del viaje y las preguntas P1 a P5, con sus alternativas.",
+      "name": "cuestionario"
+    },
+    {
+      "description": "Perfil de viaje anónimo: respuestas versionadas y P4 cifrada (ADR-03, ADR-08).",
+      "name": "perfil"
+    }
+  ]
+}
