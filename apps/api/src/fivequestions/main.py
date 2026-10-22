@@ -42,7 +42,22 @@ def create_app(configuracion: Configuracion | None = None) -> FastAPI:
     app = FastAPI(
         title="FiveQuestions API",
         version=__version__,
-        description="Cuestionario de cinco preguntas e itinerarios por día para Valdivia.",
+        description=(
+            "Cuestionario de cinco preguntas e itinerarios por día para Valdivia. Los errores siguen un formato "
+            "común (`RespuestaError`) en español y nunca repiten lo enviado. El perfil es anónimo: su token se "
+            "entrega una vez al crearlo y se envía como `Authorization: Bearer <token>`."
+        ),
+        openapi_tags=[
+            {"name": "plataforma", "description": "Estado del servicio y de su base de datos."},
+            {
+                "name": "cuestionario",
+                "description": "La duración del viaje y las preguntas P1 a P5, con sus alternativas.",
+            },
+            {
+                "name": "perfil",
+                "description": "Perfil de viaje anónimo: respuestas versionadas y P4 cifrada (ADR-03, ADR-08).",
+            },
+        ],
         lifespan=ciclo_de_vida,
     )
     app.add_middleware(

@@ -20,6 +20,7 @@ class EstadoServicio(BaseModel):
 @router.get(
     "/health",
     summary="Estado del servicio",
+    response_description="El servicio y su base de datos responden.",
     response_model=EstadoServicio,
     responses={503: {"model": EstadoServicio, "description": "La base de datos no responde"}},
 )

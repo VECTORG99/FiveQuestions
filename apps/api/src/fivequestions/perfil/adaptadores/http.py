@@ -170,6 +170,7 @@ def _sin_cache(response: Response) -> None:
     status_code=201,
     response_model=PerfilCreadoSalida,
     summary="Crear el perfil con la duración y P1 a P5",
+    response_description="El perfil creado, con su versión 1 y su token.",
     description="Responde con el perfil y su token. El token se entrega solo esta vez.",
     responses={422: ERRORES[422]},
 )
@@ -186,6 +187,7 @@ def crear_perfil(entrada: RespuestasEntrada, servicio: Servicio, response: Respo
     "/{perfil_id}",
     response_model=PerfilSalida,
     summary="Leer el perfil vigente, con P4, solo con su token",
+    response_description="La versión vigente del perfil.",
     responses={k: ERRORES[k] for k in (401, 403, 404, 422)},
 )
 def leer_perfil(perfil_id: UUID, token: Token, servicio: Servicio, response: Response) -> PerfilSalida:
@@ -203,6 +205,7 @@ def leer_perfil(perfil_id: UUID, token: Token, servicio: Servicio, response: Res
     "/{perfil_id}/respuestas",
     response_model=PerfilSalida,
     summary="Editar las respuestas: revalida todo y crea una versión nueva",
+    response_description="La versión nueva del perfil.",
     responses=ERRORES,
 )
 def editar_respuestas(
