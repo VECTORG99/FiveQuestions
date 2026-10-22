@@ -1,18 +1,23 @@
-"""Comando de carga del catálogo: `fq-catalogo cargar RUTA [--destino id=Nombre ...]`.
+"""Comando de carga del catálogo: `fq-catalogo cargar RUTA [--destino id=Nombre ...] [--ejemplo]`.
 
-Usa DATABASE_URL. Sale con código 0 si cargó todo, 1 si rechazó el archivo (sin escribir nada) y 2 por uso
-incorrecto. Los mensajes van en español, con fila, campo y motivo.
+Usa DATABASE_URL. Sale con código 0 si cargó todo, 1 si rechazó el archivo (sin escribir nada), 2 por uso
+incorrecto y 3 si no pudo usar la base. Los mensajes van en español, con fila, campo y motivo.
 """
 
 import argparse
 import sys
 from pathlib import Path
 
+from pydantic import ValidationError
+from sqlalchemy.exc import SQLAlchemyError
+
 from fivequestions.catalogo.adaptadores.archivos import ArchivoInvalido, leer_archivo
 from fivequestions.catalogo.adaptadores.repositorio_sql import RepositorioCatalogoSQL
-from fivequestions.catalogo.aplicacion.carga import CargarCatalogo, CargaRechazada
+from fivequestions.catalogo.aplicacion.carga import CargarCatalogo, CargaRechazada, DatosDeEjemploNoPermitidos
 from fivequestions.shared.configuracion import Configuracion
 from fivequestions.shared.db import crear_engine
+
+SIN_BASE = "No se pudo usar la base de datos: revisa DATABASE_URL y que PostgreSQL responda."
 
 
 def _destino(valor: str) -> dict[str, object]:
@@ -28,6 +33,9 @@ def main(argv: list[str] | None = None) -> int:
     cargar = sub.add_parser("cargar", help="valida y carga un archivo; si algo falla no escribe nada")
     cargar.add_argument("ruta", type=Path)
     cargar.add_argument("--destino", type=_destino, action="append", default=[], help="destino extra: id=Nombre")
+    cargar.add_argument(
+        "--ejemplo", action="store_true", help="admite servicios marcados como datos de ejemplo; nunca en producción"
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -36,14 +44,34 @@ def main(argv: list[str] | None = None) -> int:
         print(f"No se pudo leer el catálogo: {exc}", file=sys.stderr)
         return 1
 
-    engine = crear_engine(Configuracion().database_url)
     try:
-        resultado = CargarCatalogo(RepositorioCatalogoSQL(engine)).ejecutar([*destinos, *args.destino], servicios)
+        engine = crear_engine(Configuracion().database_url)
+    except ValidationError as exc:
+        variables = ", ".join(sorted({str(e["loc"][0]).upper() for e in exc.errors() if e.get("loc")}))
+        print(f"Configuración inválida: revisa {variables} (ver apps/api/README.md).", file=sys.stderr)
+        return 3
+    except SQLAlchemyError:
+        print(SIN_BASE, file=sys.stderr)
+        return 3
+    try:
+        resultado = CargarCatalogo(RepositorioCatalogoSQL(engine)).ejecutar(
+            [*destinos, *args.destino], servicios, permitir_ejemplo=args.ejemplo
+        )
     except CargaRechazada as exc:
         print(f"Catálogo rechazado: {len(exc.errores)} error(es); no se cargó nada.", file=sys.stderr)
         for error in exc.errores:
             print(f"- {error}", file=sys.stderr)
         return 1
+    except DatosDeEjemploNoPermitidos as exc:
+        print(
+            f"Catálogo rechazado: trae {exc.cantidad} servicio(s) marcados como datos de ejemplo; no se cargó nada. "
+            "Para cargarlos en un entorno local, usa --ejemplo.",
+            file=sys.stderr,
+        )
+        return 1
+    except SQLAlchemyError:
+        print(SIN_BASE, file=sys.stderr)
+        return 3
     finally:
         engine.dispose()
 

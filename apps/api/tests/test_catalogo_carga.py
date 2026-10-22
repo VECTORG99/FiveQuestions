@@ -1,5 +1,5 @@
 """Criterios de #15: la carga rechaza filas incompletas sin dejar datos a medias y la semilla de ejemplo se carga
-en PostgreSQL real."""
+en PostgreSQL real, solo cuando se permite de forma explícita."""
 
 import csv
 import json
@@ -10,10 +10,10 @@ import pytest
 from sqlalchemy import Engine, create_engine, func, select
 
 from fivequestions.catalogo.adaptadores import tablas
-from fivequestions.catalogo.adaptadores.archivos import ArchivoInvalido, leer_archivo
+from fivequestions.catalogo.adaptadores.archivos import leer_archivo
 from fivequestions.catalogo.adaptadores.cli import main as cli
 from fivequestions.catalogo.adaptadores.repositorio_sql import RepositorioCatalogoSQL
-from fivequestions.catalogo.aplicacion.carga import CargarCatalogo, CargaRechazada
+from fivequestions.catalogo.aplicacion.carga import CargarCatalogo, CargaRechazada, DatosDeEjemploNoPermitidos
 from fivequestions.catalogo.aplicacion.consulta import ConsultarCatalogo
 
 pytestmark = pytest.mark.integracion
@@ -36,7 +36,7 @@ def _cantidad(engine: Engine) -> int:
 def test_la_semilla_se_carga_y_queda_marcada_como_ejemplo(engine: Engine) -> None:
     destinos, servicios = leer_archivo(SEMILLA)
 
-    resultado = CargarCatalogo(RepositorioCatalogoSQL(engine)).ejecutar(destinos, servicios)
+    resultado = CargarCatalogo(RepositorioCatalogoSQL(engine)).ejecutar(destinos, servicios, permitir_ejemplo=True)
 
     cargados = ConsultarCatalogo(RepositorioCatalogoSQL(engine)).servicios_de("valdivia")
     assert (resultado.destinos, resultado.servicios, resultado.de_ejemplo) == (1, len(servicios), len(servicios))
@@ -44,14 +44,29 @@ def test_la_semilla_se_carga_y_queda_marcada_como_ejemplo(engine: Engine) -> Non
     assert all(s.es_ejemplo for s in cargados)
 
 
-def test_cargar_dos_veces_no_duplica(engine: Engine) -> None:
+def test_sin_permiso_explicito_los_datos_de_ejemplo_no_entran(engine: Engine) -> None:
+    destinos, servicios = leer_archivo(SEMILLA)
+
+    with pytest.raises(DatosDeEjemploNoPermitidos) as rechazo:
+        CargarCatalogo(RepositorioCatalogoSQL(engine)).ejecutar(destinos, servicios)
+
+    assert rechazo.value.cantidad == len(servicios)
+    assert _cantidad(engine) == 0
+
+
+def test_cargar_dos_veces_actualiza_por_id_sin_duplicar(engine: Engine) -> None:
     destinos, servicios = leer_archivo(SEMILLA)
     carga = CargarCatalogo(RepositorioCatalogoSQL(engine))
+    carga.ejecutar(destinos, servicios, permitir_ejemplo=True)
 
-    carga.ejecutar(destinos, servicios)
-    carga.ejecutar(destinos, servicios)
+    cambiado = servicios[0] | {"precio_por_persona": 1234}
+    carga.ejecutar(destinos, [cambiado, *servicios[1:]], permitir_ejemplo=True)
 
+    precios = {
+        s.id: s.precio_por_persona for s in ConsultarCatalogo(RepositorioCatalogoSQL(engine)).servicios_de("valdivia")
+    }
     assert _cantidad(engine) == len(servicios)
+    assert precios[str(servicios[0]["id"])] == 1234
 
 
 def test_una_fila_incompleta_rechaza_toda_la_carga(engine: Engine) -> None:
@@ -59,7 +74,9 @@ def test_una_fila_incompleta_rechaza_toda_la_carga(engine: Engine) -> None:
     incompleta = {k: v for k, v in servicios[0].items() if k != "precio_por_persona"} | {"id": "vdv-sin-precio"}
 
     with pytest.raises(CargaRechazada) as rechazo:
-        CargarCatalogo(RepositorioCatalogoSQL(engine)).ejecutar(destinos, [*servicios, incompleta])
+        CargarCatalogo(RepositorioCatalogoSQL(engine)).ejecutar(
+            destinos, [*servicios, incompleta], permitir_ejemplo=True
+        )
 
     (error,) = rechazo.value.errores
     assert str(error).startswith(f"servicios, fila {len(servicios) + 1}, campo «precio_por_persona»: falta el precio")
@@ -79,6 +96,17 @@ def test_un_destino_desconocido_o_un_id_repetido_se_rechazan(engine: Engine) -> 
     assert _cantidad(engine) == 0
 
 
+def test_un_destino_repetido_se_rechaza(engine: Engine) -> None:
+    destinos, servicios = leer_archivo(SEMILLA)
+
+    with pytest.raises(CargaRechazada) as rechazo:
+        CargarCatalogo(RepositorioCatalogoSQL(engine)).ejecutar([*destinos, *destinos], servicios[:1])
+
+    (error,) = rechazo.value.errores
+    assert (error.hoja, error.fila, error.campo) == ("destinos", 2, "id")
+    assert "repite el destino «valdivia»" in error.motivo
+
+
 def test_el_comando_carga_un_csv_con_su_destino(
     engine: Engine,
     base_migrada: str,
@@ -96,13 +124,25 @@ def test_el_comando_carga_un_csv_con_su_destino(
             escritor.writerow(fila | {"alergenos": fila["alergenos"] or "ninguno"})
     monkeypatch.setenv("DATABASE_URL", base_migrada)
 
-    codigo = cli(["cargar", str(archivo), "--destino", "valdivia=Valdivia"])
+    codigo = cli(["cargar", str(archivo), "--destino", "valdivia=Valdivia", "--ejemplo"])
 
     assert codigo == 0
     assert (
         "Catálogo cargado: 1 destino(s) y 2 servicio(s), 2 marcados como datos de ejemplo." in capsys.readouterr().out
     )
     assert _cantidad(engine) == 2
+
+
+def test_el_comando_sin_ejemplo_rechaza_la_semilla(
+    engine: Engine, base_migrada: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", base_migrada)
+
+    codigo = cli(["cargar", str(SEMILLA)])
+
+    assert codigo == 1
+    assert "marcados como datos de ejemplo; no se cargó nada" in capsys.readouterr().err
+    assert _cantidad(engine) == 0
 
 
 def test_el_comando_informa_los_errores_y_no_carga_nada(
@@ -127,17 +167,12 @@ def test_el_comando_informa_los_errores_y_no_carga_nada(
     assert _cantidad(engine) == 0
 
 
-def test_archivos_ilegibles_dan_un_mensaje_claro(tmp_path: Path) -> None:
-    roto = tmp_path / "roto.json"
-    roto.write_text("{", encoding="utf-8")
-    with pytest.raises(ArchivoInvalido, match="JSON inválido en la línea 1"):
-        leer_archivo(roto)
-    with pytest.raises(ArchivoInvalido, match=r"usa \.json o \.csv"):
-        leer_archivo(_crear(tmp_path / "catalogo.xlsx"))
-    with pytest.raises(ArchivoInvalido, match="no existe"):
-        leer_archivo(tmp_path / "no-esta.json")
+def test_el_comando_sin_base_termina_con_codigo_3(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://fq@127.0.0.1:1/fq")
 
+    codigo = cli(["cargar", str(SEMILLA), "--ejemplo"])
 
-def _crear(ruta: Path) -> Path:
-    ruta.write_bytes(b"")
-    return ruta
+    assert codigo == 3
+    assert "No se pudo usar la base de datos" in capsys.readouterr().err

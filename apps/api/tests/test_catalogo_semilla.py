@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from fivequestions.catalogo.adaptadores.archivos import leer_archivo
+from fivequestions.catalogo.adaptadores.archivos import ArchivoInvalido, leer_archivo
 from fivequestions.catalogo.dominio.servicio import ServicioTuristico
 from fivequestions.catalogo.dominio.validacion import validar_registro
 from fivequestions.vocabulario import Alergeno, Categoria, Motivo, TipoServicio
@@ -57,3 +57,17 @@ def test_hay_opciones_sin_costo_y_accesibles(servicios: list[ServicioTuristico])
     assert sum(1 for s in servicios if s.precio_por_persona == 0) >= 4
     assert any(s.accesible and s.tipo is TipoServicio.ALOJAMIENTO for s in servicios)
     assert sum(1 for s in servicios if s.accesible and s.tipo is not TipoServicio.ALOJAMIENTO) >= 4
+
+
+def test_archivos_ilegibles_dan_un_mensaje_claro(tmp_path: Path) -> None:
+    roto = tmp_path / "roto.json"
+    roto.write_text("{", encoding="utf-8")
+    otro_formato = tmp_path / "catalogo.xlsx"
+    otro_formato.write_bytes(b"")
+
+    with pytest.raises(ArchivoInvalido, match="JSON inválido en la línea 1"):
+        leer_archivo(roto)
+    with pytest.raises(ArchivoInvalido, match=r"usa \.json o \.csv"):
+        leer_archivo(otro_formato)
+    with pytest.raises(ArchivoInvalido, match="no existe"):
+        leer_archivo(tmp_path / "no-esta.json")

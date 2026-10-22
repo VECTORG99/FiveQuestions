@@ -58,18 +58,47 @@ Cada solicitud deja una línea JSON en stdout con `request_id`, método, ruta, e
 
 ## Catálogo
 
-El catálogo se carga desde JSON o CSV con `fq-catalogo`. Valida cada servicio y, si una fila falla, no escribe nada e informa fila, campo y motivo. Volver a cargar un archivo actualiza los servicios por su `id`, sin duplicarlos.
+El catálogo se carga desde JSON o CSV con `fq-catalogo`, que usa `DATABASE_URL`. Antes de escribir valida todos los servicios: si una fila falla, no escribe nada e informa fila, campo y motivo. Volver a cargar un archivo actualiza los servicios por su `id`, sin duplicarlos y sin borrar los que ya no vienen.
 
 ```bash
-uv run fq-catalogo cargar datos/catalogo_valdivia_ejemplo.json
+uv run fq-catalogo cargar datos/catalogo_valdivia_ejemplo.json --ejemplo
 uv run fq-catalogo cargar mi_catalogo.csv --destino valdivia=Valdivia
 ```
 
-- `datos/catalogo_valdivia_ejemplo.json` es una semilla de **datos de ejemplo**: precios, capacidades y alérgenos ilustrativos y no verificados. Cada servicio lleva `es_ejemplo: true`, y los datos reales esperan la fuente que defina [#12](https://github.com/VECTORG99/FiveQuestions/issues/12).
-- Obligatorios: `id`, `destino`, `tipo`, `nombre`, `zona`, `latitud`, `longitud`, `precio_por_persona` (0 si es sin costo; en alojamiento, por persona y noche), `capacidad_min`, `capacidad_max`, `intensidad`, `accesible`, `alergenos`, `es_ejemplo` y `fuente`.
-- Opcionales: `descripcion`, `opciones_sin`, `categorias` (alternativas de P3) y `motivos` (alternativas de P5).
-- En CSV hay una fila por servicio, con esos encabezados. Las listas se separan con `|`, y `ninguno` declara de forma explícita que no hay alérgenos: una celda vacía se rechaza.
+El comando termina con uno de estos códigos:
+
+| Código | Significado |
+|---|---|
+| 0 | Cargó todo. |
+| 1 | Rechazó el archivo y no escribió nada. |
+| 2 | Uso incorrecto. |
+| 3 | No pudo usar la base, por la configuración o la conexión. |
+
+### Semilla de ejemplo
+
+`datos/catalogo_valdivia_ejemplo.json` trae **datos de ejemplo**: precios, capacidades y alérgenos ilustrativos y no verificados, todos marcados con `es_ejemplo: true`.
+
+- Solo entra con `--ejemplo`. Sin esa opción, la carga rechaza cualquier servicio de ejemplo, así no llega por descuido a una base real.
+- Nunca se carga sola: ni con las migraciones ni al arrancar la API.
+- Los datos reales esperan la fuente que defina [#12](https://github.com/VECTORG99/FiveQuestions/issues/12).
+
+### Campos
+
+- **Obligatorios:** `id`, `destino`, `tipo`, `nombre`, `zona`, `latitud`, `longitud`, `precio_por_persona`, `capacidad_min`, `capacidad_max`, `intensidad`, `accesible`, `alergenos`, `es_ejemplo` y `fuente`.
+- **Opcionales:** `descripcion`, `opciones_sin`, `categorias` (alternativas de P3) y `motivos` (alternativas de P5).
+- `precio_por_persona` va en pesos chilenos por persona; en alojamiento, por persona **y por noche**. Un precio 0 significa sin costo.
+- `alergenos` lista lo que contiene el servicio. `opciones_sin` lista los alérgenos para los que ofrece una preparación sin ellos; por ejemplo, gluten en la carta y una opción sin gluten. Un servicio es apto para un alérgeno si no lo contiene o si ofrece una opción sin él.
+- El grupo cabe en un servicio si su tamaño está entre `capacidad_min` y `capacidad_max`.
 - El destino es un dato: agregar otra ciudad es cargar sus servicios con otro `destino`, sin cambiar código.
+
+### Formatos
+
+- **JSON:** trae `destinos` y `servicios`. `"alergenos": []` declara que el servicio no tiene alérgenos.
+- **CSV:** una fila por servicio, con los mismos encabezados.
+  - Las listas se separan con `|`.
+  - `ninguno` declara que no hay alérgenos; una celda vacía se rechaza.
+  - Los destinos se declaran con `--destino id=Nombre`, una vez por ciudad, o ya deben existir en la base.
+  - La «fila N» de los mensajes cuenta servicios: la fila 1 es la primera después del encabezado.
 
 ## Plan
 
