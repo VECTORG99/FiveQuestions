@@ -5,7 +5,7 @@ from hypothesis import given, settings
 
 from fivequestions.motor.dominio.candidato import Candidato
 from fivequestions.motor.dominio.filtro import filtrar
-from fivequestions.motor.dominio.plan import TIPOS, Franja, Plan
+from fivequestions.motor.dominio.plan import ACTIVIDADES, TIPOS, Franja, Plan
 from fivequestions.motor.dominio.planificador import planificar
 from fivequestions.motor.dominio.ranking import ordenar
 from fivequestions.motor.dominio.restricciones import Restricciones, traducir
@@ -113,7 +113,6 @@ def test_movilidad_reducida_solo_recibe_lugares_accesibles_y_tranquilos() -> Non
 
     assert plan.items
     assert all(i.candidato.accesible and i.candidato.intensidad is Intensidad.BAJA for i in plan.items)
-    assert all(i.candidato.tipo is not TipoServicio.ALOJAMIENTO or i.candidato.accesible for i in plan.items)
 
 
 def test_con_alergia_al_gluten_el_itinerario_indica_la_opcion_a_pedir() -> None:
@@ -132,3 +131,28 @@ def test_con_alergia_al_gluten_el_itinerario_indica_la_opcion_a_pedir() -> None:
     assert len(almuerzos) == 3
     assert all(i.pedir_sin == {Alergeno.GLUTEN} for i in almuerzos)  # en la semilla, todos los locales tienen gluten
     assert all(i.pedir_sin == frozenset() for i in plan.sin_datos_de_salud().items)
+
+
+def test_sin_alojamiento_valido_el_aviso_no_culpa_al_presupuesto() -> None:
+    r = traducir(
+        Duracion.DOS_DIAS, Personas.DOS_PERSONAS, Presupuesto.MAS_DE_800000, Categoria.NATURALEZA, Motivo.AVENTURA
+    )
+    sin_alojamiento = [c for c in candidatos_de_la_semilla() if c.tipo is not TipoServicio.ALOJAMIENTO]
+
+    plan = _plan(sin_alojamiento, r)
+
+    assert "El plan no incluye alojamiento: no encontramos uno que cumpla todas tus respuestas." in plan.avisos
+    assert not any("presupuesto" in aviso for aviso in plan.avisos)
+
+
+def test_un_item_solo_en_su_dia_no_dice_que_esta_cerca_de_lo_demas() -> None:
+    r = traducir(Duracion.UN_DIA, Personas.SOLO_YO, Presupuesto.HASTA_150000, Categoria.NATURALEZA, Motivo.AVENTURA)
+    unica = next(
+        c for c in candidatos_de_la_semilla() if c.tipo in ACTIVIDADES and c.capacidad_min == 1 and c.accesible
+    )
+
+    plan = _plan([unica], r)
+
+    assert [i.candidato.id for i in plan.items] == [unica.id]
+    assert f"Queda en {unica.zona}." in plan.items[0].porque
+    assert not any("cerca de lo demás" in razon for razon in plan.items[0].porque)

@@ -3,8 +3,11 @@
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
-from fivequestions.motor.dominio.candidato import ACTIVIDADES, Candidato
+from fivequestions.motor.dominio.candidato import Candidato
 from fivequestions.vocabulario import Alergeno, TipoServicio
+
+# Los tipos que cuentan como «actividad» para una franja del día (RN-5Q-02).
+ACTIVIDADES = frozenset({TipoServicio.ACTIVIDAD, TipoServicio.ATRACTIVO})
 
 
 class Franja(StrEnum):
