@@ -84,3 +84,31 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  compose:
+    # Levanta el entorno local completo (#9): los tres servicios deben quedar sanos.
+    name: Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Variables de un entorno efímero
+        run: |
+          {
+            echo "POSTGRES_DB=fq"
+            echo "POSTGRES_USER=fq"
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+          } > .env
+      - name: Levantar web, api y db hasta que estén sanos
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - name: /health con la base conectada y la web en es-CL
+        run: |
+          curl -fsS http://127.0.0.1:8000/health | tee salud.json
+          grep -q '"base_de_datos":"ok"' salud.json
+          curl -fsS http://127.0.0.1:3000/ | grep -q 'lang="es-CL"'
+      - name: Estado y logs si algo falla
+        if: failure()
+        run: docker compose ps && docker compose logs --no-color --tail 100
+      - name: Bajar el entorno
+        if: always()
+        run: docker compose down -v
