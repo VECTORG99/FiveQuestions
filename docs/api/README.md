@@ -24,3 +24,7 @@
   valida en la API y así responde con el formato de error de arriba. El cliente debe enviar la duración y P1 a P5.
 
 - **Token:** el perfil es anónimo (ADR-08). `POST /api/v1/perfiles` entrega un token una sola vez, y las demás operaciones del perfil lo piden como `Authorization: Bearer <token>`.
+
+- **Itinerarios:** `POST /api/v1/perfiles/{id}/itinerarios` responde `201` con el itinerario completo y su ruta en
+  `Location`, y `GET /api/v1/itinerarios/{id}` lo vuelve a entregar. Los dos piden el token del perfil y responden
+  con `Cache-Control: no-store`, porque `pedir_sin` se deriva de P4.

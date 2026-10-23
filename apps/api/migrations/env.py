@@ -6,6 +6,7 @@ from alembic import context
 from sqlalchemy import pool
 
 import fivequestions.catalogo.adaptadores.tablas
+import fivequestions.itinerario.adaptadores.tablas
 import fivequestions.perfil.adaptadores.tablas  # noqa: F401
 from fivequestions.shared.configuracion import Configuracion
 from fivequestions.shared.db import crear_engine, metadata, normalizar_url

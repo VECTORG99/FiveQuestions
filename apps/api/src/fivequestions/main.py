@@ -11,7 +11,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from fivequestions import __version__
+from fivequestions.catalogo.adaptadores.repositorio_sql import RepositorioCatalogoSQL
+from fivequestions.catalogo.aplicacion.consulta import ConsultarCatalogo
 from fivequestions.cuestionario.adaptadores import http as cuestionario_http
+from fivequestions.itinerario.adaptadores import http as itinerario_http
+from fivequestions.itinerario.adaptadores.repositorio_sql import RepositorioItinerariosSQL
+from fivequestions.itinerario.aplicacion.servicio import ServicioItinerarios
+from fivequestions.motor.aplicacion.generar import GenerarPlan
 from fivequestions.perfil.adaptadores import http as perfil_http
 from fivequestions.perfil.adaptadores.auditoria_sql import RegistroDeLecturasSQL
 from fivequestions.perfil.adaptadores.cifrado import CifradorAESGCM
@@ -33,7 +39,10 @@ def create_app(configuracion: Configuracion | None = None) -> FastAPI:
     async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
         engine = crear_engine(config.database_url)
         app.state.engine = engine
-        app.state.perfiles = ServicioPerfiles(RepositorioPerfilesSQL(engine), cifrador, RegistroDeLecturasSQL(engine))
+        perfiles = ServicioPerfiles(RepositorioPerfilesSQL(engine), cifrador, RegistroDeLecturasSQL(engine))
+        motor = GenerarPlan(ConsultarCatalogo(RepositorioCatalogoSQL(engine)))  # con el LLM apagado (ADR-02)
+        app.state.perfiles = perfiles
+        app.state.itinerarios = ServicioItinerarios(RepositorioItinerariosSQL(engine), perfiles, motor)
         try:
             yield
         finally:
@@ -58,6 +67,10 @@ def create_app(configuracion: Configuracion | None = None) -> FastAPI:
                 "name": "perfil",
                 "description": "Perfil de viaje anónimo: respuestas versionadas y P4 cifrada (ADR-03, ADR-08).",
             },
+            {
+                "name": "itinerario",
+                "description": "Itinerarios por día generados desde el perfil, con costo y «por qué» en cada ítem.",
+            },
         ],
         lifespan=ciclo_de_vida,
     )
@@ -72,5 +85,6 @@ def create_app(configuracion: Configuracion | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(cuestionario_http.router)
     app.include_router(perfil_http.router)
+    app.include_router(itinerario_http.router)
     errores.instalar(app)
     return app

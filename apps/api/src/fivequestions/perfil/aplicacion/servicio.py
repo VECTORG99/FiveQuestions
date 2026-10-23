@@ -166,6 +166,15 @@ class ServicioPerfiles:
             alergenos_excluidos=exclusiones.alergenos,
         )
 
+    def alergenos_de_version(self, perfil_id: UUID, token: str, version: int) -> frozenset[Alergeno]:
+        """Los alérgenos excluidos de una versión del perfil, para indicar en su itinerario qué pedir sin ellos."""
+        self.verificar_acceso(perfil_id, token)
+        guardada = next((v for v in self._repositorio.versiones(perfil_id) if v.version == version), None)
+        if guardada is None:
+            raise PerfilNoEncontrado
+        salud = self._leer(guardada, MotivoDeLectura.CONSULTAR_ITINERARIO).respuestas.salud
+        return derivar_exclusiones(salud).alergenos
+
     def _vigente(self, perfil_id: UUID, token: str) -> VersionGuardada:
         self.verificar_acceso(perfil_id, token)
         guardada = self._repositorio.version_actual(perfil_id)

@@ -53,5 +53,5 @@ perfil_lectura_p4 = Table(
     Column("motivo", Text, nullable=False),
     Column("request_id", Text, nullable=True),
     Column("ocurrido_en", DateTime(timezone=True), nullable=False),
-    CheckConstraint("motivo IN ('consulta-del-dueno', 'generar-itinerario')", name="motivo"),
+    CheckConstraint("motivo IN ('consulta-del-dueno', 'generar-itinerario', 'consultar-itinerario')", name="motivo"),
 )

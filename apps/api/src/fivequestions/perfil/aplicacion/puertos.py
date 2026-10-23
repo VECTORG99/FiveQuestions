@@ -66,6 +66,7 @@ class MotivoDeLectura(StrEnum):
 
     CONSULTA_DEL_DUENO = "consulta-del-dueno"
     GENERAR_ITINERARIO = "generar-itinerario"
+    CONSULTAR_ITINERARIO = "consultar-itinerario"
 
 
 class RegistroDeLecturas(Protocol):
