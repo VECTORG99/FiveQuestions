@@ -1,6 +1,6 @@
 # ADR-04 · Next.js, FastAPI y PostgreSQL
 
-- **Estado**: Propuesta (arc42 §9, 14-oct-2026). La aceptación se decide en [#6](https://github.com/VECTORG99/FiveQuestions/issues/6).
+- **Estado**: Aceptada (23-oct-2026), decisión del dueño en [#6](https://github.com/VECTORG99/FiveQuestions/issues/6).
 - **Fuente**: arc42 §4 y §9.
 - **Issues que la implementan**: [#7](https://github.com/VECTORG99/FiveQuestions/issues/7), [#8](https://github.com/VECTORG99/FiveQuestions/issues/8)
 

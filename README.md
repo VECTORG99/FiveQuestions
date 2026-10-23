@@ -40,7 +40,7 @@ compose.yaml  entorno local con web, api y db
 ## Cómo se trabaja
 
 - Doctrina: [A-Dev](https://github.com/scanalesespinoza/adev), con su espejo en [`ADEV.md`](ADEV.md).
-- Harness: [`.github/adev/`](.github/adev), con las políticas del proyecto y el check «Harness A-Dev». Su [README](.github/adev/README.md) es la entrada para agentes: orden de lectura, precedencia y forma de trabajo.
+- Entrada para agentes: [`AGENTS.md`](AGENTS.md), con el orden de lectura, la precedencia y la forma de trabajo. El detalle está en el [harness A-Dev](.github/adev/README.md), con las políticas del proyecto y el check «Harness A-Dev».
 - Un issue por tarea, una rama `tipo/numero-descripcion` por issue y un PR con `Closes #N`. `main` está protegida: todo entra por PR con la CI en verde y el merge lo decide una persona.
 
 Para levantar web, api y db en local, sigue [infra/README.md](infra/README.md#entorno-local-con-docker-compose). La guía completa para levantar, probar y cargar el catálogo llega en F7 ([#41](https://github.com/VECTORG99/FiveQuestions/issues/41)).

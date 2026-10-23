@@ -1,6 +1,6 @@
 # ADR-03 · P4 cifrada a nivel de campo y nunca enviada a un LLM
 
-- **Estado**: Propuesta (arc42 §9, 14-oct-2026). La aceptación se decide en [#6](https://github.com/VECTORG99/FiveQuestions/issues/6).
+- **Estado**: Aceptada (23-oct-2026), decisión del dueño en [#6](https://github.com/VECTORG99/FiveQuestions/issues/6).
 - **Fuente**: arc42 §1.2, §2, §4 y §8.2.
 - **Issues que la implementan**: [#21](https://github.com/VECTORG99/FiveQuestions/issues/21), [#17](https://github.com/VECTORG99/FiveQuestions/issues/17)
 
