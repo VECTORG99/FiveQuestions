@@ -38,6 +38,7 @@
   --color-tinte-naranja: #fff0e8;
   --color-tinte-rio: #e3f4f2;
   --color-foco: var(--color-texto);
+  --color-foco-sobre-oscuro: var(--color-superficie); /* dentro de zonas río u oscuras: clase .sobre-oscuro */
 
   /* Tipografía */
   --fuente-base: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -69,7 +70,10 @@
   --espacio-7: 3rem;
   --espacio-8: 4rem;
 
-  /* Foco visible: contorno oscuro separado del control, legible sobre el fondo, la superficie y los tintes. */
+  /*
+   * Foco visible: contorno separado 2 px del control, así que se dibuja sobre lo que lo rodea. Es oscuro sobre el
+   * fondo, la superficie y los tintes, y blanco dentro de una zona río u oscura (.sobre-oscuro).
+   */
   --foco-ancho: 3px;
   --foco-separacion: 2px;
 }

@@ -35,7 +35,7 @@ Poppins Regular y Bold se sirven desde la propia web. Son el subconjunto latino 
 
 `tokens.test.ts` comprueba que la paleta sea la de la ficha del prototipo y calcula el contraste WCAG 2.1 de cada par que usan las pantallas. El texto debe llegar a 4,5:1, y bordes, íconos y foco, a 3:1. El texto sobre coral va siempre oscuro, porque el blanco no llega a 4,5:1. El gris de controles no se usa para texto.
 
-El foco visible es un contorno oscuro de 3 px, separado 2 px del control, en todo elemento que se alcanza con teclado.
+El foco visible es un contorno de 3 px, separado 2 px del control, en todo elemento que se alcanza con teclado. Es oscuro sobre fondos claros y blanco dentro de las zonas río u oscuras, que llevan la clase `sobre-oscuro`.
 
 ## Plan
 

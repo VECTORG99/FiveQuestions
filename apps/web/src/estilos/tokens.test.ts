@@ -61,6 +61,7 @@ const PARES_DE_TEXTO: [string, string, string][] = [
   ["--color-texto-secundario", "--color-borde", "botón desactivado"],
   ["--color-rio", "--color-superficie", "enlace «Cambiar»"],
   ["--color-rio", "--color-tinte-rio", "detalle de la opción elegida"],
+  ["--color-texto", "--color-tinte-coral", "símbolo dentro del círculo de cada opción"],
 ];
 
 // [elemento, fondo, dónde se usa]: bordes, íconos y foco (criterio 1.4.11)
@@ -71,12 +72,14 @@ const PARES_SIN_TEXTO: [string, string, string][] = [
   ["--color-foco", "--color-fondo", "foco sobre la página"],
   ["--color-foco", "--color-superficie", "foco sobre tarjetas"],
   ["--color-foco", "--color-tinte-rio", "foco sobre la opción elegida"],
+  ["--color-foco-sobre-oscuro", "--color-rio", "foco dentro de una cabecera río"],
+  ["--color-foco-sobre-oscuro", "--color-texto", "foco dentro de una zona oscura"],
 ];
 
 describe("tokens del Design System", () => {
   it("tienen la paleta de la ficha del prototipo", () => {
     const paleta = Object.fromEntries(
-      [...TOKENS].filter(([nombre]) => nombre.startsWith("--color-") && nombre !== "--color-foco"),
+      [...TOKENS].filter(([nombre]) => nombre.startsWith("--color-") && !nombre.startsWith("--color-foco")),
     );
 
     expect(paleta).toEqual({
