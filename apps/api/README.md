@@ -56,6 +56,17 @@ Las pruebas de integración (`-m integracion`) crean una base temporal vacía en
 
 Cada solicitud deja una línea JSON en stdout con `request_id`, método, ruta, estado y duración (ERR-02). El `request_id` se devuelve en la cabecera `X-Request-ID`; si la solicitud trae uno seguro, se reusa. Nunca se registran cuerpos ni cadenas de consulta.
 
+## LLM opcional
+
+El LLM solo reordena candidatos que ya pasaron el filtro duro (ADR-02). Va detrás del puerto `ClienteLLM`, en
+`motor/aplicacion/llm.py`, y su propuesta pasa por el mismo validador que el plan heurístico. Si el LLM no responde
+dentro de `LLM_TIMEOUT_SECONDS` (8 s por defecto), falla, se alcanzó `LLM_MAX_COST_USD` o propone algo inválido, se
+entrega el plan heurístico. El pedido lleva la duración, P1, P2, P3, P5 y datos públicos del catálogo, nunca P4.
+
+Viene apagado: sin `LLM_ENABLED`, el motor no hace llamadas externas. Todavía no hay adaptador real, porque el
+proveedor se define en [#23](https://github.com/VECTORG99/FiveQuestions/issues/23); por eso, si se activa
+`LLM_ENABLED`, la API no arranca.
+
 ## Catálogo
 
 El catálogo se carga desde JSON o CSV con `fq-catalogo`, que usa `DATABASE_URL`. Antes de escribir valida todos los servicios: si una fila falla, no escribe nada e informa fila, campo y motivo. Volver a cargar un archivo actualiza los servicios por su `id`, sin duplicarlos y sin borrar los que ya no vienen.
