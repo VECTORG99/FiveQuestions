@@ -24,9 +24,14 @@ describe("resumen", () => {
       "Alergia alimentaria: gluten y leche",
       "Descansar",
     ]);
-    expect(screen.getByRole("link", { name: "Cambiar salud" })).toHaveAttribute(
-      "href",
+    const enlaces = screen.getAllByRole("link");
+    expect(enlaces.map((e) => e.getAttribute("href"))).toEqual([
+      "/preguntas?paso=duracion&volver=resumen",
+      "/preguntas?paso=p1&volver=resumen",
+      "/preguntas?paso=p2&volver=resumen",
+      "/preguntas?paso=p3&volver=resumen",
       "/preguntas?paso=p4&volver=resumen",
-    );
+      "/preguntas?paso=p5&volver=resumen",
+    ]);
   });
 });

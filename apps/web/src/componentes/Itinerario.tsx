@@ -47,29 +47,39 @@ export type DatosDeItinerario = {
 export function VistaDeItinerario({ itinerario, perfil, preguntas }: DatosDeItinerario) {
   const [diaActivo, setDiaActivo] = useState(0);
   const pestanas = useRef<(HTMLButtonElement | null)[]>([]);
-  const respuestas = perfil.respuestas;
+  const respuestas = desdeElPerfil(perfil.respuestas); // las mismas respuestas que ve el resumen
   const alergenos = textosDe(preguntas, "p4");
   const conAlergia = respuestas.p4 === ALERGIA && respuestas.alergenos.length > 0;
-  const grupo = personas(respuestas.p1);
+  const grupo = personas(respuestas.p1 ?? "dos-personas"); // un perfil cargado siempre tiene p1
   const dentro = itinerario.costo_total <= itinerario.presupuesto;
   const avance = itinerario.presupuesto ? Math.min(itinerario.costo_total / itinerario.presupuesto, 1) : 0;
   const chips = [
-    textosDe(preguntas, "p3").get(respuestas.p3),
+    respuestas.p3 ? textosDe(preguntas, "p3").get(respuestas.p3) : undefined,
     ...(conAlergia ? nombresDeAlergenos(respuestas.alergenos, alergenos).map((a) => `Sin ${a.toLowerCase()}`) : []),
-    textosDe(preguntas, "p5").get(respuestas.p5),
+    respuestas.p5 ? textosDe(preguntas, "p5").get(respuestas.p5) : undefined,
   ].filter((chip): chip is string => Boolean(chip));
-  const presupuesto = textosDe(preguntas, "p2").get(respuestas.p2);
+  const presupuesto = respuestas.p2 ? textosDe(preguntas, "p2").get(respuestas.p2) : undefined;
   const dia = itinerario.dias[diaActivo];
 
   function moverCon(evento: KeyboardEvent<HTMLButtonElement>) {
     const total = itinerario.dias.length;
-    const destino = {
-      ArrowRight: (diaActivo + 1) % total,
-      ArrowLeft: (diaActivo - 1 + total) % total,
-      Home: 0,
-      End: total - 1,
-    }[evento.key];
-    if (destino === undefined) return;
+    let destino: number;
+    switch (evento.key) {
+      case "ArrowRight":
+        destino = (diaActivo + 1) % total;
+        break;
+      case "ArrowLeft":
+        destino = (diaActivo - 1 + total) % total;
+        break;
+      case "Home":
+        destino = 0;
+        break;
+      case "End":
+        destino = total - 1;
+        break;
+      default:
+        return;
+    }
     evento.preventDefault();
     setDiaActivo(destino);
     pestanas.current[destino]?.focus();
@@ -85,11 +95,11 @@ export function VistaDeItinerario({ itinerario, perfil, preguntas }: DatosDeItin
       </header>
       <h1 className={estilos.titulo}>Tu viaje a Valdivia</h1>
       <p className={estilos.subtitulo}>
-        {dias(itinerario.dias.length)}, {grupo}
+        {dias(itinerario.dias.length)}, {grupo.toLowerCase()}
       </p>
       <ul className={estilos.chips} aria-label="Tus respuestas">
-        {chips.map((chip) => (
-          <li key={chip} className={ui.chip}>
+        {chips.map((chip, indice) => (
+          <li key={`${indice}-${chip}`} className={ui.chip}>
             {chip}
           </li>
         ))}
@@ -117,7 +127,7 @@ export function VistaDeItinerario({ itinerario, perfil, preguntas }: DatosDeItin
               <div className={estilos.barraValor} style={{ width: `${avance * 100}%` }} />
             </div>
             <p className={estilos.maximo}>
-              Máximo {pesos(itinerario.presupuesto)} para {grupo}
+              Máximo {pesos(itinerario.presupuesto)} para {grupo.toLowerCase()}
             </p>
           </section>
           {conAlergia ? (
@@ -126,8 +136,8 @@ export function VistaDeItinerario({ itinerario, perfil, preguntas }: DatosDeItin
               {enumerar(nombresDeAlergenos(respuestas.alergenos, alergenos))}, informada por cada local.
             </p>
           ) : null}
-          {itinerario.avisos.map((aviso) => (
-            <p key={aviso} className={ui.aviso}>
+          {itinerario.avisos.map((aviso, indice) => (
+            <p key={`${indice}-${aviso}`} className={ui.aviso}>
               {aviso}
             </p>
           ))}
@@ -162,8 +172,8 @@ export function VistaDeItinerario({ itinerario, perfil, preguntas }: DatosDeItin
               <h2 className={estilos.tituloDia}>Día {dia.dia}</h2>
               {dia.items.length ? (
                 <div className={estilos.tarjetas}>
-                  {dia.items.map((item) => (
-                    <Tarjeta key={`${item.franja}-${item.servicio.id}`} item={item} alergenos={alergenos} />
+                  {dia.items.map((item, indice) => (
+                    <Tarjeta key={`${indice}-${item.hora}-${item.servicio.id}`} item={item} alergenos={alergenos} />
                   ))}
                 </div>
               ) : (
@@ -213,7 +223,16 @@ export function Itinerario({ id }: { id: string }) {
     );
   }
   if (errorCuestionario) return <AvisoDeError mensaje={errorCuestionario} onReintentar={reintentar} />;
-  if (error) return <AvisoDeError mensaje={error} />;
+  if (error) {
+    return (
+      <main className={estilos.pagina}>
+        <AvisoDeError mensaje={error} onReintentar={() => setError(null)} />
+        <Link href="/preguntas" className={ui.botonPrincipal}>
+          Responder las preguntas
+        </Link>
+      </main>
+    );
+  }
   if (!datos || !preguntas) return <Cargando texto="Cargando tu itinerario…" />;
   return <VistaDeItinerario itinerario={datos.itinerario} perfil={datos.perfil} preguntas={preguntas} />;
 }

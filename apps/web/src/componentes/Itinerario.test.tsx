@@ -41,6 +41,8 @@ describe("itinerario", () => {
     expect(tarjetas[1]).toHaveTextContent("Pide la opción sin gluten.");
     expect(tarjetas[1]).toHaveTextContent("Por qué: Queda en Centro.");
     expect(tarjetas[2]).toHaveTextContent("$100.000 la noche");
+    expect(tarjetas[0]).toHaveTextContent("Servicio de ejemplo");
+    expect(tarjetas[2]).not.toHaveTextContent("Servicio de ejemplo"); // servicio real, sin marca
   });
 
   it("cambia de día con las pestañas, también con las flechas", () => {
@@ -51,10 +53,16 @@ describe("itinerario", () => {
     fireEvent.keyDown(dia1!, { key: "ArrowRight" });
     expect(dia2).toHaveAttribute("aria-selected", "true");
     expect(dia2).toHaveFocus();
+    fireEvent.keyDown(dia2!, { key: "ArrowLeft" }); // y vuelve con la flecha izquierda
+    expect(dia1).toHaveAttribute("aria-selected", "true");
+    expect(dia1).toHaveFocus();
+    fireEvent.keyDown(dia1!, { key: "End" });
+    expect(dia2).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tabpanel", { name: "Día 2" })).toHaveTextContent(
       "Este día no tiene actividades que cumplan todas tus respuestas.",
     );
-    fireEvent.click(dia1!);
+    fireEvent.keyDown(dia2!, { key: "Home" });
+    expect(dia1).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tabpanel", { name: "Día 1" })).toBeInTheDocument();
   });
 

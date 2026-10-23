@@ -46,6 +46,7 @@ export function Etapas({ actual, listo }: { actual: number; listo: boolean }) {
 /** Pide el itinerario a la API (ADR-05: la respuesta llega con el itinerario armado) y muestra las etapas. */
 export function Generando() {
   const { api, sesion, guardarSesion } = useViaje();
+  const { perfilId, token } = sesion ?? {};
   const [estado, setEstado] = useState<Estado>({ tipo: "en-curso" });
   const [actual, setActual] = useState(0);
   const [intento, setIntento] = useState(0);
@@ -53,16 +54,16 @@ export function Generando() {
   const titulo = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (!sesion || pedido.current === intento) return; // una sola solicitud por intento, también en modo estricto
+    if (!perfilId || !token || pedido.current === intento) return; // una sola solicitud por intento
     pedido.current = intento;
     api()
-      .generarItinerario(sesion.perfilId, sesion.token)
+      .generarItinerario(perfilId, token)
       .then((itinerario) => {
-        guardarSesion({ perfilId: sesion.perfilId, token: sesion.token, itinerarioId: itinerario.id });
+        guardarSesion({ perfilId, token, itinerarioId: itinerario.id });
         setEstado({ tipo: "listo", itinerarioId: itinerario.id });
       })
       .catch((e: unknown) => setEstado({ tipo: "error", mensaje: mensajeDe(e) }));
-  }, [api, sesion, guardarSesion, intento]);
+  }, [api, perfilId, token, guardarSesion, intento]);
 
   useEffect(() => {
     if (estado.tipo !== "en-curso") return;

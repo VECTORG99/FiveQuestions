@@ -136,8 +136,8 @@ export const ITINERARIO: ItinerarioSalida = {
           hora: "19:00",
           servicio: servicio("hostal", "alojamiento", "Hostal del río"),
           costo: 100_000,
-          porque: ["Un solo alojamiento para la 1 noche, en Centro."],
-          es_ejemplo: true,
+          porque: ["Un solo alojamiento para 1 noche, en Centro."],
+          es_ejemplo: false, // servicio real: la tarjeta no se marca como ejemplo
           pedir_sin: [],
         },
       ],

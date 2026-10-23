@@ -139,7 +139,7 @@ export function Resumen() {
       ) : null}
       <div className={estilos.pie}>
         {pendiente ? (
-          <Link href={`/preguntas?paso=${pendiente}`} className={ui.botonPrincipal}>
+          <Link href={`/preguntas?paso=${pendiente}&volver=resumen`} className={ui.botonPrincipal}>
             Completar las preguntas
           </Link>
         ) : (
