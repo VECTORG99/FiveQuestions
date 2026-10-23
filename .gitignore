@@ -31,6 +31,7 @@ next-env.d.ts
 playwright-report/
 test-results/
 blob-report/
+e2e-resultados/
 npm-debug.log*
 
 # Base de datos y respaldos locales

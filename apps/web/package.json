@@ -14,7 +14,8 @@
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "node scripts/generar-api.mts --verificar && tsc --noEmit",
     "test": "vitest run",
-    "api:generar": "node scripts/generar-api.mts"
+    "api:generar": "node scripts/generar-api.mts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "next": "16.4.2",
@@ -22,6 +23,8 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.64.1",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",
     "@types/node": "24.19.2",

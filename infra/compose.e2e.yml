@@ -1,0 +1,12 @@
+# Solo para e2e (#36): levanta api y PostgreSQL desde Playwright, y deja la base accesible desde la máquina
+# huésped para cargar la semilla. La web corre como dev server de Next en el huésped, contra la API del contenedor.
+#
+#   docker compose -f compose.yaml -f infra/compose.e2e.yml up -d --build --wait
+
+services:
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  web:
+    profiles: ["no-levar"]
