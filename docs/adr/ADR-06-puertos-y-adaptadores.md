@@ -1,6 +1,6 @@
 # ADR-06 · Integraciones detrás de puertos y adaptadores
 
-- **Estado**: Propuesta (arc42 §9, 14-oct-2026). La aceptación se decide en [#6](https://github.com/VECTORG99/FiveQuestions/issues/6).
+- **Estado**: Aceptada (23-oct-2026), decisión del dueño en [#6](https://github.com/VECTORG99/FiveQuestions/issues/6).
 - **Fuente**: arc42 §2, §4, §8.4 y §8.5.
 - **Issues que la implementan**: [#29](https://github.com/VECTORG99/FiveQuestions/issues/29), [#23](https://github.com/VECTORG99/FiveQuestions/issues/23)
 
