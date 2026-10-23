@@ -1085,7 +1085,15 @@
                 }
               }
             },
-            "description": "El itinerario generado y guardado, con su ruta en `Location`."
+            "description": "El itinerario generado y guardado, con su ruta en `Location`.",
+            "headers": {
+              "Location": {
+                "description": "Ruta del itinerario creado, `/api/v1/itinerarios/{id}`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "401": {
             "content": {

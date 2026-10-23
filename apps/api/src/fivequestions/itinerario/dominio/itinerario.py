@@ -78,6 +78,11 @@ class Itinerario:
     version_prompt: str | None
     creado_en: datetime
 
+    def __post_init__(self) -> None:
+        # Un ítem fuera de los días del viaje no se mostraría en ningún día, pero igual sumaría al total.
+        if self.dias < 1 or any(not 1 <= i.dia <= self.dias for i in self.items):
+            raise ValueError("cada ítem del itinerario va en uno de sus días")
+
     @property
     def costo_total(self) -> int:
         return sum(i.costo for i in self.items)

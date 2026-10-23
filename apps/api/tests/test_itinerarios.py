@@ -7,10 +7,11 @@ de P4 auditada, y los logs no contienen P4.
 import json
 import logging
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 from uuid import UUID, uuid4
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select
 from sqlalchemy.exc import IntegrityError
@@ -65,6 +66,9 @@ def test_crear_perfil_generar_y_consultar_de_punta_a_punta(cliente_con_semilla: 
     assert leido.json() == generado.json()
     it = generado.json()
     assert generado.headers["location"] == f"/api/v1/itinerarios/{it['id']}"
+    contrato = cast(FastAPI, cliente_con_semilla.app).openapi()
+    generar = contrato["paths"]["/api/v1/perfiles/{perfil_id}/itinerarios"]["post"]
+    assert "Location" in generar["responses"]["201"]["headers"]  # el contrato declara el encabezado
     assert (it["perfil_id"], it["perfil_version"], it["estado"], it["origen"]) == (
         perfil["id"],
         1,
@@ -93,7 +97,7 @@ def test_sin_token_o_con_uno_ajeno_no_se_genera_ni_se_lee(cliente_con_semilla: T
     assert (ajena.status_code, ajena.json()["error"]["codigo"]) == (403, "acceso_denegado")
     assert "items" not in ajena.text
     sin_perfil = cliente_con_semilla.post(f"/api/v1/perfiles/{uuid4()}/itinerarios", headers=_bearer(propio))
-    assert sin_perfil.json()["error"]["codigo"] == "perfil_no_encontrado"
+    assert (sin_perfil.status_code, sin_perfil.json()["error"]["codigo"]) == (404, "perfil_no_encontrado")
     sin_itinerario = cliente_con_semilla.get(f"/api/v1/itinerarios/{uuid4()}", headers=_bearer(propio))
     assert (sin_itinerario.status_code, sin_itinerario.json()["error"]["codigo"]) == (404, "itinerario_no_encontrado")
 

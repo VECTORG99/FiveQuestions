@@ -129,7 +129,17 @@ def _salida(g: ItinerarioParaElDueno) -> ItinerarioSalida:
     response_description="El itinerario generado y guardado, con su ruta en `Location`.",
     description="La generación es síncrona (ADR-05): la respuesta ya trae el itinerario completo y su id.",
     operation_id="generar_itinerario",
-    responses=_errores("perfil"),
+    responses={
+        201: {
+            "headers": {
+                "Location": {
+                    "description": "Ruta del itinerario creado, `/api/v1/itinerarios/{id}`.",
+                    "schema": {"type": "string"},
+                }
+            }
+        },
+        **_errores("perfil"),
+    },
 )
 def generar_itinerario(perfil_id: UUID, token: Token, servicio: Servicio, response: Response) -> ItinerarioSalida:
     try:

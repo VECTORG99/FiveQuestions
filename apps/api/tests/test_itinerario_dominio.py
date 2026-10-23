@@ -1,10 +1,12 @@
 """Unidades de #30: qué pedir sin alérgenos se calcula con datos del catálogo y las exclusiones de P4."""
 
 from dataclasses import replace
+from datetime import UTC, datetime
+from uuid import uuid4
 
 import pytest
 
-from fivequestions.itinerario.dominio.itinerario import ItemDeItinerario, ServicioDelItem
+from fivequestions.itinerario.dominio.itinerario import Estado, ItemDeItinerario, Itinerario, Origen, ServicioDelItem
 from fivequestions.vocabulario import Alergeno, TipoServicio
 
 LOCAL = ServicioDelItem(
@@ -36,7 +38,7 @@ def test_se_pide_sin_lo_que_el_local_ofrece_sin_y_el_turista_excluye(
     assert ITEM.pedir_sin(excluidos) == pedir
 
 
-def test_sin_opciones_sin_alergenos_no_hace_falta_leer_p4() -> None:
+def test_solo_puede_pedir_sin_si_el_local_ofrece_sin_alguno_de_sus_alergenos() -> None:
     sin_opciones = replace(ITEM, servicio=replace(LOCAL, opciones_sin=frozenset()))
 
     assert ITEM.puede_pedir_sin
@@ -47,3 +49,22 @@ def test_sin_opciones_sin_alergenos_no_hace_falta_leer_p4() -> None:
 def test_un_item_invalido_no_se_construye(cambio: dict[str, object]) -> None:
     with pytest.raises(ValueError, match="franja"):
         replace(ITEM, **cambio)  # type: ignore[arg-type]
+
+
+def test_un_itinerario_con_items_fuera_de_sus_dias_no_se_construye() -> None:
+    with pytest.raises(ValueError, match="uno de sus días"):
+        Itinerario(
+            id=uuid4(),
+            perfil_id=uuid4(),
+            perfil_version=1,
+            estado=Estado.VIGENTE,
+            origen=Origen.HEURISTICO,
+            dias=1,
+            items=(replace(ITEM, dia=2),),
+            avisos=(),
+            presupuesto=100_000,
+            version_motor="prueba",
+            version_pesos="prueba",
+            version_prompt=None,
+            creado_en=datetime.now(UTC),
+        )
