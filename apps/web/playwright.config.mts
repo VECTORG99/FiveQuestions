@@ -21,6 +21,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["line"], ["html", { open: "never" }]] : "list",
   globalSetup: "./e2e/entorno.mts",
+  globalTeardown: "./e2e/entorno.mts",
   use: {
     baseURL,
     locale: "es-CL",

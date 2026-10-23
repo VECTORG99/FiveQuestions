@@ -26,6 +26,9 @@ test("flujo feliz: de las cinco preguntas al itinerario", async ({ page }) => {
     page.getByRole("list", { name: "Tus respuestas" }).getByText("Sin gluten", { exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("tab", { name: "Día 1" })).toHaveAttribute("aria-selected", "true");
+  // Cada ítem de la tarjeta trae su «Por qué».
+  const tarjetas = page.getByRole("article");
+  for (const tarjeta of await tarjetas.all()) await expect(tarjeta).toContainText("Por qué:");
   await page.getByRole("tab", { name: "Día 2" }).click();
   await expect(page.getByRole("tab", { name: "Día 2" })).toHaveAttribute("aria-selected", "true");
 });
@@ -46,6 +49,7 @@ test("editar respuestas deja el itinerario desactualizado y regenerado queda vig
 
   await generarItinerario(page);
   await expect(page.getByText("3 días, 2 personas")).toBeVisible();
+  await expect(page.getByRole("status")).toHaveCount(0); // el itinerario nuevo no está desactualizado
 
   await page.goto(anterior);
   await expect(page.getByRole("status")).toHaveText(/Cambiaste tus respuestas/);

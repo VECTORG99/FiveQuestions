@@ -147,7 +147,9 @@ jobs:
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: informe-playwright
-          path: apps/web/e2e-resultados
+          path: |
+            apps/web/e2e-resultados
+            apps/web/playwright-report
           retention-days: 7
       - name: Estado y logs si algo falla
         if: failure()

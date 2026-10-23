@@ -7,13 +7,15 @@ import { fileURLToPath } from "node:url";
  * Deja api, base y semilla listas para los e2e (#36).
  *
  * - Por defecto, `docker compose` (o `podman compose`) con `infra/compose.e2e.yml`, como en la CI.
- * - Con `E2E_MODO=local`, levanta la base con `podman run` y la API con `uv run uvicorn`, sin Docker. Sirve en
- *   máquinas sin Docker y deja igual servicios reales: la web la parte Playwright.
+ * - Con `E2E_MODO=local`, levanta una base con `podman run` (o reutiliza una que ya corra) y arranca la API con
+ *   `uv run uvicorn`, sin Docker. Sirve en máquinas sin Docker, con tal de tener Podman, y deja igual servicios
+ *   reales: la web la parte Playwright.
  */
 
 const RAIZ = fileURLToPath(new URL("../../..", import.meta.url)); // e2e/entorno.mts → raíz del repositorio
 const API = path.join(RAIZ, "apps", "api");
 const MODO_LOCAL = process.env.E2E_MODO === "local";
+let CREADA_POR_NOSOTROS = false;
 const UBICACION_UV = process.env.UV ?? "uv";
 // Mismo criterio que playwright.config.mts: clave de prueba por corrida, nunca un secreto del producto.
 const CLAVE_DE_PRUEBA = randomBytes(32).toString("base64url");
@@ -54,7 +56,16 @@ function compose(): Compose {
 
 function composeEjecutar(args: string[]): void {
   const { orden, args: base } = compose();
-  ejecutar(orden, [...base, ...args]);
+  // El override de e2e se pasa siempre: es el que deja la base accesible y aparta la web de Compose.
+  ejecutar(orden, [...base, "-f", "compose.yaml", "-f", "infra/compose.e2e.yml", ...args]);
+}
+
+/** La base que levantamos la dejamos como estaba; la que ya corría, se reutiliza a propósito. */
+export function globalTeardown(): void {
+  if (MODO_LOCAL && CREADA_POR_NOSOTROS) {
+    const r = spawnSync("podman", ["rm", "-f", "fq-e2e-pg"], { encoding: "utf8" });
+    if (r.status !== 0) process.stdout.write(r.stderr ?? "");
+  }
 }
 
 export default function globalSetup(): void {
@@ -68,7 +79,8 @@ export default function globalSetup(): void {
         encoding: "utf8",
       },
     ).stdout;
-    if (!enUso.trim()) {
+    CREADA_POR_NOSOTROS = !enUso.trim();
+    if (CREADA_POR_NOSOTROS) {
       const base = ejecutar("podman", [
         "run",
         "-d",
@@ -82,7 +94,7 @@ export default function globalSetup(): void {
         "-e",
         "POSTGRES_PASSWORD=fq-e2e",
         "-p",
-        "127.0.0.1:55432:55432",
+        "127.0.0.1:55432:5432", // el huésped escucha en 55432; PostgreSQL, en 5432 dentro del contenedor
         "docker.io/library/postgres:17-alpine",
       ]).trim();
       console.log(`base e2e levantada (${base.slice(0, 12)})`);
