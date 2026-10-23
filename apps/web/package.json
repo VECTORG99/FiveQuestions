@@ -12,8 +12,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint --max-warnings=0 .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "typecheck": "node scripts/generar-api.mts --verificar && tsc --noEmit",
+    "test": "vitest run",
+    "api:generar": "node scripts/generar-api.mts"
   },
   "dependencies": {
     "next": "16.4.2",
