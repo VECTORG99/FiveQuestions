@@ -1,12 +1,14 @@
 """Casos de uso del itinerario (#30): generarlo desde el perfil y consultarlo, siempre con el token del perfil.
 
+Al editar el perfil, sus itinerarios anteriores quedan desactualizados y no se borran (#31, arc42 §6.1).
+
 El motor recibe el perfil por `perfil.aplicacion`, ya sin P4. El itinerario se guarda sin datos de salud, y qué
 opción sin alérgenos pedir se calcula al entregarlo con las exclusiones de su versión del perfil. Esa lectura de
 P4 queda auditada, y solo ocurre si algún ítem ofrece una opción sin alérgenos.
 """
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Protocol
 from uuid import UUID, uuid4
@@ -27,13 +29,17 @@ class RepositorioItinerarios(Protocol):
 
     def obtener(self, itinerario_id: UUID) -> Itinerario | None: ...
 
+    def marcar_desactualizados(self, perfil_id: UUID, antes_de: int) -> int:
+        """Deja desactualizados los itinerarios del perfil generados con una versión anterior; devuelve cuántos."""
+        ...
+
 
 class Perfiles(Protocol):
     """Lo que el itinerario usa del perfil. Lo implementa `perfil.aplicacion.servicio.ServicioPerfiles`."""
 
     def para_motor(self, perfil_id: UUID, token: str) -> PerfilParaMotor: ...
 
-    def verificar_acceso(self, perfil_id: UUID, token: str) -> None: ...
+    def version_vigente(self, perfil_id: UUID, token: str) -> int: ...
 
     def alergenos_de_version(self, perfil_id: UUID, token: str, version: int) -> frozenset[Alergeno]: ...
 
@@ -53,6 +59,16 @@ class ItinerarioParaElDueno:
 
     def __repr__(self) -> str:
         return f"ItinerarioParaElDueno(id={self.itinerario.id}, pedir_sin=<reservado>)"
+
+
+class DesactualizarItinerarios:
+    """Observador de la edición del perfil (#31): sus itinerarios anteriores quedan desactualizados."""
+
+    def __init__(self, repositorio: RepositorioItinerarios) -> None:
+        self._repositorio = repositorio
+
+    def __call__(self, perfil_id: UUID, version: int) -> None:
+        self._repositorio.marcar_desactualizados(perfil_id, antes_de=version)
 
 
 class ServicioItinerarios:
@@ -115,7 +131,9 @@ class ServicioItinerarios:
         itinerario = self._repositorio.obtener(itinerario_id)
         if itinerario is None:
             raise ItinerarioNoEncontrado
-        self._perfiles.verificar_acceso(itinerario.perfil_id, token)
+        vigente = self._perfiles.version_vigente(itinerario.perfil_id, token)  # exige el token
+        if itinerario.perfil_version < vigente:  # aunque el aviso de la edición no haya quedado guardado
+            itinerario = replace(itinerario, estado=Estado.DESACTUALIZADO)
         excluidos: frozenset[Alergeno] = frozenset()
         if any(i.puede_pedir_sin for i in itinerario.items):  # P4 se descifra solo si algún ítem lo necesita
             excluidos = self._perfiles.alergenos_de_version(itinerario.perfil_id, token, itinerario.perfil_version)

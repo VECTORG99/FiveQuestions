@@ -28,3 +28,5 @@
 - **Itinerarios:** `POST /api/v1/perfiles/{id}/itinerarios` responde `201` con el itinerario completo y su ruta en
   `Location`, y `GET /api/v1/itinerarios/{id}` lo vuelve a entregar. Los dos piden el token del perfil y responden
   con `Cache-Control: no-store`, porque `pedir_sin` se deriva de P4.
+  Al editar las respuestas, los itinerarios anteriores quedan `desactualizado` y no se borran, y
+  `PUT /api/v1/perfiles/{id}/respuestas` dice en `cambios` qué preguntas cambiaron.
