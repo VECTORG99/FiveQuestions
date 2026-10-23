@@ -1,8 +1,8 @@
 """Orquesta las cinco etapas del motor (arc42 §8.3, ADR-02 y HD-FQ-MOTOR-001).
 
-El orden es: restricciones, filtro duro, ranking, plan heurístico y validación. Si hay un proponente (el LLM, #29),
-su propuesta se valida igual que el plan heurístico. Si no pasa, se entrega el heurístico y el motivo queda en los
-logs, sin datos del turista.
+El orden es: restricciones, filtro duro, ranking, plan heurístico y validación. Si hay un proponente (el LLM de
+`motor.aplicacion.llm`, #29), su propuesta se valida igual que el plan heurístico. Si no pasa, se entrega el
+heurístico y el motivo queda en los logs, sin datos del turista.
 """
 
 import logging
@@ -44,6 +44,10 @@ class ContextoLLM:
     presupuesto_total: int
     actividad: Categoria
     motivo: Motivo
+
+    @property
+    def noches(self) -> int:
+        return self.dias - 1  # como Restricciones.noches
 
 
 class Proponente(Protocol):

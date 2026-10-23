@@ -3,8 +3,9 @@
 Nunca menciona la respuesta de salud: el itinerario se guarda y P4 no puede quedar en su texto (HD-FQ-PRIV-001).
 """
 
+from typing import Protocol
+
 from fivequestions.motor.dominio.candidato import Candidato
-from fivequestions.motor.dominio.restricciones import Restricciones
 from fivequestions.vocabulario import Categoria, Motivo
 
 NOMBRE_ACTIVIDAD: dict[Categoria, str] = {
@@ -22,16 +23,26 @@ NOMBRE_MOTIVO: dict[Motivo, str] = {
 }
 
 
+class Gustos(Protocol):
+    """P3 y P5: lo único del viaje que usa el «por qué». Lo cumplen `Restricciones` y el contexto del LLM."""
+
+    @property
+    def actividad(self) -> Categoria: ...
+
+    @property
+    def motivo(self) -> Motivo: ...
+
+
 def pesos_clp(valor: int) -> str:
     return "$" + f"{valor:,}".replace(",", ".")
 
 
-def porque(c: Candidato, r: Restricciones, costo: int, *, zona_del_dia: str | None, noches: int = 0) -> tuple[str, ...]:
+def porque(c: Candidato, g: Gustos, costo: int, *, zona_del_dia: str | None, noches: int = 0) -> tuple[str, ...]:
     razones: list[str] = []
-    if r.actividad in c.categorias:
-        razones.append(f"Elegiste {NOMBRE_ACTIVIDAD[r.actividad]}.")
-    if r.motivo in c.motivos:
-        razones.append(f"Va con tu motivo: {NOMBRE_MOTIVO[r.motivo]}.")
+    if g.actividad in c.categorias:
+        razones.append(f"Elegiste {NOMBRE_ACTIVIDAD[g.actividad]}.")
+    if g.motivo in c.motivos:
+        razones.append(f"Va con tu motivo: {NOMBRE_MOTIVO[g.motivo]}.")
     if noches:
         plural = "noche" if noches == 1 else "noches"
         razones.append(f"Un solo alojamiento para las {noches} {plural}, en {c.zona}.")

@@ -10,18 +10,32 @@ Respeta el presupuesto, la capacidad y las exclusiones por construcción: solo u
 duro, y termina con el total dentro del presupuesto porque cada ajuste baja el total.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
+from typing import Protocol
 
 from fivequestions.motor.dominio.candidato import Candidato
-from fivequestions.motor.dominio.justificacion import porque
+from fivequestions.motor.dominio.justificacion import Gustos, porque
 from fivequestions.motor.dominio.plan import ACTIVIDADES, Franja, Item, Plan
 from fivequestions.motor.dominio.restricciones import Restricciones
-from fivequestions.vocabulario import TipoServicio
+from fivequestions.vocabulario import Alergeno, TipoServicio
 
 ESTADIA = (0, Franja.ALOJAMIENTO)
 NOMBRE_FRANJA = {Franja.MANANA: "la mañana", Franja.ALMUERZO: "el almuerzo", Franja.TARDE: "la tarde"}
 Clave = tuple[int, Franja]
+
+
+class Viaje(Gustos, Protocol):
+    """Lo que necesita `armar`, sin P4. Lo cumplen `Restricciones` y el contexto del LLM (#29)."""
+
+    @property
+    def dias(self) -> int: ...
+
+    @property
+    def noches(self) -> int: ...
+
+    @property
+    def personas(self) -> int: ...
 
 
 def _cercana(opciones: Sequence[Candidato], ancla: Candidato | None) -> Candidato | None:
@@ -91,27 +105,40 @@ def planificar(ordenados: Sequence[Candidato], r: Restricciones) -> Plan:
         if reemplazo:
             eleccion[clave] = reemplazo
 
-    return _armar(eleccion, estadia, r, recortado=recortado, habia_alojamiento=bool(alojamientos))
+    return armar(
+        eleccion,
+        estadia,
+        r,
+        excluidos=r.alergenos_excluidos,
+        recortado=recortado,
+        habia_alojamiento=bool(alojamientos),
+    )
 
 
-def _armar(
-    eleccion: dict[Clave, Candidato],
+def armar(
+    eleccion: Mapping[Clave, Candidato],
     estadia: Candidato | None,
-    r: Restricciones,
+    v: Viaje,
     *,
-    recortado: bool,
-    habia_alojamiento: bool,
+    excluidos: frozenset[Alergeno] = frozenset(),
+    recortado: bool = False,
+    habia_alojamiento: bool = True,
 ) -> Plan:
+    """El plan de una elección de candidatos por franja: costos, horas y «por qué» los calcula el motor.
+
+    `excluidos` son los alérgenos que el perfil excluye, para indicar qué pedir sin ellos. La propuesta del LLM se
+    arma sin ellos, y `anotar` los agrega después.
+    """
     items: list[Item] = []
     huecos: list[str] = []
-    for dia in range(1, r.dias + 1):
+    for dia in range(1, v.dias + 1):
         del_dia = [eleccion[(dia, f)] for f in (Franja.MANANA, Franja.ALMUERZO, Franja.TARDE) if (dia, f) in eleccion]
         for franja in (Franja.MANANA, Franja.ALMUERZO, Franja.TARDE):
             c = eleccion.get((dia, franja))
             if c is None:
                 huecos.append(f"{NOMBRE_FRANJA[franja]} del día {dia}")
                 continue
-            costo = c.costo(r.personas)
+            costo = c.costo(v.personas)
             # «Cerca de lo demás del día» solo si otro ítem del día queda en la misma zona, ya con los recortes.
             acompanado = sum(o.zona == c.zona for o in del_dia) >= 2
             items.append(
@@ -120,32 +147,32 @@ def _armar(
                     franja,
                     c,
                     costo,
-                    porque(c, r, costo, zona_del_dia=c.zona if acompanado else None),
-                    c.opciones_a_pedir(r.alergenos_excluidos),
+                    porque(c, v, costo, zona_del_dia=c.zona if acompanado else None),
+                    c.opciones_a_pedir(excluidos),
                 )
             )
-        if estadia and dia <= r.noches:
-            costo = estadia.costo(r.personas)
+        if estadia and dia <= v.noches:
+            costo = estadia.costo(v.personas)
             items.append(
                 Item(
                     dia,
                     Franja.ALOJAMIENTO,
                     estadia,
                     costo,
-                    porque(estadia, r, costo, zona_del_dia=None, noches=r.noches),
-                    estadia.opciones_a_pedir(r.alergenos_excluidos),
+                    porque(estadia, v, costo, zona_del_dia=None, noches=v.noches),
+                    estadia.opciones_a_pedir(excluidos),
                 )
             )
     avisos: list[str] = []
     if huecos:
         avisos.append("No encontramos opciones que cumplan todas tus respuestas para " + ", ".join(huecos) + ".")
-    if r.noches and estadia is None and habia_alojamiento:
+    if v.noches and estadia is None and habia_alojamiento:
         avisos.append("El plan no incluye alojamiento: ninguno cabe en el presupuesto junto con lo demás.")
-    elif r.noches and estadia is None:
+    elif v.noches and estadia is None:
         avisos.append("El plan no incluye alojamiento: no encontramos uno que cumpla todas tus respuestas.")
     if avisos and recortado:
         avisos.append("Para ver más opciones, prueba con un presupuesto mayor o con menos días.")
-    return Plan(r.dias, tuple(items), tuple(avisos))
+    return Plan(v.dias, tuple(items), tuple(avisos))
 
 
 def anotar(plan: Plan, r: Restricciones) -> Plan:
