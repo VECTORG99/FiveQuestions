@@ -11,8 +11,7 @@ Comprueba, sin red y sin efectos:
    ediciones locales: su sha256 coincide con `.github/adev/upstream.json`.
 4. Que cada skill tiene frontmatter (`name` igual a su carpeta y `description`),
    un `evaluaciones.md`, y que los documentos solo citan políticas que existen.
-5. Que existen los archivos de entrada del harness. `AGENTS.md` es opcional: si existe,
-   sus citas de políticas también se validan.
+5. Que existen los archivos de entrada del harness, `AGENTS.md` incluido (#46).
 
 Uso: python .github/adev/scripts/validar_harness.py [--raiz RUTA]
 Sale con código 1 si hay errores.
@@ -31,9 +30,8 @@ from typing import Any
 from jsonschema import Draft7Validator, FormatChecker
 
 RANGO_POR_NIVEL = {"safety": 1, "user": 2, "repository": 3, "overlay": 4, "skill": 5, "general": 6}
-ENTRADAS = ("ADEV.md", ".github/adev/README.md", ".github/adev/expectativas.md",
+ENTRADAS = ("AGENTS.md", "ADEV.md", ".github/adev/README.md", ".github/adev/expectativas.md",
             ".github/adev/upstream.json", ".github/adev/policy-schema.json")
-# AGENTS.md es opcional hasta que el dueño lo apruebe (#46); si existe, sus citas se validan.
 DOCS_QUE_CITAN = ("AGENTS.md", ".github/adev/README.md", ".github/adev/expectativas.md")
 RE_POLITICA = re.compile(r"\bHD-FQ-[A-Z]+-\d{3}\b")
 

@@ -11,8 +11,8 @@ producto.
 3. [`.github/adev/README.md`](.github/adev/README.md): qué contiene el harness, qué manda y cómo se valida.
 4. [`.github/adev/expectativas.md`](.github/adev/expectativas.md): qué autorizó el dueño y cuándo detenerse.
 5. Las políticas `HD-FQ-*` que apliquen, en `.github/adev/policies/`.
-6. La skill correspondiente: `fq-ciclo-issue` para entregar un issue, `fq-inspeccion` para orientarse o reportar
-   sin efectos.
+6. La skill correspondiente: [`fq-ciclo-issue`](.github/adev/skills/fq-ciclo-issue/SKILL.md) para entregar un
+   issue, [`fq-inspeccion`](.github/adev/skills/fq-inspeccion/SKILL.md) para orientarse o reportar sin efectos.
 7. [`docs/`](docs): la arquitectura (arc42), los ADR, los requerimientos y el contrato de API.
 
 ## Precedencia
@@ -25,13 +25,14 @@ el agente se detiene y pregunta.
 ## Contexto del proyecto
 
 - Repositorio privado `VECTORG99/FiveQuestions`, sin licencia, y con un solo integrante.
-- Stack fijo (HD-FQ-ARCH-001): Next.js (App Router) + TypeScript, FastAPI con Python 3.12 como monolito modular
-  hexagonal, PostgreSQL con Alembic, y Docker/Podman Compose.
+- Stack fijo (ADR-04): Next.js (App Router) + TypeScript, FastAPI con Python 3.12 como monolito modular hexagonal,
+  PostgreSQL con Alembic, y Docker/Podman Compose.
 - Decisiones de arquitectura aceptadas por el dueño: `docs/adr/ADR-01` a `ADR-08`. Cambiar cualquiera requiere su
   aprobación.
 - El itinerario se arma en cinco etapas (HD-FQ-MOTOR-001): restricciones, filtro duro, ranking, plan heurístico y
   validación. Las restricciones duras son código determinista; el LLM, opcional y detrás de un puerto (ADR-02),
-  solo ordena candidatos ya válidos.
+  solo ordena candidatos ya válidos. **Garantía de respaldo:** si el validador rechaza la propuesta del LLM, o si
+  el LLM falla o no responde a tiempo, se entrega el plan heurístico, válido por construcción.
 - Se avanza por todas las fases sin esperar aprobación en los puntos de control; el reporte de fase se publica igual
   (HD-FQ-FASE-001).
 
@@ -42,7 +43,8 @@ el agente se detiene y pregunta.
 - P4 se cifra por campo y la clave vive fuera de la base; nunca va a un LLM, a logs, a errores ni a serializaciones
   que no sean la respuesta a su dueño, y toda lectura queda auditada (HD-FQ-PRIV-001).
 - Sin secretos en el repositorio; solo `.env.example` con nombres de variables (HD-FQ-SEC-001).
-- Un módulo solo usa a otro por su capa `aplicacion`, nunca `dominio` ni `adaptadores` (HD-FQ-ARCH-001).
+- Un módulo solo usa a otro por su capa `aplicacion`, nunca `dominio` ni `adaptadores`, ni toca sus tablas
+  (HD-FQ-ARCH-001).
 - Commits en Conventional Commits, en español y sin atribución a agentes (HD-FQ-ATTR-001).
 - Cada PR se revisa con un segundo modelo y se publica con sus hallazgos corregidos o respondidos; con los checks
   en verde, el agente mergea por delegación del dueño. Sin auto-merge (HD-FQ-GOV-001).

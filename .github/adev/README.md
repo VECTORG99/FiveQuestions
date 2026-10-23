@@ -7,11 +7,11 @@ Este directorio aplica el marco Hardness de [A-Dev](https://github.com/scanalese
 ## Por dónde empezar
 
 1. [`AGENTS.md`](../../AGENTS.md), en la raíz: el contexto, las reglas y el ciclo por issue.
-2. Este archivo: qué contiene el harness, qué manda y cómo se valida.
 2. [`ADEV.md`](../../ADEV.md): la doctrina A-Dev. Es un espejo fiel del upstream, en inglés, y no se edita aquí.
-3. [`expectativas.md`](expectativas.md): qué autorizó el dueño, qué no, y cuándo detenerse.
-4. Las políticas `HD-FQ-*` que apliquen a la tarea.
-5. La skill que corresponda: [`fq-ciclo-issue`](skills/fq-ciclo-issue/SKILL.md) para entregar un issue, o [`fq-inspeccion`](skills/fq-inspeccion/SKILL.md) para orientarse o reportar sin efectos.
+3. Este archivo: qué contiene el harness, qué manda y cómo se valida.
+4. [`expectativas.md`](expectativas.md): qué autorizó el dueño, qué no, y cuándo detenerse.
+5. Las políticas `HD-FQ-*` que apliquen a la tarea.
+6. La skill que corresponda: [`fq-ciclo-issue`](skills/fq-ciclo-issue/SKILL.md) para entregar un issue, o [`fq-inspeccion`](skills/fq-inspeccion/SKILL.md) para orientarse o reportar sin efectos.
 
 La entrada del repositorio es [`AGENTS.md`](../../AGENTS.md), en la raíz ([#46](https://github.com/VECTORG99/FiveQuestions/issues/46)); este archivo es el detalle del harness.
 
