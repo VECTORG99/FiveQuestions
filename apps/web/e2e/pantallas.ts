@@ -5,6 +5,8 @@ import { expect, type Page } from "@playwright/test";
 export async function desdeInicioHastaP5(page: Page): Promise<void> {
   await page.goto("/");
   await page.getByRole("link", { name: "Empezar" }).click();
+  // Espera a que el cuestionario llegue de la API: sin conexión, la pantalla muestra un aviso de error.
+  await expect(page.getByRole("group", { name: "¿Cuántos días vas a estar en Valdivia?" })).toBeVisible();
   await page.getByText("2 días", { exact: true }).first().click();
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByText("Dos personas", { exact: true }).first().click();
