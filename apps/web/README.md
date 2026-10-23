@@ -37,6 +37,18 @@ Poppins Regular y Bold se sirven desde la propia web. Son el subconjunto latino 
 
 El foco visible es un contorno de 3 px, separado 2 px del control, en todo elemento que se alcanza con teclado. Es oscuro sobre fondos claros y blanco dentro de las zonas río u oscuras, que llevan la clase `sobre-oscuro`.
 
+## e2e
+
+Los e2e corren contra el stack real, sin mocks (#36): la web de Next en local y la API con PostgreSQL con la semilla de ejemplo.
+
+```bash
+npm run e2e
+```
+
+Por defecto, `e2e/entorno.mts` levanta `api` y `db` con `docker compose` (o `podman compose`) usando `infra/compose.e2e.yml`, que deja la base accesible desde el huésped, y carga la semilla con `fq-catalogo cargar ... --ejemplo`. Con `E2E_MODO=local`, en vez de Compose, reutiliza una base PostgreSQL local que ya corra y arranca la API con `uv run uvicorn`: sirve en máquinas sin Docker. La URL de la base y la clave de P4 vienen del entorno, los mismos que usan las pruebas de la API.
+
+Playwright corre cada escenario en escritorio (1440 × 900) y en móvil (390 × 844), los tamaños del prototipo. Los escenarios: flujo feliz, editar respuestas → itinerario desactualizado → regenerado, cuestionario solo con teclado, el caso de un itinerario sin el token de su pestaña, y 0 errores de axe en inicio, preguntas, resumen e itinerario.
+
 ## Cliente de la API
 
 `tsconfig.json` activa `allowImportingTsExtensions` porque `scripts/generar-api.mts` importa `src/api/esquema.ts`
