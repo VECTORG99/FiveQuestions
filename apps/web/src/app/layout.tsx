@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
+import { ProveedorDeViaje } from "@/estado/ProveedorDeViaje";
+
 import "@/estilos/tokens.css";
 import "./globals.css";
 
@@ -17,7 +19,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es-CL">
-      <body>{children}</body>
+      <body>
+        <ProveedorDeViaje>{children}</ProveedorDeViaje>
+      </body>
     </html>
   );
 }
