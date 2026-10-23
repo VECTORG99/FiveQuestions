@@ -177,6 +177,28 @@
         "title": "DetalleError",
         "type": "object"
       },
+      "DiaSalida": {
+        "properties": {
+          "dia": {
+            "title": "Dia",
+            "type": "integer"
+          },
+          "items": {
+            "description": "En orden: mañana, almuerzo, tarde y alojamiento de esa noche.",
+            "items": {
+              "$ref": "#/components/schemas/ItemSalida"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "dia",
+          "items"
+        ],
+        "title": "DiaSalida",
+        "type": "object"
+      },
       "Duracion": {
         "description": "Paso previo, «¿Cuántos días vas a estar en Valdivia?».",
         "enum": [
@@ -218,6 +240,170 @@
           "version"
         ],
         "title": "EstadoServicio",
+        "type": "object"
+      },
+      "ItemSalida": {
+        "properties": {
+          "costo": {
+            "description": "Costo para todo el grupo, en pesos chilenos. El alojamiento va por noche.",
+            "title": "Costo",
+            "type": "integer"
+          },
+          "es_ejemplo": {
+            "description": "El servicio viene de la semilla de ejemplo y no de un catálogo real (#12).",
+            "title": "Es Ejemplo",
+            "type": "boolean"
+          },
+          "franja": {
+            "enum": [
+              "manana",
+              "almuerzo",
+              "tarde",
+              "alojamiento"
+            ],
+            "title": "Franja",
+            "type": "string"
+          },
+          "hora": {
+            "examples": [
+              "10:00"
+            ],
+            "title": "Hora",
+            "type": "string"
+          },
+          "pedir_sin": {
+            "description": "Alérgenos que el local ofrece sin ellos y que hay que pedir así (RN-5Q-05). Se derivan de P4: solo los recibe quien tiene el token del perfil.",
+            "items": {
+              "$ref": "#/components/schemas/Alergeno"
+            },
+            "title": "Pedir Sin",
+            "type": "array"
+          },
+          "porque": {
+            "description": "Por qué el motor eligió este ítem, a partir de las respuestas.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Porque",
+            "type": "array"
+          },
+          "servicio": {
+            "$ref": "#/components/schemas/ServicioSalida"
+          }
+        },
+        "required": [
+          "franja",
+          "hora",
+          "servicio",
+          "costo",
+          "porque",
+          "es_ejemplo",
+          "pedir_sin"
+        ],
+        "title": "ItemSalida",
+        "type": "object"
+      },
+      "ItinerarioSalida": {
+        "properties": {
+          "avisos": {
+            "description": "Avisos para el turista, por ejemplo si alguna franja quedó vacía (#43).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Avisos",
+            "type": "array"
+          },
+          "costo_total": {
+            "description": "Suma de los ítems para todo el grupo, en pesos chilenos.",
+            "title": "Costo Total",
+            "type": "integer"
+          },
+          "creado_en": {
+            "format": "date-time",
+            "title": "Creado En",
+            "type": "string"
+          },
+          "dias": {
+            "items": {
+              "$ref": "#/components/schemas/DiaSalida"
+            },
+            "title": "Dias",
+            "type": "array"
+          },
+          "estado": {
+            "enum": [
+              "vigente",
+              "desactualizado"
+            ],
+            "title": "Estado",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "origen": {
+            "description": "Quién armó el plan; ambos pasan el mismo validador.",
+            "enum": [
+              "heuristico",
+              "llm"
+            ],
+            "title": "Origen",
+            "type": "string"
+          },
+          "perfil_id": {
+            "format": "uuid",
+            "title": "Perfil Id",
+            "type": "string"
+          },
+          "perfil_version": {
+            "description": "Versión del perfil con que se generó.",
+            "title": "Perfil Version",
+            "type": "integer"
+          },
+          "presupuesto": {
+            "description": "Tope del grupo que usó el motor, en pesos chilenos (#16).",
+            "title": "Presupuesto",
+            "type": "integer"
+          },
+          "version_motor": {
+            "title": "Version Motor",
+            "type": "string"
+          },
+          "version_pesos": {
+            "title": "Version Pesos",
+            "type": "string"
+          },
+          "version_prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Versión del prompt, si participó el LLM (#29).",
+            "title": "Version Prompt"
+          }
+        },
+        "required": [
+          "id",
+          "perfil_id",
+          "perfil_version",
+          "estado",
+          "origen",
+          "dias",
+          "costo_total",
+          "presupuesto",
+          "avisos",
+          "version_motor",
+          "version_pesos",
+          "version_prompt",
+          "creado_en"
+        ],
+        "title": "ItinerarioSalida",
         "type": "object"
       },
       "Motivo": {
@@ -595,6 +781,48 @@
         ],
         "title": "Salud",
         "type": "string"
+      },
+      "ServicioSalida": {
+        "properties": {
+          "descripcion": {
+            "title": "Descripcion",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoServicio"
+          },
+          "zona": {
+            "title": "Zona",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "nombre",
+          "zona",
+          "descripcion"
+        ],
+        "title": "ServicioSalida",
+        "type": "object"
+      },
+      "TipoServicio": {
+        "enum": [
+          "actividad",
+          "alojamiento",
+          "gastronomia",
+          "atractivo"
+        ],
+        "title": "TipoServicio",
+        "type": "string"
       }
     },
     "securitySchemes": {
@@ -631,6 +859,84 @@
         "summary": "Cuestionario: duración del viaje y preguntas P1 a P5",
         "tags": [
           "cuestionario"
+        ]
+      }
+    },
+    "/api/v1/itinerarios/{itinerario_id}": {
+      "get": {
+        "operationId": "leer_itinerario",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "itinerario_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Itinerario Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItinerarioSalida"
+                }
+              }
+            },
+            "description": "El itinerario guardado, con el «por qué» de cada ítem."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "Falta el token del perfil."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "El token no corresponde a este perfil."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "No hay un itinerario con ese id."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "El identificador del itinerario no tiene el formato de un UUID."
+          }
+        },
+        "security": [
+          {
+            "TokenDePerfil": []
+          }
+        ],
+        "summary": "Leer un itinerario, solo con el token de su perfil",
+        "tags": [
+          "itinerario"
         ]
       }
     },
@@ -751,6 +1057,93 @@
         "summary": "Leer el perfil vigente, con P4, solo con su token",
         "tags": [
           "perfil"
+        ]
+      }
+    },
+    "/api/v1/perfiles/{perfil_id}/itinerarios": {
+      "post": {
+        "description": "La generación es síncrona (ADR-05): la respuesta ya trae el itinerario completo y su id.",
+        "operationId": "generar_itinerario",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "perfil_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Perfil Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItinerarioSalida"
+                }
+              }
+            },
+            "description": "El itinerario generado y guardado, con su ruta en `Location`.",
+            "headers": {
+              "Location": {
+                "description": "Ruta del itinerario creado, `/api/v1/itinerarios/{id}`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "Falta el token del perfil."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "El token no corresponde a este perfil."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "No hay un perfil con ese id."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "El identificador del perfil no tiene el formato de un UUID."
+          }
+        },
+        "security": [
+          {
+            "TokenDePerfil": []
+          }
+        ],
+        "summary": "Generar un itinerario desde la versión vigente del perfil",
+        "tags": [
+          "itinerario"
         ]
       }
     },
@@ -886,6 +1279,10 @@
     {
       "description": "Perfil de viaje anónimo: respuestas versionadas y P4 cifrada (ADR-03, ADR-08).",
       "name": "perfil"
+    },
+    {
+      "description": "Itinerarios por día generados desde el perfil, con costo y «por qué» en cada ítem.",
+      "name": "itinerario"
     }
   ]
 }
