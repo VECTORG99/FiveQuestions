@@ -48,8 +48,14 @@ class Configuracion(BaseSettings):
             return activo
         if info.data.get("llm_max_cost_usd") is None:
             raise ValueError("con LLM_ENABLED activo hay que definir LLM_MAX_COST_USD (ADR-02)")
-        if info.data.get("llm_provider") not in PROVEEDORES_LLM:
-            raise ValueError("LLM_PROVIDER no tiene adaptador todavía: el proveedor del LLM se define en #23")
+        proveedor = info.data.get("llm_provider")
+        if not proveedor:
+            raise ValueError("con LLM_ENABLED activo hay que definir LLM_PROVIDER")
+        if proveedor not in PROVEEDORES_LLM:
+            raise ValueError(
+                "LLM_PROVIDER no tiene un adaptador implementado, así que el LLM no se puede activar todavía "
+                "(el proveedor se define en #23)"
+            )
         return activo
 
     @property

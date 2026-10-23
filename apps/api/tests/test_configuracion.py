@@ -64,7 +64,8 @@ def test_el_llm_viene_apagado(monkeypatch: pytest.MonkeyPatch) -> None:
     ("variables", "mensaje"),
     [
         ({"LLM_ENABLED": "true"}, "LLM_MAX_COST_USD"),
-        ({"LLM_ENABLED": "true", "LLM_MAX_COST_USD": "5", "LLM_PROVIDER": "cualquiera"}, "#23"),
+        ({"LLM_ENABLED": "true", "LLM_MAX_COST_USD": "5"}, "hay que definir LLM_PROVIDER"),
+        ({"LLM_ENABLED": "true", "LLM_MAX_COST_USD": "5", "LLM_PROVIDER": "cualquiera"}, "no tiene un adaptador"),
     ],
 )
 def test_activar_el_llm_sin_tope_o_sin_adaptador_no_arranca(

@@ -69,7 +69,8 @@ def test_p4_no_llega_al_llm_y_la_version_del_prompt_queda_guardada(
 
     (pedido,) = llm.pedidos
     texto = (pedido.instrucciones + pedido.datos).lower()
-    prohibidos = _textos_de_p4(cliente_con_semilla, respuestas) | {s.value for s in Salud} | {a.value for a in Alergeno}
+    enums = {s.value.lower() for s in Salud} | {a.value.lower() for a in Alergeno}
+    prohibidos = _textos_de_p4(cliente_con_semilla, respuestas) | enums
     assert not [t for t in prohibidos if t in texto]
     assert guardado is not None
     assert (guardado.origen, guardado.version_prompt) == (Origen.LLM, VERSION_PROMPT)
@@ -80,6 +81,8 @@ def test_p4_no_llega_al_llm_y_la_version_del_prompt_queda_guardada(
 def test_con_llm_enabled_apagado_generar_no_hace_llamadas_de_red(
     cliente_con_semilla: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # Bloquea la red de Python, que es la que usaría un adaptador del LLM. PostgreSQL sigue funcionando porque
+    # libpq abre sus conexiones en C, fuera del módulo socket.
     def sin_red(*args: object, **kwargs: object) -> None:
         raise AssertionError("se intentó una llamada de red")
 

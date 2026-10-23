@@ -39,7 +39,7 @@ AJUSTADO = traducir(
 )
 CAMPOS_DEL_VIAJE = {"dias", "noches", "personas", "presupuesto_total", "actividad", "motivo"}
 CAMPOS_DEL_CANDIDATO = {"id", "tipo", "nombre", "zona", "precio_por_persona", "categorias", "motivos"}
-TEXTOS_DE_P4 = {s.value for s in Salud} | {a.value for a in Alergeno}
+TEXTOS_DE_P4 = {s.value.lower() for s in Salud} | {a.value.lower() for a in Alergeno}
 
 
 def _motor(cliente: ClienteFalso, *, tiempo_maximo_s: float = 5.0, gasto: LimiteDeGasto | None = None) -> GenerarPlan:
@@ -119,11 +119,14 @@ def test_el_pedido_al_llm_no_lleva_p4_en_1600_perfiles() -> None:
         assert set(datos) == {"viaje", "candidatos", "plan_de_referencia"}
         assert set(datos["viaje"]) == CAMPOS_DEL_VIAJE
         assert all(set(c) == CAMPOS_DEL_CANDIDATO for c in datos["candidatos"])  # ni alérgenos ni accesibilidad
-        texto = pedido.instrucciones + pedido.datos
+        assert {x for c in datos["candidatos"] for x in c["categorias"]} <= {x.value for x in Categoria}
+        assert {x for c in datos["candidatos"] for x in c["motivos"]} <= {x.value for x in Motivo}
+        texto = (pedido.instrucciones + pedido.datos).lower()
         assert not any(p4 in texto for p4 in TEXTOS_DE_P4)
 
 
 def test_un_llm_lento_se_corta_en_el_tiempo_maximo(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.INFO)
     lento = ClienteFalso(repetir_la_referencia, demora_s=2.0)
 
     inicio = time.monotonic()

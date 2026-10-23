@@ -61,6 +61,8 @@ class Proponente(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class ResultadoMotor:
+    """`version_prompt` queda aunque se entregue el heurístico: así se sabe que se intentó con el LLM (#29)."""
+
     plan: Plan
     origen: str
     version_motor: str

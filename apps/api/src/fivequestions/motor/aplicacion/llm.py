@@ -67,7 +67,9 @@ class ClienteLLM(Protocol):
 class LimiteDeGasto:
     """Tope de gasto en USD desde que arranca la API (arc42 §7).
 
-    Se revisa antes de cada llamada: la que cruza el tope se cobra igual, y después de ella no se llama más.
+    Se revisa antes de cada llamada: la que cruza el tope se cobra igual, y después de ella no se llama más. Con
+    generaciones simultáneas, cada una puede partir antes de que se registre el costo de las otras, así que el
+    exceso máximo es una llamada por generación en curso. El costo de una llamada no se conoce antes de hacerla.
     """
 
     def __init__(self, tope_usd: float) -> None:
@@ -113,6 +115,7 @@ def armar_pedido(ordenados: Sequence[Candidato], contexto: ContextoLLM, heuristi
     """El pedido lleva solo P1, P2, P3, P5, la duración y datos públicos del catálogo.
 
     No lleva los alérgenos, la accesibilidad ni la intensidad de los candidatos: junto con el filtro dirían algo de P4.
+    Las categorías y los motivos son los del vocabulario público (P3 y P5), que no describen salud.
     """
     datos = {
         "viaje": {
@@ -216,6 +219,7 @@ class ProponenteLLM:
         return respuesta
 
     def _llamar(self, pedido: PedidoLLM) -> RespuestaLLM | None:
+        # El corte por tiempo no detiene el hilo: el adaptador real (#68) debe respetar su propio tiempo máximo.
         ejecutor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="llm")
         try:
             return ejecutor.submit(self._completar, pedido).result(timeout=self._tiempo_maximo_s)
