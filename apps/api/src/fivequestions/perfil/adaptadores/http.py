@@ -9,8 +9,7 @@ from datetime import datetime
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request, Response, Security
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
 from fivequestions.perfil.aplicacion.servicio import (
@@ -21,16 +20,11 @@ from fivequestions.perfil.aplicacion.servicio import (
     ServicioPerfiles,
 )
 from fivequestions.perfil.dominio.perfil import VersionDePerfil
+from fivequestions.shared.autenticacion import RESPUESTAS_DEL_TOKEN, Token, sin_cache
 from fivequestions.shared.errores import DetalleError, ErrorDeApi, RespuestaError
 from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, Salud
 
 router = APIRouter(prefix="/api/v1/perfiles", tags=["perfil"])
-
-esquema_token = HTTPBearer(
-    auto_error=False,
-    scheme_name="TokenDePerfil",
-    description="Token anónimo que entrega `POST /api/v1/perfiles` una sola vez (ADR-08).",
-)
 
 EJEMPLO: dict[str, JsonValue] = {
     "duracion": "2-dias",
@@ -94,23 +88,10 @@ def _servicio(request: Request) -> ServicioPerfiles:
     return servicio
 
 
-def _token(credenciales: Annotated[HTTPAuthorizationCredentials | None, Security(esquema_token)]) -> str:
-    if credenciales is None or not credenciales.credentials:
-        raise ErrorDeApi(
-            401,
-            "token_requerido",
-            "Falta el token del perfil de viaje.",
-            encabezados={"WWW-Authenticate": "Bearer"},
-        )
-    return credenciales.credentials
-
-
 Servicio = Annotated[ServicioPerfiles, Depends(_servicio)]
-Token = Annotated[str, Depends(_token)]
 
 ERRORES: dict[int | str, dict[str, Any]] = {
-    401: {"model": RespuestaError, "description": "Falta el token del perfil."},
-    403: {"model": RespuestaError, "description": "El token no corresponde a este perfil."},
+    **RESPUESTAS_DEL_TOKEN,
     404: {"model": RespuestaError, "description": "No hay un perfil con ese id."},
 }
 # Dos 422 distintos: el del cuerpo llega con las respuestas, y el del identificador con la ruta.
@@ -168,11 +149,6 @@ def _acceso_denegado() -> ErrorDeApi:
     return ErrorDeApi(403, "acceso_denegado", "Ese token no corresponde a este perfil de viaje.")
 
 
-def _sin_cache(response: Response) -> None:
-    """Las respuestas con el token o con P4 no se guardan en cachés intermedios ni del navegador."""
-    response.headers["Cache-Control"] = "no-store"
-
-
 @router.post(
     "",
     status_code=201,
@@ -188,7 +164,7 @@ def crear_perfil(entrada: RespuestasEntrada, servicio: Servicio, response: Respo
         creado = servicio.crear(_recibidas(entrada))
     except RespuestasInvalidas as exc:
         raise _invalidas(exc) from None
-    _sin_cache(response)
+    sin_cache(response)
     return PerfilCreadoSalida(**_salida(creado.version).model_dump(), token=creado.token)
 
 
@@ -207,7 +183,7 @@ def leer_perfil(perfil_id: UUID, token: Token, servicio: Servicio, response: Res
         raise _no_encontrado() from None
     except AccesoDenegado:
         raise _acceso_denegado() from None
-    _sin_cache(response)
+    sin_cache(response)
     return _salida(version)
 
 
@@ -230,5 +206,5 @@ def editar_respuestas(
         raise _no_encontrado() from None
     except AccesoDenegado:
         raise _acceso_denegado() from None
-    _sin_cache(response)
+    sin_cache(response)
     return _salida(version)
