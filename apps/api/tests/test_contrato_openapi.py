@@ -43,11 +43,28 @@ def test_describe_los_endpoints_de_f3(publicado: dict[str, Any]) -> None:
     }
 
 
+def test_describe_los_endpoints_de_f5(publicado: dict[str, Any]) -> None:
+    operaciones = {(ruta, metodo) for ruta, ops in publicado["paths"].items() for metodo in ops if metodo in METODOS}
+
+    assert operaciones >= {
+        ("/api/v1/perfiles/{perfil_id}/itinerarios", "post"),
+        ("/api/v1/itinerarios/{itinerario_id}", "get"),
+    }
+
+
+CON_TOKEN = [
+    ("/api/v1/perfiles/{perfil_id}", "get"),
+    ("/api/v1/perfiles/{perfil_id}/respuestas", "put"),
+    ("/api/v1/perfiles/{perfil_id}/itinerarios", "post"),
+    ("/api/v1/itinerarios/{itinerario_id}", "get"),
+]
+
+
 def test_documenta_el_token_y_el_formato_de_errores(publicado: dict[str, Any]) -> None:
     assert publicado["components"]["securitySchemes"]["TokenDePerfil"]["scheme"] == "bearer"
-    # Las dos operaciones con token: ninguna se puede quedar sin exigirlo.
-    for clave in [("/api/v1/perfiles/{perfil_id}", "get"), ("/api/v1/perfiles/{perfil_id}/respuestas", "put")]:
-        op = publicado["paths"][clave[0]][clave[1]]
+    # Todas las operaciones con token: ninguna se puede quedar sin exigirlo.
+    for ruta, metodo in CON_TOKEN:
+        op = publicado["paths"][ruta][metodo]
         assert op["security"] == [{"TokenDePerfil": []}]
         assert op["responses"]["401"]["content"]["application/json"]["schema"]["$ref"].endswith("/RespuestaError")
 
@@ -55,8 +72,13 @@ def test_documenta_el_token_y_el_formato_de_errores(publicado: dict[str, Any]) -
 def test_los_422_describen_los_errores_que_si_pueden_ocurrir(publicado: dict[str, Any]) -> None:
     ops = {(ruta, metodo): op for ruta, ops in publicado["paths"].items() for metodo, op in ops.items()}
 
-    # GET no recibe cuerpo: su 422 es por el identificador, no por las respuestas del turista.
-    assert "identificador" in ops[("/api/v1/perfiles/{perfil_id}", "get")]["responses"]["422"]["description"]
+    # Las que no reciben cuerpo solo fallan con 422 por el identificador, no por las respuestas del turista.
+    for clave in [
+        ("/api/v1/perfiles/{perfil_id}", "get"),
+        ("/api/v1/perfiles/{perfil_id}/itinerarios", "post"),
+        ("/api/v1/itinerarios/{itinerario_id}", "get"),
+    ]:
+        assert "identificador" in ops[clave]["responses"]["422"]["description"]
     for clave in [("/api/v1/perfiles", "post"), ("/api/v1/perfiles/{perfil_id}/respuestas", "put")]:
         assert "Falta una respuesta" in ops[clave]["responses"]["422"]["description"]
 

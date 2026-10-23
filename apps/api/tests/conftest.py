@@ -17,11 +17,15 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
+from fivequestions.catalogo.adaptadores.archivos import leer_archivo
+from fivequestions.catalogo.adaptadores.repositorio_sql import RepositorioCatalogoSQL
+from fivequestions.catalogo.aplicacion.carga import CargarCatalogo
 from fivequestions.main import create_app
 from fivequestions.shared.configuracion import Configuracion
 from fivequestions.shared.db import normalizar_url
 
 RAIZ_API = Path(__file__).resolve().parents[1]
+SEMILLA = RAIZ_API / "datos" / "catalogo_valdivia_ejemplo.json"
 
 # Clave de P4 propia de cada sesión de pruebas: aleatoria y nunca la de un entorno real.
 os.environ["P4_ENCRYPTION_KEY"] = base64.urlsafe_b64encode(os.urandom(32)).decode()
@@ -99,5 +103,29 @@ def url_base() -> Iterator[str]:
 @pytest.fixture
 def cliente(url_base: str) -> Iterator[TestClient]:
     app = create_app(Configuracion(database_url=url_base, api_cors_origins="http://localhost:3000"))
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture(scope="session")
+def url_con_semilla() -> Iterator[str]:
+    """Una base migrada y con la semilla de Valdivia, compartida por las pruebas de punta a punta."""
+    nombre, url = _crear_base()
+    try:
+        command.upgrade(config_alembic(url), "head")
+        engine = create_engine(url)
+        try:
+            destinos, servicios = leer_archivo(SEMILLA)
+            CargarCatalogo(RepositorioCatalogoSQL(engine)).ejecutar(destinos, servicios, permitir_ejemplo=True)
+        finally:
+            engine.dispose()
+        yield url
+    finally:
+        _borrar_base(nombre)
+
+
+@pytest.fixture
+def cliente_con_semilla(url_con_semilla: str) -> Iterator[TestClient]:
+    app = create_app(Configuracion(database_url=url_con_semilla, api_cors_origins="http://localhost:3000"))
     with TestClient(app) as c:
         yield c
