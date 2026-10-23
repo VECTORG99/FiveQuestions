@@ -69,7 +69,7 @@ class RespuestasSalida(BaseModel):
 
 class PerfilSalida(BaseModel):
     id: UUID
-    version: int = Field(description="Cada edición crea una versión nueva y conserva las anteriores.")
+    version: int = Field(description="Cada edición con cambios crea una versión nueva y conserva las anteriores.")
     respuestas: RespuestasSalida
     actualizado_en: datetime
 
@@ -77,7 +77,7 @@ class PerfilSalida(BaseModel):
 class PerfilEditadoSalida(PerfilSalida):
     cambios: list[Pregunta] = Field(
         description="Las preguntas que cambiaron respecto de la versión anterior, en el orden del cuestionario. "
-        "Los itinerarios generados antes quedan desactualizados."
+        "Si hay alguna, los itinerarios generados antes quedan desactualizados; si no hay, no se crea versión nueva."
     )
 
 
@@ -197,7 +197,7 @@ def leer_perfil(perfil_id: UUID, token: Token, servicio: Servicio, response: Res
 @router.put(
     "/{perfil_id}/respuestas",
     response_model=PerfilEditadoSalida,
-    summary="Editar las respuestas: revalida todo y crea una versión nueva",
+    summary="Editar las respuestas: revalida todo y, si algo cambió, crea una versión nueva",
     response_description="La versión nueva del perfil y qué preguntas cambiaron.",
     operation_id="editar_respuestas",
     responses=ERRORES_CUERPO,

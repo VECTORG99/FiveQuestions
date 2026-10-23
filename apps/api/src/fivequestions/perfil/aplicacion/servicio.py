@@ -156,17 +156,21 @@ class ServicioPerfiles:
             raise AccesoDenegado
 
     def editar(self, perfil_id: UUID, token: str, recibidas: RespuestasRecibidas) -> PerfilEditado:
-        """Revalida todo y guarda una versión nueva; las anteriores se conservan (arc42 §6.1, ERR-04).
+        """Revalida todo y, si algo cambió, guarda una versión nueva; las anteriores se conservan (arc42 §6.1, ERR-04).
 
         Para decir qué cambió hay que leer P4 de la versión anterior, y esa lectura queda auditada. Después avisa a
-        los observadores, que dejan desactualizados los itinerarios anteriores (#31).
+        los observadores, que dejan desactualizados los itinerarios anteriores (#31). Sin cambios no hay versión
+        nueva ni aviso: los itinerarios siguen vigentes.
         """
         self.verificar_acceso(perfil_id, token)
         respuestas = self._validar(recibidas)
         anterior = self._repositorio.version_actual(perfil_id)
         if anterior is None:
             raise PerfilNoEncontrado
-        previas = self._leer(anterior, MotivoDeLectura.COMPARAR_VERSIONES).respuestas
+        vigente = self._leer(anterior, MotivoDeLectura.COMPARAR_VERSIONES)
+        cambios = respuestas_que_cambiaron(vigente.respuestas, respuestas)
+        if not cambios:
+            return PerfilEditado(vigente, ())
         nueva = self._version_nueva(perfil_id, respuestas)
         numero = self._repositorio.agregar_version(perfil_id, nueva)
         if numero is None:
@@ -176,8 +180,7 @@ class ServicioPerfiles:
                 observador(perfil_id, numero)
             except Exception:  # la versión ya está guardada, y al leer el itinerario igual se comparan versiones
                 _logger.exception("un observador de la edición del perfil falló")
-        version = self._version(perfil_id, numero, respuestas, nueva)
-        return PerfilEditado(version, respuestas_que_cambiaron(previas, respuestas))
+        return PerfilEditado(self._version(perfil_id, numero, respuestas, nueva), cambios)
 
     def version_vigente(self, perfil_id: UUID, token: str) -> int:
         """El número de la versión vigente, sin leer P4. Exige el token del perfil."""

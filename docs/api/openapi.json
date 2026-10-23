@@ -471,7 +471,7 @@
             "type": "string"
           },
           "version": {
-            "description": "Cada edición crea una versión nueva y conserva las anteriores.",
+            "description": "Cada edición con cambios crea una versión nueva y conserva las anteriores.",
             "title": "Version",
             "type": "integer"
           }
@@ -494,7 +494,7 @@
             "type": "string"
           },
           "cambios": {
-            "description": "Las preguntas que cambiaron respecto de la versión anterior, en el orden del cuestionario. Los itinerarios generados antes quedan desactualizados.",
+            "description": "Las preguntas que cambiaron respecto de la versión anterior, en el orden del cuestionario. Si hay alguna, los itinerarios generados antes quedan desactualizados; si no hay, no se crea versión nueva.",
             "items": {
               "enum": [
                 "duracion",
@@ -518,7 +518,7 @@
             "$ref": "#/components/schemas/RespuestasSalida"
           },
           "version": {
-            "description": "Cada edición crea una versión nueva y conserva las anteriores.",
+            "description": "Cada edición con cambios crea una versión nueva y conserva las anteriores.",
             "title": "Version",
             "type": "integer"
           }
@@ -549,7 +549,7 @@
             "$ref": "#/components/schemas/RespuestasSalida"
           },
           "version": {
-            "description": "Cada edición crea una versión nueva y conserva las anteriores.",
+            "description": "Cada edición con cambios crea una versión nueva y conserva las anteriores.",
             "title": "Version",
             "type": "integer"
           }
@@ -911,6 +911,7 @@
     },
     "/api/v1/itinerarios/{itinerario_id}": {
       "get": {
+        "description": "El estado se calcula al leer: queda `desactualizado` si el perfil ya tiene una versión más nueva, aunque el aviso de la edición no haya alcanzado a guardarse.",
         "operationId": "leer_itinerario",
         "parameters": [
           {
@@ -1276,7 +1277,7 @@
             "TokenDePerfil": []
           }
         ],
-        "summary": "Editar las respuestas: revalida todo y crea una versión nueva",
+        "summary": "Editar las respuestas: revalida todo y, si algo cambió, crea una versión nueva",
         "tags": [
           "perfil"
         ]

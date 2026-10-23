@@ -77,6 +77,10 @@ class RegistroDeLecturas(Protocol):
 
 
 class ObservadorDeEdicion(Protocol):
-    """Lo llama el perfil después de guardar una versión nueva; así el itinerario queda desactualizado (#31)."""
+    """Lo llama el perfil después de guardar una versión nueva; así el itinerario queda desactualizado (#31).
+
+    Solo recibe el id del perfil y el número de versión. Un observador nunca recibe ni registra datos de salud: si
+    falla, su error va al log del perfil (HD-FQ-PRIV-001).
+    """
 
     def __call__(self, perfil_id: UUID, version: int) -> None: ...

@@ -4,6 +4,7 @@ anterior sin borrarlo, el nuevo usa la versión vigente y la edición dice qué 
 import base64
 import logging
 import os
+from dataclasses import replace
 from typing import Any
 from uuid import UUID
 
@@ -73,11 +74,12 @@ def test_editar_deja_desactualizado_el_anterior_y_el_nuevo_usa_la_version_vigent
     anterior = _generar(cliente_con_semilla, perfil)
 
     editado = _editar(cliente_con_semilla, perfil, PERFIL | {"p2": "400000-a-800000"})
+    guardado = _estado_guardado(url_con_semilla, anterior["id"])  # antes de leerlo: solo cuenta el aviso
     leido = cliente_con_semilla.get(f"/api/v1/itinerarios/{anterior['id']}", headers=_bearer(perfil)).json()
     nuevo = _generar(cliente_con_semilla, perfil)
 
     assert (editado["version"], editado["cambios"]) == (2, ["p2"])
-    assert _estado_guardado(url_con_semilla, anterior["id"]) == "desactualizado"  # lo marcó el aviso de la edición
+    assert guardado == "desactualizado"  # lo marcó el aviso de la edición
     assert (leido["estado"], leido["perfil_version"]) == ("desactualizado", 1)
     assert leido["dias"] == anterior["dias"]  # no se borra ni se rehace: solo queda marcado
     assert (nuevo["estado"], nuevo["perfil_version"], nuevo["presupuesto"]) == ("vigente", 2, 800_000)
@@ -113,7 +115,7 @@ def test_la_edicion_dice_que_preguntas_cambiaron_y_audita_la_comparacion(
     solo_alergenos = _editar(cliente_con_semilla, perfil, con_alergia | {"alergenos": ["mani", "soya"]})
 
     assert [igual["cambios"], varias["cambios"], solo_alergenos["cambios"]] == [[], ["duracion", "p4"], ["p4"]]
-    assert solo_alergenos["version"] == 4
+    assert [igual["version"], varias["version"], solo_alergenos["version"]] == [1, 2, 3]  # sin cambios, sin versión
     engine = create_engine(url_con_semilla)
     try:
         t = tablas_perfil.perfil_lectura_p4
@@ -125,9 +127,29 @@ def test_la_edicion_dice_que_preguntas_cambiaron_y_audita_la_comparacion(
         engine.dispose()
     assert [tuple(f) for f in lecturas] == [
         (1, "comparar-versiones"),
+        (1, "comparar-versiones"),
         (2, "comparar-versiones"),
-        (3, "comparar-versiones"),
     ]
+
+
+def test_editar_sin_cambios_no_desactualiza_el_itinerario(cliente_con_semilla: TestClient) -> None:
+    perfil = _crear(cliente_con_semilla)
+    itinerario = _generar(cliente_con_semilla, perfil)
+
+    editado = _editar(cliente_con_semilla, perfil, PERFIL)
+    leido = cliente_con_semilla.get(f"/api/v1/itinerarios/{itinerario['id']}", headers=_bearer(perfil)).json()
+
+    assert (editado["version"], editado["cambios"], leido["estado"]) == (1, [], "vigente")
+
+
+def test_cambios_usa_los_ids_del_cuestionario(cliente_con_semilla: TestClient) -> None:
+    """`cambios` repite los ids del cuestionario sin importarlo (ADR-01): esta prueba evita que se desalineen."""
+    contrato = cliente_con_semilla.get("/openapi.json").json()
+    preguntas = cliente_con_semilla.get("/api/v1/cuestionario").json()["preguntas"]
+
+    enum = contrato["components"]["schemas"]["PerfilEditadoSalida"]["properties"]["cambios"]["items"]["enum"]
+
+    assert enum == [p["id"] for p in preguntas]
 
 
 def test_si_un_observador_falla_la_edicion_igual_se_guarda(
@@ -137,7 +159,14 @@ def test_si_un_observador_falla_la_edicion_igual_se_guarda(
         raise RuntimeError("sin conexión")
 
     recibidas = RespuestasRecibidas(
-        "2-dias", "dos-personas", "150000-a-400000", "naturaleza", "ninguna", "descansar", consentimiento_salud=True
+        "2-dias",
+        "dos-personas",
+        "150000-a-400000",
+        "naturaleza",
+        "alergia-alimentaria",
+        "descansar",
+        alergenos=("gluten",),
+        consentimiento_salud=True,
     )
     engine = create_engine(url_con_semilla)
     try:
@@ -149,10 +178,11 @@ def test_si_un_observador_falla_la_edicion_igual_se_guarda(
         )
         creado = servicio.crear(recibidas)
         with caplog.at_level(logging.ERROR, logger="fivequestions.perfil"):
-            editado = servicio.editar(creado.version.perfil_id, creado.token, recibidas)
+            editado = servicio.editar(creado.version.perfil_id, creado.token, replace(recibidas, p5="aventura"))
         vigente = servicio.version_vigente(creado.version.perfil_id, creado.token)
     finally:
         engine.dispose()
 
     assert editado.version.version == vigente == 2
     assert "observador" in caplog.text
+    assert not any(texto in caplog.text for texto in ("alergia", "gluten"))  # el log del fallo no lleva P4
