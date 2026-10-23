@@ -15,7 +15,9 @@ const COMPLETAS = {
 
 describe("respuestas del cuestionario", () => {
   it("piden una opción en cada paso", () => {
-    expect(faltaEn(SIN_RESPUESTAS, "p1")).toBe("Elige una opción para continuar");
+    for (const paso of ["duracion", "p1", "p2", "p3", "p4", "p5"] as const) {
+      expect(faltaEn({ ...COMPLETAS, [paso]: undefined }, paso)).toBe("Elige una opción para continuar");
+    }
     expect(primerPasoPendiente(SIN_RESPUESTAS)).toBe("duracion");
     expect(primerPasoPendiente({ ...COMPLETAS })).toBeNull();
   });
@@ -25,6 +27,10 @@ describe("respuestas del cuestionario", () => {
 
     expect(conAlergia.consentimiento_salud).toBe(false); // otra respuesta de salud: se vuelve a consentir
     expect(faltaEn(conAlergia, "p4")).toBe("Marca al menos un alimento para continuar");
+    // Con alérgenos marcados pero sin consentir, el mensaje cambia y el botón sigue desactivado.
+    expect(faltaEn({ ...conAlergia, alergenos: ["gluten"] }, "p4")).toBe(
+      "Marca la casilla de consentimiento para continuar",
+    );
     expect(faltaEn({ ...conAlergia, alergenos: ["gluten"] }, "p4")).toBe(
       "Marca la casilla de consentimiento para continuar",
     );

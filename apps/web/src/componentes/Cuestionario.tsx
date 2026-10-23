@@ -48,7 +48,7 @@ export function Cuestionario() {
   const pedido = busqueda.get("paso");
   const paso: Paso = esPaso(pedido) ? pedido : "duracion";
   const pregunta = preguntas.find((p) => p.id === paso);
-  if (!pregunta) return <AvisoDeError mensaje={MENSAJE_GENERICO} />;
+  if (!pregunta) return <AvisoDeError mensaje={MENSAJE_GENERICO} onReintentar={reintentar} />;
   const indice = PASOS.indexOf(paso);
   const alResumen = busqueda.get("volver") === "resumen";
   const siguiente = alResumen || paso === "p5" ? "/resumen" : `/preguntas?paso=${PASOS[indice + 1]}`;

@@ -81,6 +81,7 @@ describe("pregunta del cuestionario", () => {
 
   it("con alergia pide los alimentos y el consentimiento antes de continuar", () => {
     const props = mostrar({ ...SIN_RESPUESTAS, p4: "alergia-alimentaria" });
+    // La prueba mira el caso «con alérgenos marcados» con props nuevas, como haría el padre al actualizar el estado.
 
     expect(screen.getByRole("group", { name: "¿A qué alimentos son alérgicos?" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continuar" })).toHaveAccessibleDescription(
@@ -90,6 +91,14 @@ describe("pregunta del cuestionario", () => {
     expect(props.onAlergenos).toHaveBeenCalledWith(["gluten"]);
     fireEvent.click(screen.getByRole("checkbox", { name: P4.consentimiento! }));
     expect(props.onConsentimiento).toHaveBeenCalledWith(true);
+  });
+
+  it("con alérgenos pero sin consentir, el botón sigue desactivado y lo dice", () => {
+    mostrar({ ...SIN_RESPUESTAS, p4: "alergia-alimentaria", alergenos: ["gluten"] });
+
+    expect(screen.getByRole("button", { name: "Continuar" })).toHaveAccessibleDescription(
+      "Marca la casilla de consentimiento para continuar",
+    );
   });
 
   it("con todo respondido continúa al enviar el formulario", () => {

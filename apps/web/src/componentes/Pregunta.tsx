@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, type CSSProperties, type FormEvent } from "react";
 
 import type { Alergeno, PreguntaSalida } from "@/api/esquema";
-import { ALERGIA, faltaEn, requiereConsentimiento, type Paso, type Respuestas } from "@/estado/respuestas";
+import { ALERGENOS, ALERGIA, faltaEn, requiereConsentimiento, type Paso, type Respuestas } from "@/estado/respuestas";
 
 import estilos from "./Pregunta.module.css";
 import ui from "./ui.module.css";
@@ -18,10 +18,16 @@ const COLUMNAS: Record<Paso, [number, number]> = {
   p5: [2, 3],
 };
 
-function icono(paso: Paso, indice: number, texto: string): string | null {
-  if (paso === "duracion") return texto.split(" ")[0] ?? null;
-  if (paso === "p2") return "$".repeat(indice + 1);
+/** El símbolo del ícono, según el id de la alternativa: `$` a más presupuesto, y el número de días. */
+function icono(paso: Paso, id: string): string | null {
+  if (paso === "duracion") return id.split("-")[0] ?? null;
+  if (paso === "p2")
+    return "$".repeat(["hasta-150000", "150000-a-400000", "400000-a-800000", "mas-de-800000"].indexOf(id) + 1);
   return null;
+}
+
+function esAlergeno(id: string): id is Alergeno {
+  return (ALERGENOS as readonly string[]).includes(id);
 }
 
 export type PropiedadesDePregunta = {
@@ -44,6 +50,7 @@ export function Pregunta(props: PropiedadesDePregunta) {
   const titulo = useRef<HTMLHeadingElement>(null);
   const idAyuda = useId();
   const idPista = useId();
+  const idTitulo = useId();
   const falta = faltaEn(respuestas, paso);
   const elegida = pregunta.alternativas.find((a) => a.id === respuestas[paso]);
   const complemento = paso === "p4" && respuestas.p4 === ALERGIA ? elegida?.complemento : null;
@@ -58,7 +65,8 @@ export function Pregunta(props: PropiedadesDePregunta) {
     if (!falta) props.onContinuar();
   }
 
-  function alternarAlergeno(alergeno: Alergeno, marcado: boolean) {
+  function alternarAlergeno(alergeno: string, marcado: boolean) {
+    if (!esAlergeno(alergeno)) return; // un id que el contrato ya no tiene no se manda
     const otros = respuestas.alergenos.filter((a) => a !== alergeno);
     props.onAlergenos(marcado ? [...otros, alergeno] : otros);
   }
@@ -85,12 +93,11 @@ export function Pregunta(props: PropiedadesDePregunta) {
         </div>
       ) : null}
       <form className={estilos.formulario} onSubmit={continuar} noValidate>
-        <fieldset className={estilos.grupo} aria-describedby={idAyuda}>
-          <legend>
-            <h1 ref={titulo} tabIndex={-1} className={estilos.titulo}>
-              {pregunta.titulo}
-            </h1>
-          </legend>
+        <fieldset className={estilos.grupo} aria-describedby={idAyuda} aria-labelledby={idTitulo}>
+          <legend className={estilos.leyendaOculta}>{pregunta.titulo}</legend>
+          <h1 id={idTitulo} ref={titulo} tabIndex={-1} className={estilos.titulo}>
+            {pregunta.titulo}
+          </h1>
           <p id={idAyuda} className={estilos.ayuda}>
             {pregunta.ayuda}
           </p>
@@ -104,8 +111,8 @@ export function Pregunta(props: PropiedadesDePregunta) {
               } as CSSProperties
             }
           >
-            {pregunta.alternativas.map((alternativa, indice) => {
-              const simbolo = icono(paso, indice, alternativa.texto);
+            {pregunta.alternativas.map((alternativa) => {
+              const simbolo = icono(paso, alternativa.id);
               return (
                 <label key={alternativa.id} className={estilos.opcion}>
                   {simbolo ? (
@@ -135,21 +142,23 @@ export function Pregunta(props: PropiedadesDePregunta) {
             <legend className={estilos.subtitulo}>{complemento.titulo}</legend>
             <p className={estilos.ayuda}>{complemento.ayuda}</p>
             <div className={estilos.opciones} style={{ "--columnas": 2, "--columnas-escritorio": 3 } as CSSProperties}>
-              {complemento.alternativas.map((alternativa) => (
-                <label key={alternativa.id} className={estilos.opcion}>
-                  <span className={estilos.textos}>
-                    <span className={estilos.textoOpcion}>{alternativa.texto}</span>
-                  </span>
-                  <input
-                    type="checkbox"
-                    className={estilos.casilla}
-                    name={complemento.id}
-                    value={alternativa.id}
-                    checked={respuestas.alergenos.includes(alternativa.id as Alergeno)}
-                    onChange={(evento) => alternarAlergeno(alternativa.id as Alergeno, evento.target.checked)}
-                  />
-                </label>
-              ))}
+              {complemento.alternativas
+                .filter((a) => esAlergeno(a.id))
+                .map((alternativa) => (
+                  <label key={alternativa.id} className={estilos.opcion}>
+                    <span className={estilos.textos}>
+                      <span className={estilos.textoOpcion}>{alternativa.texto}</span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      className={estilos.casilla}
+                      name={complemento.id}
+                      value={alternativa.id}
+                      checked={respuestas.alergenos.includes(alternativa.id as Alergeno)}
+                      onChange={(evento) => alternarAlergeno(alternativa.id, evento.target.checked)}
+                    />
+                  </label>
+                ))}
             </div>
           </fieldset>
         ) : null}

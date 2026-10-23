@@ -8,6 +8,19 @@ import type { Alergeno, RespuestasEntrada, RespuestasSalida } from "@/api/esquem
 export const PASOS = ["duracion", "p1", "p2", "p3", "p4", "p5"] as const;
 export type Paso = (typeof PASOS)[number];
 
+/** Los alérgenos que el cuestionario ofrece (RN-5Q-05); los demás ids no se envían a la API. */
+export const ALERGENOS = [
+  "gluten",
+  "crustaceos-y-mariscos",
+  "huevo",
+  "pescado",
+  "mani",
+  "soya",
+  "leche",
+  "frutos-secos",
+  "sulfitos",
+] as const;
+
 export const ALERGIA = "alergia-alimentaria";
 export const PREFIERO_NO_DECIRLO = "prefiero-no-decirlo";
 
@@ -27,12 +40,27 @@ export function esPaso(valor: string | null | undefined): valor is Paso {
   return (PASOS as readonly string[]).includes(valor ?? "");
 }
 
+/** Alternativas conocidas por paso, las mismas del vocabulario de la API. */
+const VALORES: Record<Paso, readonly string[]> = {
+  duracion: ["1-dia", "2-dias", "3-dias", "4-dias", "5-o-mas-dias"],
+  p1: ["solo-yo", "dos-personas", "de-3-a-5", "6-o-mas"],
+  p2: ["hasta-150000", "150000-a-400000", "400000-a-800000", "mas-de-800000"],
+  p3: ["naturaleza", "rio-y-navegacion", "historia-y-cultura", "comida-y-cerveza"],
+  p4: ["ninguna", "movilidad-reducida", "evitar-esfuerzo-intenso", "alergia-alimentaria", "prefiero-no-decirlo"],
+  p5: ["descansar", "aventura", "familia-con-ninos", "escapada-en-pareja", "trabajo-y-tiempo-libre"],
+};
+
+export function esValorDe(paso: Paso, valor: string): boolean {
+  return VALORES[paso].includes(valor);
+}
+
 export function responder(respuestas: Respuestas, paso: Paso, valor: string): Respuestas {
+  if (!esValorDe(paso, valor)) throw new Error(`«${valor}» no es una alternativa de ${paso}`);
   if (paso !== "p4" || valor === respuestas.p4) return { ...respuestas, [paso]: valor };
   // Otra respuesta de salud: el consentimiento se vuelve a pedir, y los alérgenos solo siguen con alergia.
   return {
     ...respuestas,
-    p4: valor as Respuestas["p4"],
+    p4: valor as NonNullable<Respuestas["p4"]>, // ya pasó esValorDe
     alergenos: [],
     consentimiento_salud: false,
   };
@@ -70,10 +98,12 @@ export function paraEnviar(respuestas: Respuestas): RespuestasEntrada {
 
 /** Las respuestas guardadas del perfil. Ya se consintió al guardarlas, salvo con «Prefiero no decirlo». */
 export function desdeElPerfil(guardadas: RespuestasSalida): Respuestas {
-  const { alergenos, ...valores } = guardadas;
+  const { alergenos, p4, ...valores } = guardadas;
   return {
     ...valores,
+    p4,
     alergenos,
-    consentimiento_salud: guardadas.p4 !== PREFIERO_NO_DECIRLO,
+    // Sin respuesta de salud no hay consentimiento que deducir.
+    consentimiento_salud: p4 !== undefined && p4 !== PREFIERO_NO_DECIRLO,
   };
 }

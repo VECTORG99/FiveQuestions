@@ -62,6 +62,16 @@
   min-width: 0;
 }
 
+/* El nombre accesible del grupo es el h1 (aria-labelledby): la leyenda no se muestra para no repetirlo. */
+.leyendaOculta {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .titulo {
   margin: var(--espacio-6) 0 var(--espacio-2);
   font-size: var(--tamano-titulo-pregunta);

@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Estado del viaje en el navegador. Las respuestas viven en memoria: P4 no se guarda en el dispositivo. Solo el id
- * del perfil, su token y el último itinerario quedan en `sessionStorage`, que se borra al cerrar la pestaña.
+ * Estado del viaje en el navegador. Las respuestas viven en memoria: P4 no se guarda en el dispositivo. Solo quedan
+ * en `sessionStorage`, que se borra al cerrar la pestaña: el id del perfil, su token y el id del último itinerario.
  */
 
 import {
