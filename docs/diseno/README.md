@@ -88,6 +88,8 @@ Poppins Bold y Regular, embebidas en el PDF. Tamaños en el móvil, convertidos 
 | Gris de controles sobre superficie | 3,23:1 | Basta para elementos no textuales (3:1, criterio 1.4.11); no sirve para texto. |
 | Gris de controles sobre fondo | 3,02:1 | Igual que el anterior: solo para bordes e íconos. |
 
+La web recalcula estos contrastes en cada prueba (`apps/web/src/estilos/tokens.test.ts`).
+
 Estos datos alimentan los tokens de [#32](https://github.com/VECTORG99/FiveQuestions/issues/32) y las pantallas de [#34](https://github.com/VECTORG99/FiveQuestions/issues/34) y [#35](https://github.com/VECTORG99/FiveQuestions/issues/35).
 
 ## Brechas del prototipo

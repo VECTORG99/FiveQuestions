@@ -1,4 +1,4 @@
-/* Estilos base. Los tokens del Design System (paleta río, coral y naranja; Poppins) llegan con #32. */
+/* Estilos base. Los colores, la tipografía y las medidas vienen de src/estilos/tokens.css (#32). */
 *,
 *::before,
 *::after {
@@ -11,8 +11,24 @@ html {
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.5;
-  color: #2d2d2d;
-  background: #ffffff;
+  font-family: var(--fuente-base);
+  font-size: var(--tamano-base);
+  font-weight: var(--peso-regular);
+  line-height: var(--altura-linea);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+}
+
+h1,
+h2,
+h3,
+strong,
+b {
+  font-weight: var(--peso-bold);
+}
+
+/* Foco visible en todo control que se alcanza con teclado (RNF-13). */
+:focus-visible {
+  outline: var(--foco-ancho) solid var(--color-foco);
+  outline-offset: var(--foco-separacion);
 }

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
+import "@/estilos/tokens.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#00796F",
+  themeColor: "#00796F", // --color-rio: los metadatos no leen variables CSS
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

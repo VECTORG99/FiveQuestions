@@ -27,6 +27,16 @@ npm run build       # build de producción (salida standalone para el contenedor
 
 ESLint queda en la serie 9 porque los plugins de `eslint-config-next` (react, import y jsx-a11y) todavía no declaran soporte para ESLint 10.
 
+## Design System
+
+Los tokens están en `src/estilos/tokens.css`: paleta río, coral y naranja, tipografía, radios, espaciado y foco. Es el único archivo con colores literales, y los componentes usan sus variables. La prueba `sin-colores-sueltos.test.ts` lo verifica; la única excepción es `themeColor` en `layout.tsx`, que debe ser el río.
+
+Poppins Regular y Bold se sirven desde la propia web. Son el subconjunto latino en `src/estilos/fuentes/`, con su licencia OFL, y Next.js las publica con hash en `/_next/static/media`. No se piden a un tercero en cada visita.
+
+`tokens.test.ts` comprueba que la paleta sea la de la ficha del prototipo y calcula el contraste WCAG 2.1 de cada par que usan las pantallas. El texto debe llegar a 4,5:1, y bordes, íconos y foco, a 3:1. El texto sobre coral va siempre oscuro, porque el blanco no llega a 4,5:1. El gris de controles no se usa para texto.
+
+El foco visible es un contorno oscuro de 3 px, separado 2 px del control, en todo elemento que se alcanza con teclado.
+
 ## Plan
 
 | Issue | Qué agrega |
