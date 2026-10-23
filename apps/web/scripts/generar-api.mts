@@ -104,7 +104,8 @@ function objeto(esquema: Esquema, sangria: string): string {
 
 function declaracion(nombre: string, esquema: Esquema): string {
   const doc = documentar(esquema.description, "");
-  if (esquema.type === "object" && esquema.properties) return `${doc}export interface ${nombre} ${objeto(esquema, "")}\n`;
+  if (esquema.type === "object" && esquema.properties)
+    return `${doc}export interface ${nombre} ${objeto(esquema, "")}\n`;
   return `${doc}export type ${nombre} = ${tipo(esquema, "")};\n`;
 }
 
@@ -121,12 +122,20 @@ function operaciones(contrato: Contrato): string {
       const op = contrato.paths[ruta]?.[metodo];
       if (!op) continue;
       if (!op.operationId) throw new Error(`${metodo.toUpperCase()} ${ruta} no tiene operationId`);
-      const exitos = Object.keys(op.responses).filter((estado) => /^2\d\d$/.test(estado)).sort();
+      const exitos = Object.keys(op.responses)
+        .filter((estado) => /^2\d\d$/.test(estado))
+        .sort();
       const estado = exitos[0];
       if (!estado) throw new Error(`${op.operationId} no declara una respuesta exitosa`);
       const respuesta = esquemaJson(op.responses[estado]?.content);
       const cuerpo = esquemaJson(op.requestBody?.content);
-      const enRuta = (op.parameters ?? []).filter((p) => p.in === "path");
+      const recibidos = op.parameters ?? [];
+      const noEnRuta = recibidos.filter((p) => p.in !== "path");
+      if (noEnRuta.length) {
+        // El cliente no sabe armarlos todavía: mejor fallar aquí que dejar un filtro sin aplicar.
+        throw new Error(`${op.operationId} tiene parámetros de ${noEnRuta.map((p) => p.in).join(" y ")}`);
+      }
+      const enRuta = recibidos;
       const parametros = enRuta.length
         ? `{ ${enRuta.map((p) => `${clave(p.name)}: ${tipo(p.schema, "    ")}`).join("; ")} }`
         : "Record<string, never>";
@@ -139,17 +148,25 @@ function operaciones(contrato: Contrato): string {
           `    cuerpo: ${cuerpo ? tipo(cuerpo, "    ") : "undefined"};\n` +
           `    respuesta: ${respuesta ? tipo(respuesta, "    ") : "undefined"};\n` +
           `    conToken: ${conToken};\n` +
+          `    estado: ${JSON.stringify(estado)};\n` +
           `  };\n`,
       );
       valores.push(
-        `  ${op.operationId}: { metodo: "${metodo.toUpperCase()}", ruta: "${ruta}", estado: ${estado}, conToken: ${conToken} },\n`,
+        `  ${op.operationId}: { metodo: "${metodo.toUpperCase()}", ruta: "${ruta}", estado: ${JSON.stringify(estado)}, conToken: ${conToken} },\n`,
       );
     }
   }
   return (
     `/** Cada operación del contrato: método, ruta, parámetros de ruta, cuerpo, respuesta exitosa y si pide token. */\n` +
     `export interface Operaciones {\n${tipos.join("")}}\n\n` +
-    `export const OPERACIONES = {\n${valores.join("")}} as const;\n`
+    `type ValorDeOperaciones = { [K in keyof Operaciones]: {\n` +
+    `  metodo: Operaciones[K]["metodo"];\n` +
+    `  ruta: Operaciones[K]["ruta"];\n` +
+    `  estado: Operaciones[K]["estado"];\n` +
+    `  conToken: Operaciones[K]["conToken"];\n` +
+    `} };\n\n` +
+    // `satisfies` ata las dos mitades: si una operación cambia en una y no en la otra, no compila.
+    `export const OPERACIONES = {\n${valores.join("")}} satisfies ValorDeOperaciones;\n`
   );
 }
 

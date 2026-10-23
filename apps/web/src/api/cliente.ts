@@ -22,7 +22,8 @@ import {
 
 export type NombreDeOperacion = keyof Operaciones;
 
-export const MENSAJE_SIN_CONEXION = "No pudimos conectarnos con FiveQuestions. Revisa tu conexión e inténtalo de nuevo.";
+export const MENSAJE_SIN_CONEXION =
+  "No pudimos conectarnos con FiveQuestions. Revisa tu conexión e inténtalo de nuevo.";
 export const MENSAJE_GENERICO = "Algo salió mal de nuestro lado. Inténtalo de nuevo en unos minutos.";
 
 const MENSAJES_POR_ESTADO: Readonly<Record<number, string>> = {
@@ -59,14 +60,18 @@ export type OpcionesDelCliente = {
   fetch?: typeof fetch;
 };
 
-function esCuerpoDeError(valor: unknown): valor is { error: { codigo: string; mensaje: string; detalles?: DetalleError[] } } {
+function esCuerpoDeError(
+  valor: unknown,
+): valor is { error: { codigo: string; mensaje: string; detalles?: DetalleError[] } } {
   if (typeof valor !== "object" || valor === null || !("error" in valor)) return false;
   const error = (valor as { error: unknown }).error;
+  const detalles = (error as { detalles?: unknown }).detalles;
   return (
     typeof error === "object" &&
     error !== null &&
     typeof (error as { codigo?: unknown }).codigo === "string" &&
-    typeof (error as { mensaje?: unknown }).mensaje === "string"
+    typeof (error as { mensaje?: unknown }).mensaje === "string" &&
+    (detalles === undefined || Array.isArray(detalles))
   );
 }
 
@@ -102,12 +107,13 @@ export function crearCliente(opciones: OpcionesDelCliente = {}) {
     pedido: Pedido<K>,
   ): Promise<Operaciones[K]["respuesta"]> {
     const operacion = OPERACIONES[nombre];
+    const url = `${urlBase}${rutaCon(operacion.ruta, pedido.parametros as Record<string, string>)}`; // fallo de código, no de red
     const encabezados: Record<string, string> = { Accept: "application/json" };
     if (pedido.cuerpo !== undefined) encabezados["Content-Type"] = "application/json";
     if (pedido.token !== undefined) encabezados.Authorization = `Bearer ${pedido.token}`;
     let respuesta: Response;
     try {
-      respuesta = await pedirA(`${urlBase}${rutaCon(operacion.ruta, pedido.parametros as Record<string, string>)}`, {
+      respuesta = await pedirA(url, {
         method: operacion.metodo,
         headers: encabezados,
         body: pedido.cuerpo === undefined ? undefined : JSON.stringify(pedido.cuerpo),
@@ -117,6 +123,9 @@ export function crearCliente(opciones: OpcionesDelCliente = {}) {
       throw new ErrorDeApi(0, "sin_conexion", MENSAJE_SIN_CONEXION);
     }
     if (!respuesta.ok) throw await errorDesde(respuesta);
+    if (respuesta.status === 204 || !(respuesta.headers.get("content-type") ?? "").includes("json")) {
+      return undefined as unknown as Operaciones[K]["respuesta"]; // operaciones sin cuerpo en la respuesta
+    }
     return (await respuesta.json()) as Operaciones[K]["respuesta"];
   }
 

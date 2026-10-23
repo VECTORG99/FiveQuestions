@@ -220,6 +220,7 @@ export interface Operaciones {
     cuerpo: undefined;
     respuesta: CuestionarioSalida;
     conToken: false;
+    estado: "200";
   };
   /** Leer un itinerario, solo con el token de su perfil */
   leer_itinerario: {
@@ -229,6 +230,7 @@ export interface Operaciones {
     cuerpo: undefined;
     respuesta: ItinerarioSalida;
     conToken: true;
+    estado: "200";
   };
   /** Crear el perfil con la duración y P1 a P5 */
   crear_perfil: {
@@ -238,6 +240,7 @@ export interface Operaciones {
     cuerpo: RespuestasEntrada;
     respuesta: PerfilCreadoSalida;
     conToken: false;
+    estado: "201";
   };
   /** Leer el perfil vigente, con P4, solo con su token */
   leer_perfil: {
@@ -247,6 +250,7 @@ export interface Operaciones {
     cuerpo: undefined;
     respuesta: PerfilSalida;
     conToken: true;
+    estado: "200";
   };
   /** Generar un itinerario desde la versión vigente del perfil */
   generar_itinerario: {
@@ -256,6 +260,7 @@ export interface Operaciones {
     cuerpo: undefined;
     respuesta: ItinerarioSalida;
     conToken: true;
+    estado: "201";
   };
   /** Editar las respuestas: revalida todo y, si algo cambió, crea una versión nueva */
   editar_respuestas: {
@@ -265,6 +270,7 @@ export interface Operaciones {
     cuerpo: RespuestasEntrada;
     respuesta: PerfilEditadoSalida;
     conToken: true;
+    estado: "200";
   };
   /** Estado del servicio */
   ver_salud: {
@@ -274,15 +280,23 @@ export interface Operaciones {
     cuerpo: undefined;
     respuesta: EstadoServicio;
     conToken: false;
+    estado: "200";
   };
 }
 
+type ValorDeOperaciones = { [K in keyof Operaciones]: {
+  metodo: Operaciones[K]["metodo"];
+  ruta: Operaciones[K]["ruta"];
+  estado: Operaciones[K]["estado"];
+  conToken: Operaciones[K]["conToken"];
+} };
+
 export const OPERACIONES = {
-  ver_cuestionario: { metodo: "GET", ruta: "/api/v1/cuestionario", estado: 200, conToken: false },
-  leer_itinerario: { metodo: "GET", ruta: "/api/v1/itinerarios/{itinerario_id}", estado: 200, conToken: true },
-  crear_perfil: { metodo: "POST", ruta: "/api/v1/perfiles", estado: 201, conToken: false },
-  leer_perfil: { metodo: "GET", ruta: "/api/v1/perfiles/{perfil_id}", estado: 200, conToken: true },
-  generar_itinerario: { metodo: "POST", ruta: "/api/v1/perfiles/{perfil_id}/itinerarios", estado: 201, conToken: true },
-  editar_respuestas: { metodo: "PUT", ruta: "/api/v1/perfiles/{perfil_id}/respuestas", estado: 200, conToken: true },
-  ver_salud: { metodo: "GET", ruta: "/health", estado: 200, conToken: false },
-} as const;
+  ver_cuestionario: { metodo: "GET", ruta: "/api/v1/cuestionario", estado: "200", conToken: false },
+  leer_itinerario: { metodo: "GET", ruta: "/api/v1/itinerarios/{itinerario_id}", estado: "200", conToken: true },
+  crear_perfil: { metodo: "POST", ruta: "/api/v1/perfiles", estado: "201", conToken: false },
+  leer_perfil: { metodo: "GET", ruta: "/api/v1/perfiles/{perfil_id}", estado: "200", conToken: true },
+  generar_itinerario: { metodo: "POST", ruta: "/api/v1/perfiles/{perfil_id}/itinerarios", estado: "201", conToken: true },
+  editar_respuestas: { metodo: "PUT", ruta: "/api/v1/perfiles/{perfil_id}/respuestas", estado: "200", conToken: true },
+  ver_salud: { metodo: "GET", ruta: "/health", estado: "200", conToken: false },
+} satisfies ValorDeOperaciones;

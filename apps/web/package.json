@@ -5,7 +5,7 @@
   "description": "Web de FiveQuestions: cuestionario de cinco preguntas e itinerario por día para Valdivia.",
   "license": "UNLICENSED",
   "engines": {
-    "node": ">=20.9"
+    "node": ">=23.6"
   },
   "scripts": {
     "dev": "next dev",
