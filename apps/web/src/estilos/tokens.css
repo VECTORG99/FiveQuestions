@@ -1,0 +1,79 @@
+/*
+ * Tokens del Design System de FiveQuestions (#32). Es el único archivo con colores literales: los componentes
+ * usan estas variables. Paleta y tipografía según la ficha del prototipo (docs/diseno/README.md); ante una
+ * diferencia, manda el PDF. Radios y espaciado no vienen en la ficha: son una escala propia.
+ */
+
+/* Poppins Regular y Bold, servidas por la propia web (subconjunto latino, licencia OFL en fuentes/OFL.txt). */
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fuentes/poppins-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fuentes/poppins-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Color */
+  --color-rio: #00796f; /* cabeceras, botón principal, progreso, opción elegida y «Cambiar» */
+  --color-coral: #ff6f61; /* chips e insignia «Valdivia», siempre con texto oscuro */
+  --color-naranja: #ff7a45; /* estado «Dentro de tu presupuesto» */
+  --color-texto: #2d2d2d;
+  --color-texto-secundario: #636363;
+  --color-control: #8f8f8f; /* bordes e íconos; nunca como texto */
+  --color-fondo: #f7f7f7;
+  --color-superficie: #ffffff;
+  --color-borde: #e6e6e6;
+  --color-tinte-coral: #ffe6e3;
+  --color-tinte-naranja: #fff0e8;
+  --color-tinte-rio: #e3f4f2;
+  --color-foco: var(--color-texto);
+  --color-foco-sobre-oscuro: var(--color-superficie); /* dentro de zonas río u oscuras: clase .sobre-oscuro */
+
+  /* Tipografía */
+  --fuente-base: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --peso-regular: 400;
+  --peso-bold: 700;
+  --tamano-titulo-inicio: 2rem; /* 32 px */
+  --tamano-titulo-itinerario: 1.625rem; /* 26 px */
+  --tamano-titulo-pregunta: 1.5rem; /* 24 px */
+  --tamano-marca: 1.25rem; /* 20 px */
+  --tamano-seccion: 1.125rem; /* 18 px */
+  --tamano-base: 1rem; /* 16 px: botones, opciones, títulos de tarjeta y texto principal */
+  --tamano-pequeno: 0.875rem; /* 14 px: progreso, avisos y enlaces de cabecera */
+  --tamano-detalle: 0.8125rem; /* 13 px: descripciones y chips */
+  --tamano-estado: 0.75rem; /* 12 px: «Dentro de tu presupuesto» */
+  --altura-linea: 1.5;
+
+  /* Radios */
+  --radio-pildora: 999px;
+  --radio-tarjeta: 16px;
+  --radio-control: 12px;
+
+  /* Espaciado */
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-5: 1.5rem;
+  --espacio-6: 2rem;
+  --espacio-7: 3rem;
+  --espacio-8: 4rem;
+
+  /*
+   * Foco visible: contorno separado 2 px del control, así que se dibuja sobre lo que lo rodea. Es oscuro sobre el
+   * fondo, la superficie y los tintes, y blanco dentro de una zona río u oscura (.sobre-oscuro).
+   */
+  --foco-ancho: 3px;
+  --foco-separacion: 2px;
+}
