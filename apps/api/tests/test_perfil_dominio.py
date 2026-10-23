@@ -1,15 +1,16 @@
-"""Unidades de #19: cifrado de P4, datos de salud fuera de las trazas y validación contra el cuestionario."""
+"""Unidades de #19 y #31: cifrado de P4, datos de salud fuera de las trazas, validación y qué cambió al editar."""
 
 import base64
 import os
+from dataclasses import replace
 
 import pytest
 
 from fivequestions.cuestionario.aplicacion.validacion import validar_respuestas
 from fivequestions.perfil.adaptadores.cifrado import CifradorAESGCM, ClaveInvalida, DatosIlegibles
 from fivequestions.perfil.aplicacion.servicio import RespuestasRecibidas
-from fivequestions.perfil.dominio.perfil import DatosDeSalud
-from fivequestions.vocabulario import Alergeno, Salud
+from fivequestions.perfil.dominio.perfil import DatosDeSalud, Respuestas, respuestas_que_cambiaron
+from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, Salud
 
 
 def _clave() -> str:
@@ -69,3 +70,22 @@ def test_validar_respuestas_informa_faltantes_desconocidas_y_sobrantes() -> None
     assert campos == ["p1", "p2", "p3", "p4", "p5", "p9"]
     assert errores[0].mensaje == "Elige una de las alternativas de «¿Cuántas personas viajan?»."
     assert errores[-1].mensaje == "No es una pregunta del cuestionario."
+
+
+def test_respuestas_que_cambiaron_sigue_el_orden_del_cuestionario() -> None:
+    antes = Respuestas(
+        duracion=Duracion.DOS_DIAS,
+        personas=Personas.DOS_PERSONAS,
+        presupuesto=Presupuesto.HASTA_150000,
+        actividad=Categoria.NATURALEZA,
+        salud=DatosDeSalud(Salud.ALERGIA_ALIMENTARIA, frozenset({Alergeno.GLUTEN})),
+        motivo=Motivo.DESCANSAR,
+    )
+
+    assert respuestas_que_cambiaron(antes, antes) == ()
+    assert respuestas_que_cambiaron(antes, replace(antes, motivo=Motivo.AVENTURA, duracion=Duracion.UN_DIA)) == (
+        "duracion",
+        "p5",
+    )
+    otro_alergeno = DatosDeSalud(Salud.ALERGIA_ALIMENTARIA, frozenset({Alergeno.GLUTEN, Alergeno.MANI}))
+    assert respuestas_que_cambiaron(antes, replace(antes, salud=otro_alergeno)) == ("p4",)

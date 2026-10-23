@@ -486,6 +486,53 @@
         "title": "PerfilCreadoSalida",
         "type": "object"
       },
+      "PerfilEditadoSalida": {
+        "properties": {
+          "actualizado_en": {
+            "format": "date-time",
+            "title": "Actualizado En",
+            "type": "string"
+          },
+          "cambios": {
+            "description": "Las preguntas que cambiaron respecto de la versión anterior, en el orden del cuestionario. Los itinerarios generados antes quedan desactualizados.",
+            "items": {
+              "enum": [
+                "duracion",
+                "p1",
+                "p2",
+                "p3",
+                "p4",
+                "p5"
+              ],
+              "type": "string"
+            },
+            "title": "Cambios",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "respuestas": {
+            "$ref": "#/components/schemas/RespuestasSalida"
+          },
+          "version": {
+            "description": "Cada edición crea una versión nueva y conserva las anteriores.",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "respuestas",
+          "actualizado_en",
+          "cambios"
+        ],
+        "title": "PerfilEditadoSalida",
+        "type": "object"
+      },
       "PerfilSalida": {
         "properties": {
           "actualizado_en": {
@@ -1177,11 +1224,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PerfilSalida"
+                  "$ref": "#/components/schemas/PerfilEditadoSalida"
                 }
               }
             },
-            "description": "La versión nueva del perfil."
+            "description": "La versión nueva del perfil y qué preguntas cambiaron."
           },
           "401": {
             "content": {

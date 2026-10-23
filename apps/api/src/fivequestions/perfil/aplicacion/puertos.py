@@ -67,9 +67,16 @@ class MotivoDeLectura(StrEnum):
     CONSULTA_DEL_DUENO = "consulta-del-dueno"
     GENERAR_ITINERARIO = "generar-itinerario"
     CONSULTAR_ITINERARIO = "consultar-itinerario"
+    COMPARAR_VERSIONES = "comparar-versiones"
 
 
 class RegistroDeLecturas(Protocol):
     def registrar(self, perfil_id: UUID, version: int, motivo: MotivoDeLectura) -> None:
         """Deja constancia de una lectura de P4, sin su contenido."""
         ...
+
+
+class ObservadorDeEdicion(Protocol):
+    """Lo llama el perfil después de guardar una versión nueva; así el itinerario queda desactualizado (#31)."""
+
+    def __call__(self, perfil_id: UUID, version: int) -> None: ...

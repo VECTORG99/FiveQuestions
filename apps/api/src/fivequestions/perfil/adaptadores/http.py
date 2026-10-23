@@ -19,7 +19,7 @@ from fivequestions.perfil.aplicacion.servicio import (
     RespuestasRecibidas,
     ServicioPerfiles,
 )
-from fivequestions.perfil.dominio.perfil import VersionDePerfil
+from fivequestions.perfil.dominio.perfil import Pregunta, VersionDePerfil
 from fivequestions.shared.autenticacion import RESPUESTAS_DEL_TOKEN, Token, sin_cache
 from fivequestions.shared.errores import DetalleError, ErrorDeApi, RespuestaError
 from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, Salud
@@ -72,6 +72,13 @@ class PerfilSalida(BaseModel):
     version: int = Field(description="Cada edición crea una versión nueva y conserva las anteriores.")
     respuestas: RespuestasSalida
     actualizado_en: datetime
+
+
+class PerfilEditadoSalida(PerfilSalida):
+    cambios: list[Pregunta] = Field(
+        description="Las preguntas que cambiaron respecto de la versión anterior, en el orden del cuestionario. "
+        "Los itinerarios generados antes quedan desactualizados."
+    )
 
 
 class PerfilCreadoSalida(PerfilSalida):
@@ -189,17 +196,17 @@ def leer_perfil(perfil_id: UUID, token: Token, servicio: Servicio, response: Res
 
 @router.put(
     "/{perfil_id}/respuestas",
-    response_model=PerfilSalida,
+    response_model=PerfilEditadoSalida,
     summary="Editar las respuestas: revalida todo y crea una versión nueva",
-    response_description="La versión nueva del perfil.",
+    response_description="La versión nueva del perfil y qué preguntas cambiaron.",
     operation_id="editar_respuestas",
     responses=ERRORES_CUERPO,
 )
 def editar_respuestas(
     perfil_id: UUID, entrada: RespuestasEntrada, token: Token, servicio: Servicio, response: Response
-) -> PerfilSalida:
+) -> PerfilEditadoSalida:
     try:
-        version = servicio.editar(perfil_id, token, _recibidas(entrada))
+        editado = servicio.editar(perfil_id, token, _recibidas(entrada))
     except RespuestasInvalidas as exc:
         raise _invalidas(exc) from None
     except PerfilNoEncontrado:
@@ -207,4 +214,4 @@ def editar_respuestas(
     except AccesoDenegado:
         raise _acceso_denegado() from None
     sin_cache(response)
-    return _salida(version)
+    return PerfilEditadoSalida(**_salida(editado.version).model_dump(), cambios=list(editado.cambios))
