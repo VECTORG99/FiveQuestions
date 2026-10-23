@@ -3,6 +3,7 @@
 El perfil es anónimo (ADR-08): al crearlo se entrega un token una sola vez, y leerlo o editarlo lo exige.
 """
 
+import logging
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -12,15 +13,24 @@ from fivequestions.cuestionario.aplicacion.validacion import ErrorDeRespuesta, v
 from fivequestions.perfil.aplicacion.puertos import (
     CifradorSalud,
     MotivoDeLectura,
+    ObservadorDeEdicion,
     RegistroDeLecturas,
     RepositorioPerfiles,
     VersionGuardada,
     VersionNueva,
 )
 from fivequestions.perfil.dominio.exclusiones import derivar_exclusiones
-from fivequestions.perfil.dominio.perfil import DatosDeSalud, Respuestas, VersionDePerfil
+from fivequestions.perfil.dominio.perfil import (
+    DatosDeSalud,
+    Pregunta,
+    Respuestas,
+    VersionDePerfil,
+    respuestas_que_cambiaron,
+)
 from fivequestions.perfil.dominio.token import hash_del_token, nuevo_token, token_valido
 from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Intensidad, Motivo, Personas, Presupuesto, Salud
+
+_logger = logging.getLogger("fivequestions.perfil")
 
 
 class RespuestasInvalidas(Exception):
@@ -61,6 +71,14 @@ class PerfilCreado:
 
     def __repr__(self) -> str:
         return f"PerfilCreado(perfil_id={self.version.perfil_id}, token=<reservado>)"
+
+
+@dataclass(frozen=True, slots=True)
+class PerfilEditado:
+    """La versión nueva y qué preguntas cambiaron respecto de la anterior (#31)."""
+
+    version: VersionDePerfil
+    cambios: tuple[Pregunta, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,11 +129,14 @@ class ServicioPerfiles:
         cifrador: CifradorSalud,
         lecturas: RegistroDeLecturas,
         reloj: Callable[[], datetime] = lambda: datetime.now(UTC),
+        *,
+        al_editar: Sequence[ObservadorDeEdicion] = (),
     ) -> None:
         self._repositorio = repositorio
         self._cifrador = cifrador
         self._lecturas = lecturas
         self._reloj = reloj
+        self._al_editar = tuple(al_editar)
 
     def crear(self, recibidas: RespuestasRecibidas) -> PerfilCreado:
         """Crea el perfil y entrega su token; es la única vez que el token sale de la API."""
@@ -134,15 +155,40 @@ class ServicioPerfiles:
         if not token_valido(token, guardado):
             raise AccesoDenegado
 
-    def editar(self, perfil_id: UUID, token: str, recibidas: RespuestasRecibidas) -> VersionDePerfil:
-        """Revalida todo y guarda una versión nueva; las anteriores se conservan (arc42 §6.1, ERR-04)."""
+    def editar(self, perfil_id: UUID, token: str, recibidas: RespuestasRecibidas) -> PerfilEditado:
+        """Revalida todo y, si algo cambió, guarda una versión nueva; las anteriores se conservan (arc42 §6.1, ERR-04).
+
+        Para decir qué cambió hay que leer P4 de la versión anterior, y esa lectura queda auditada. Después avisa a
+        los observadores, que dejan desactualizados los itinerarios anteriores (#31). Sin cambios no hay versión
+        nueva ni aviso: los itinerarios siguen vigentes.
+        """
         self.verificar_acceso(perfil_id, token)
         respuestas = self._validar(recibidas)
+        anterior = self._repositorio.version_actual(perfil_id)
+        if anterior is None:
+            raise PerfilNoEncontrado
+        vigente = self._leer(anterior, MotivoDeLectura.COMPARAR_VERSIONES)
+        cambios = respuestas_que_cambiaron(vigente.respuestas, respuestas)
+        if not cambios:
+            return PerfilEditado(vigente, ())
         nueva = self._version_nueva(perfil_id, respuestas)
         numero = self._repositorio.agregar_version(perfil_id, nueva)
         if numero is None:
             raise PerfilNoEncontrado
-        return self._version(perfil_id, numero, respuestas, nueva)
+        for observador in self._al_editar:
+            try:
+                observador(perfil_id, numero)
+            except Exception:  # la versión ya está guardada, y al leer el itinerario igual se comparan versiones
+                _logger.exception("un observador de la edición del perfil falló")
+        return PerfilEditado(self._version(perfil_id, numero, respuestas, nueva), cambios)
+
+    def version_vigente(self, perfil_id: UUID, token: str) -> int:
+        """El número de la versión vigente, sin leer P4. Exige el token del perfil."""
+        self.verificar_acceso(perfil_id, token)
+        guardada = self._repositorio.version_actual(perfil_id)
+        if guardada is None:
+            raise PerfilNoEncontrado
+        return guardada.version
 
     def consultar(self, perfil_id: UUID, token: str) -> VersionDePerfil:
         """La versión vigente, con P4, solo para quien tiene el token del perfil."""

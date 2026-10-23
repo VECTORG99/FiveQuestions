@@ -158,6 +158,8 @@ def generar_itinerario(perfil_id: UUID, token: Token, servicio: Servicio, respon
     response_model=ItinerarioSalida,
     summary="Leer un itinerario, solo con el token de su perfil",
     response_description="El itinerario guardado, con el «por qué» de cada ítem.",
+    description="El estado se calcula al leer: queda `desactualizado` si el perfil ya tiene una versión más nueva, "
+    "aunque el aviso de la edición no haya alcanzado a guardarse.",
     operation_id="leer_itinerario",
     responses=_errores("itinerario"),
 )

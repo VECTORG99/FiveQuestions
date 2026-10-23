@@ -16,7 +16,7 @@ from fivequestions.catalogo.aplicacion.consulta import ConsultarCatalogo
 from fivequestions.cuestionario.adaptadores import http as cuestionario_http
 from fivequestions.itinerario.adaptadores import http as itinerario_http
 from fivequestions.itinerario.adaptadores.repositorio_sql import RepositorioItinerariosSQL
-from fivequestions.itinerario.aplicacion.servicio import ServicioItinerarios
+from fivequestions.itinerario.aplicacion.servicio import DesactualizarItinerarios, ServicioItinerarios
 from fivequestions.motor.aplicacion.generar import GenerarPlan
 from fivequestions.perfil.adaptadores import http as perfil_http
 from fivequestions.perfil.adaptadores.auditoria_sql import RegistroDeLecturasSQL
@@ -39,10 +39,16 @@ def create_app(configuracion: Configuracion | None = None) -> FastAPI:
     async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
         engine = crear_engine(config.database_url)
         app.state.engine = engine
-        perfiles = ServicioPerfiles(RepositorioPerfilesSQL(engine), cifrador, RegistroDeLecturasSQL(engine))
+        itinerarios = RepositorioItinerariosSQL(engine)
+        perfiles = ServicioPerfiles(
+            RepositorioPerfilesSQL(engine),
+            cifrador,
+            RegistroDeLecturasSQL(engine),
+            al_editar=[DesactualizarItinerarios(itinerarios)],  # editar deja desactualizados los anteriores (#31)
+        )
         motor = GenerarPlan(ConsultarCatalogo(RepositorioCatalogoSQL(engine)))  # con el LLM apagado (ADR-02)
         app.state.perfiles = perfiles
-        app.state.itinerarios = ServicioItinerarios(RepositorioItinerariosSQL(engine), perfiles, motor)
+        app.state.itinerarios = ServicioItinerarios(itinerarios, perfiles, motor)
         try:
             yield
         finally:

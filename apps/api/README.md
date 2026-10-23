@@ -21,7 +21,7 @@ Cada módulo tiene las capas `dominio`, `aplicacion` y `adaptadores`. El dominio
 |---|---|
 | `GET /api/v1/cuestionario` | Duración y preguntas P1 a P5 con sus alternativas. |
 | `POST /api/v1/perfiles` | Crea el perfil; responde 422 si falta una respuesta. |
-| `PUT /api/v1/perfiles/{id}/respuestas` | Edita las respuestas en una nueva versión y deja el itinerario desactualizado. |
+| `PUT /api/v1/perfiles/{id}/respuestas` | Edita las respuestas en una nueva versión, dice qué preguntas cambiaron y deja desactualizados los itinerarios anteriores. |
 | `POST /api/v1/perfiles/{id}/itinerarios` | Genera y guarda un itinerario desde la versión vigente del perfil; pide su token. |
 | `GET /api/v1/itinerarios/{id}` | Devuelve el itinerario con la justificación de cada ítem; pide el token de su perfil. |
 

@@ -130,7 +130,11 @@ def test_los_logs_de_crear_editar_y_leer_no_contienen_p4(cliente: TestClient, ca
 
 def test_cada_lectura_de_p4_queda_auditada_sin_su_contenido(cliente: TestClient, engine: Engine) -> None:
     perfil = _crear(cliente, {"p4": "evitar-esfuerzo-intenso"})
-    cliente.put(f"/api/v1/perfiles/{perfil['id']}/respuestas", json=BASE | {"p4": "ninguna"}, headers=_bearer(perfil))
+    cliente.put(
+        f"/api/v1/perfiles/{perfil['id']}/respuestas",
+        json=BASE | {"p4": "ninguna"},
+        headers=_bearer(perfil) | {"X-Request-ID": "auditoria-p4-0"},
+    )
     ajeno = _crear(cliente, {"p4": "ninguna"})
     assert cliente.get(f"/api/v1/perfiles/{perfil['id']}", headers=_bearer(ajeno)).status_code == 403
 
@@ -144,6 +148,7 @@ def test_cada_lectura_de_p4_queda_auditada_sin_su_contenido(cliente: TestClient,
         filas = conexion.execute(select(t).where(t.c.perfil_id == UUID(perfil["id"])).order_by(t.c.id)).all()
     assert leido.status_code == 200
     assert [(f.version, f.motivo, f.request_id) for f in filas] == [
+        (1, "comparar-versiones", "auditoria-p4-0"),  # editar compara con la versión anterior (#31)
         (2, "consulta-del-dueno", "auditoria-p4-1"),
         (2, "generar-itinerario", None),
     ]

@@ -3,7 +3,7 @@
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Engine, insert, select
+from sqlalchemy import Engine, insert, select, update
 
 from fivequestions.itinerario.adaptadores import tablas
 from fivequestions.itinerario.dominio.itinerario import Estado, ItemDeItinerario, Itinerario, Origen, ServicioDelItem
@@ -99,3 +99,13 @@ class RepositorioItinerariosSQL:
             version_prompt=f.version_prompt,
             creado_en=f.creado_en,
         )
+
+    def marcar_desactualizados(self, perfil_id: UUID, antes_de: int) -> int:
+        t = tablas.itinerario
+        consulta = (
+            update(t)
+            .where(t.c.perfil_id == perfil_id, t.c.perfil_version < antes_de, t.c.estado == Estado.VIGENTE.value)
+            .values(estado=Estado.DESACTUALIZADO.value)
+        )
+        with self._engine.begin() as conexion:
+            return conexion.execute(consulta).rowcount

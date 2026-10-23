@@ -7,6 +7,7 @@ representación nunca muestra el contenido, así no llega a logs ni a trazas (HD
 import json
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, Salud
@@ -56,3 +57,22 @@ class VersionDePerfil:
     respuestas: Respuestas
     consentimiento_salud_en: datetime | None
     creada_en: datetime
+
+
+Pregunta = Literal["duracion", "p1", "p2", "p3", "p4", "p5"]
+
+
+def respuestas_que_cambiaron(antes: Respuestas, despues: Respuestas) -> tuple[Pregunta, ...]:
+    """Las preguntas que cambiaron entre dos versiones, en el orden del cuestionario (#31).
+
+    P4 cambia si cambia la respuesta de salud o cualquiera de sus alérgenos.
+    """
+    pares: tuple[tuple[Pregunta, object, object], ...] = (
+        ("duracion", antes.duracion, despues.duracion),
+        ("p1", antes.personas, despues.personas),
+        ("p2", antes.presupuesto, despues.presupuesto),
+        ("p3", antes.actividad, despues.actividad),
+        ("p4", antes.salud, despues.salud),
+        ("p5", antes.motivo, despues.motivo),
+    )
+    return tuple(pregunta for pregunta, a, b in pares if a != b)

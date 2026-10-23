@@ -471,7 +471,7 @@
             "type": "string"
           },
           "version": {
-            "description": "Cada edición crea una versión nueva y conserva las anteriores.",
+            "description": "Cada edición con cambios crea una versión nueva y conserva las anteriores.",
             "title": "Version",
             "type": "integer"
           }
@@ -484,6 +484,53 @@
           "token"
         ],
         "title": "PerfilCreadoSalida",
+        "type": "object"
+      },
+      "PerfilEditadoSalida": {
+        "properties": {
+          "actualizado_en": {
+            "format": "date-time",
+            "title": "Actualizado En",
+            "type": "string"
+          },
+          "cambios": {
+            "description": "Las preguntas que cambiaron respecto de la versión anterior, en el orden del cuestionario. Si hay alguna, los itinerarios generados antes quedan desactualizados; si no hay, no se crea versión nueva.",
+            "items": {
+              "enum": [
+                "duracion",
+                "p1",
+                "p2",
+                "p3",
+                "p4",
+                "p5"
+              ],
+              "type": "string"
+            },
+            "title": "Cambios",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "respuestas": {
+            "$ref": "#/components/schemas/RespuestasSalida"
+          },
+          "version": {
+            "description": "Cada edición con cambios crea una versión nueva y conserva las anteriores.",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "respuestas",
+          "actualizado_en",
+          "cambios"
+        ],
+        "title": "PerfilEditadoSalida",
         "type": "object"
       },
       "PerfilSalida": {
@@ -502,7 +549,7 @@
             "$ref": "#/components/schemas/RespuestasSalida"
           },
           "version": {
-            "description": "Cada edición crea una versión nueva y conserva las anteriores.",
+            "description": "Cada edición con cambios crea una versión nueva y conserva las anteriores.",
             "title": "Version",
             "type": "integer"
           }
@@ -864,6 +911,7 @@
     },
     "/api/v1/itinerarios/{itinerario_id}": {
       "get": {
+        "description": "El estado se calcula al leer: queda `desactualizado` si el perfil ya tiene una versión más nueva, aunque el aviso de la edición no haya alcanzado a guardarse.",
         "operationId": "leer_itinerario",
         "parameters": [
           {
@@ -1177,11 +1225,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PerfilSalida"
+                  "$ref": "#/components/schemas/PerfilEditadoSalida"
                 }
               }
             },
-            "description": "La versión nueva del perfil."
+            "description": "La versión nueva del perfil y qué preguntas cambiaron."
           },
           "401": {
             "content": {
@@ -1229,7 +1277,7 @@
             "TokenDePerfil": []
           }
         ],
-        "summary": "Editar las respuestas: revalida todo y crea una versión nueva",
+        "summary": "Editar las respuestas: revalida todo y, si algo cambió, crea una versión nueva",
         "tags": [
           "perfil"
         ]
