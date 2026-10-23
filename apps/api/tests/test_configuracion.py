@@ -1,5 +1,7 @@
 """Configuración por variables de entorno (nombres en `.env.example`)."""
 
+import re
+
 import pytest
 
 from fivequestions.shared.configuracion import Configuracion
@@ -47,3 +49,33 @@ def test_log_level_acepta_minusculas(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://fq@db:5432/fq")
     monkeypatch.setenv("LOG_LEVEL", "debug")
     assert Configuracion().log_level == "DEBUG"
+
+
+def test_el_llm_viene_apagado(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://fq@db:5432/fq")
+    monkeypatch.setenv("LLM_ENABLED", "")
+
+    config = Configuracion()
+
+    assert (config.llm_enabled, config.llm_max_cost_usd, config.llm_timeout_seconds) == (False, None, 8.0)
+
+
+@pytest.mark.parametrize(
+    ("variables", "mensaje"),
+    [
+        ({"LLM_ENABLED": "true"}, "LLM_MAX_COST_USD"),
+        ({"LLM_ENABLED": "true", "LLM_MAX_COST_USD": "5"}, "hay que definir LLM_PROVIDER"),
+        ({"LLM_ENABLED": "true", "LLM_MAX_COST_USD": "5", "LLM_PROVIDER": "cualquiera"}, "no tiene un adaptador"),
+    ],
+)
+def test_activar_el_llm_sin_tope_o_sin_adaptador_no_arranca(
+    monkeypatch: pytest.MonkeyPatch, variables: dict[str, str], mensaje: str
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://fq:clave-de-prueba@db:5432/fq")
+    for nombre, valor in variables.items():
+        monkeypatch.setenv(nombre, valor)
+
+    with pytest.raises(ValueError, match=re.escape(mensaje)) as error:
+        Configuracion()
+
+    assert "clave-de-prueba" not in str(error.value)  # el error no repite la URL de la base
