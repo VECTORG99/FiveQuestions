@@ -1,46 +1,21 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
 
-import { ErrorDeApi, MENSAJE_GENERICO } from "@/api/cliente";
-import type { PreguntaSalida } from "@/api/esquema";
+import { MENSAJE_GENERICO } from "@/api/cliente";
 import { useViaje } from "@/estado/ProveedorDeViaje";
 import { esPaso, PASOS, type Paso } from "@/estado/respuestas";
+import { useCuestionario } from "@/estado/useCuestionario";
 
 import { AvisoDeError, Cargando } from "./Estado";
 import { Pregunta } from "./Pregunta";
-
-export function mensajeDe(error: unknown): string {
-  return error instanceof ErrorDeApi ? error.message : MENSAJE_GENERICO;
-}
 
 /** Las preguntas y alternativas vienen de `GET /api/v1/cuestionario`; cada paso tiene su URL (`?paso=p1`). */
 export function Cuestionario() {
   const viaje = useViaje();
   const router = useRouter();
   const busqueda = useSearchParams();
-  const [preguntas, setPreguntas] = useState<PreguntaSalida[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const { api } = viaje;
-
-  const [intento, setIntento] = useState(0);
-
-  useEffect(() => {
-    let vigente = true;
-    api()
-      .cuestionario()
-      .then((cuestionario) => vigente && setPreguntas(cuestionario.preguntas))
-      .catch((e: unknown) => vigente && setError(mensajeDe(e)));
-    return () => {
-      vigente = false;
-    };
-  }, [api, intento]);
-
-  function reintentar() {
-    setError(null);
-    setIntento((n) => n + 1);
-  }
+  const { preguntas, error, reintentar } = useCuestionario();
 
   if (error) return <AvisoDeError mensaje={error} onReintentar={reintentar} />;
   if (!preguntas) return <Cargando texto="Cargando las preguntas…" />;
