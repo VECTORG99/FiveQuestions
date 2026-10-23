@@ -16,6 +16,8 @@ WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
 COPY alembic.ini ./
 COPY migrations ./migrations
+# La semilla de ejemplo, para cargarla con `fq-catalogo` en entornos de prueba (#36).
+COPY datos ./datos
 ENV PATH="/app/.venv/bin:${PATH}" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 USER fq
 EXPOSE 8000
