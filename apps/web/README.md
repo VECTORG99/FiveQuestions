@@ -37,14 +37,26 @@ Poppins Regular y Bold se sirven desde la propia web. Son el subconjunto latino 
 
 El foco visible es un contorno de 3 px, separado 2 px del control, en todo elemento que se alcanza con teclado. Es oscuro sobre fondos claros y blanco dentro de las zonas río u oscuras, que llevan la clase `sobre-oscuro`.
 
+## Cliente de la API
+
+`tsconfig.json` activa `allowImportingTsExtensions` porque `scripts/generar-api.mts` importa `src/api/esquema.ts`
+con su extensión. Exige `noEmit`: si algún día se activa la emisión, `tsc` deja de compilar. `npm run typecheck` y
+`npm run api:generar` ejecutan TypeScript directo, así que hace falta Node 23.6 o superior.
+
+`src/api/esquema.ts` se genera desde `docs/api/openapi.json` con `npm run api:generar`, que usa `scripts/generar-api.mts`, sin dependencias. Tiene los tipos de cada esquema y, por operación, el método, la ruta, los parámetros, el cuerpo, la respuesta y si pide token. No se edita a mano.
+
+- `npm run typecheck` primero verifica que el archivo generado coincida con el contrato. Si el contrato cambió y no se regeneró, falla con «corre npm run api:generar». Después corre `tsc`, que falla si el código usa algo que el contrato ya no tiene.
+- `esquema.test.ts` hace la misma verificación en `npm test`, así que la CI la corre en el job Web.
+- `src/api/cliente.ts` expone una función por operación: `cuestionario`, `crearPerfil`, `leerPerfil`, `editarRespuestas`, `generarItinerario` y `leerItinerario`. Los errores llegan como `ErrorDeApi`, con el mensaje en español de la API (ERR-01). Si la respuesta no trae ese mensaje, por ejemplo con un 502 del proxy o sin conexión, usa uno propio según el estado. Nunca muestra el detalle técnico.
+
 ## Plan
 
-| Issue | Qué agrega |
-|---|---|
-| [#8](https://github.com/VECTORG99/FiveQuestions/issues/8) | Proyecto Next.js con TypeScript, ESLint, Vitest y una página vacía (F1). |
-| [#32](https://github.com/VECTORG99/FiveQuestions/issues/32) | Tokens del Design System: paleta río, coral y naranja, y Poppins (F6). |
-| [#33](https://github.com/VECTORG99/FiveQuestions/issues/33) | Cliente de API tipado desde el OpenAPI (F6). |
-| [#34](https://github.com/VECTORG99/FiveQuestions/issues/34), [#35](https://github.com/VECTORG99/FiveQuestions/issues/35) | Pantallas del prototipo (F6). |
-| [#36](https://github.com/VECTORG99/FiveQuestions/issues/36) | e2e con Playwright contra el stack real y auditoría con axe (F6). |
+| Issue                                                                                                                    | Qué agrega                                                               |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| [#8](https://github.com/VECTORG99/FiveQuestions/issues/8)                                                                | Proyecto Next.js con TypeScript, ESLint, Vitest y una página vacía (F1). |
+| [#32](https://github.com/VECTORG99/FiveQuestions/issues/32)                                                              | Tokens del Design System: paleta río, coral y naranja, y Poppins (F6).   |
+| [#33](https://github.com/VECTORG99/FiveQuestions/issues/33)                                                              | Cliente de API tipado desde el OpenAPI (F6).                             |
+| [#34](https://github.com/VECTORG99/FiveQuestions/issues/34), [#35](https://github.com/VECTORG99/FiveQuestions/issues/35) | Pantallas del prototipo (F6).                                            |
+| [#36](https://github.com/VECTORG99/FiveQuestions/issues/36)                                                              | e2e con Playwright contra el stack real y auditoría con axe (F6).        |
 
 Las pantallas de referencia están en `docs/diseno/FiveQuestions_Prototipo_pantallas.pdf`.
