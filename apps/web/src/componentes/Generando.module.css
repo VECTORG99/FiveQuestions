@@ -1,0 +1,91 @@
+.pagina {
+  display: grid;
+  gap: var(--espacio-5);
+  align-content: center;
+  min-height: 100dvh;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: var(--espacio-5) var(--espacio-4);
+  text-align: center;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--tamano-titulo-pregunta);
+}
+
+.titulo:focus {
+  outline: none;
+}
+
+.bajada {
+  margin: 0;
+  color: var(--color-texto-secundario);
+}
+
+.etapas {
+  display: grid;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.etapa {
+  display: flex;
+  gap: var(--espacio-3);
+  align-items: center;
+}
+
+.etapa[data-estado="pendiente"] {
+  color: var(--color-texto-secundario);
+}
+
+.etapa[data-estado="en-curso"] {
+  font-weight: var(--peso-bold);
+}
+
+.marca {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--color-control);
+  border-radius: var(--radio-pildora);
+  color: var(--color-superficie);
+  font-size: var(--tamano-detalle);
+}
+
+.etapa[data-estado="hecho"] .marca {
+  border-color: var(--color-rio);
+  background: var(--color-rio);
+}
+
+.etapa[data-estado="en-curso"] .marca {
+  border-color: var(--color-rio);
+  border-right-color: var(--color-borde);
+  animation: girar 1s linear infinite;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etapa[data-estado="en-curso"] .marca {
+    animation: none;
+  }
+}

@@ -1,0 +1,210 @@
+.pagina {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--espacio-4) var(--espacio-4) var(--espacio-6);
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.marca {
+  margin: 0;
+  font-size: var(--tamano-marca);
+  font-weight: var(--peso-bold);
+}
+
+.titulo {
+  margin: var(--espacio-5) 0 var(--espacio-1);
+  font-size: var(--tamano-titulo-itinerario);
+}
+
+.subtitulo {
+  margin: 0;
+  color: var(--color-texto-secundario);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin: var(--espacio-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cuerpo {
+  display: grid;
+  gap: var(--espacio-5);
+  margin-top: var(--espacio-5);
+}
+
+.lateral {
+  display: grid;
+  gap: var(--espacio-4);
+  align-content: start;
+}
+
+.total {
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-superficie);
+}
+
+.lineaSuperior {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  margin: 0;
+}
+
+.etiquetaTotal {
+  font-weight: var(--peso-bold);
+}
+
+.dentro {
+  padding: var(--espacio-1) var(--espacio-2);
+  border-radius: var(--radio-pildora);
+  background: var(--color-naranja);
+  font-size: var(--tamano-estado);
+  font-weight: var(--peso-bold);
+}
+
+.monto {
+  margin: var(--espacio-2) 0;
+  font-size: var(--tamano-titulo-itinerario);
+  font-weight: var(--peso-bold);
+}
+
+.barra {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radio-pildora);
+  background: var(--color-borde);
+}
+
+.barraValor {
+  height: 100%;
+  border-radius: var(--radio-pildora);
+  background: var(--color-rio);
+}
+
+.maximo {
+  margin: var(--espacio-2) 0 0;
+  color: var(--color-texto-secundario);
+  font-size: var(--tamano-detalle);
+}
+
+.desactualizado p {
+  margin: 0 0 var(--espacio-2);
+}
+
+.pestanas {
+  display: flex;
+  gap: var(--espacio-2);
+}
+
+.pestana {
+  min-height: 2.75rem;
+  padding: var(--espacio-2) var(--espacio-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+  font-weight: var(--peso-bold);
+  cursor: pointer;
+}
+
+.pestana[aria-selected="true"] {
+  border-color: var(--color-texto);
+  background: var(--color-texto);
+  color: var(--color-superficie);
+}
+
+.tituloDia {
+  margin: var(--espacio-5) 0 var(--espacio-3);
+  font-size: var(--tamano-seccion);
+}
+
+.tarjetas {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.tarjeta {
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-superficie);
+}
+
+.hora,
+.precio {
+  font-weight: var(--peso-bold);
+}
+
+.tituloTarjeta {
+  margin: var(--espacio-2) 0 var(--espacio-1);
+  font-size: var(--tamano-base);
+}
+
+.descripcion,
+.porque,
+.pedir,
+.ejemplo {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--tamano-detalle);
+}
+
+.descripcion,
+.ejemplo {
+  color: var(--color-texto-secundario);
+}
+
+.pedir {
+  font-weight: var(--peso-bold);
+}
+
+.soloEscritorio {
+  display: none;
+}
+
+.soloMovil {
+  margin-top: var(--espacio-6);
+}
+
+@media (min-width: 64rem) {
+  .pagina {
+    max-width: 75rem;
+    padding-top: var(--espacio-6);
+  }
+
+  .cuerpo {
+    grid-template-columns: 22rem 1fr;
+    align-items: start;
+  }
+
+  .tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .soloEscritorio {
+    display: inline-block;
+  }
+
+  .lateral .soloEscritorio {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .soloMovil {
+    display: none;
+  }
+}
