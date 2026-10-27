@@ -1,0 +1,1107 @@
+{
+  "destinos": [
+    {
+      "id": "valdivia",
+      "nombre": "Valdivia"
+    }
+  ],
+  "servicios": [
+    {
+      "id": "vdv-sernatur-2651-hotel-dreams-pedro-de-valdivia",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "HOTEL DREAMS PEDRO DE VALDIVIA",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Hotel). Dirección: Carampangue Nº190, Valdivia. Web: http://www.mundodreams.com",
+      "zona": "Centro",
+      "latitud": -39.81222,
+      "longitud": -73.241,
+      "precio_por_persona": 35000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-251-apart-hotel-villa-los-ciruelos",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "APART HOTEL VILLA LOS CIRUELOS",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Apart - hotel). Dirección: Luis rudloff Nº2041, Valdivia. Web: http://www.villalosciruelos.cl",
+      "zona": "Isla Teja",
+      "latitud": -39.82899,
+      "longitud": -73.24156,
+      "precio_por_persona": 35000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-1619-departamentos-el-castillo-de-nie",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "DEPARTAMENTOS EL CASTILLO DE NIEBLA",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Departamentos turísticos y/o ejecutivos). Dirección: Antonio ducce Nº750, Valdivia. Web: http://www.hotelydepartamentoselcastillo.cl",
+      "zona": "Niebla",
+      "latitud": -39.87277,
+      "longitud": -73.3947,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-63975-hostal-san-francisco",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "Hostal San Francisco",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Hostal). Dirección: Arturo prat Nº795, Valdivia.",
+      "zona": "Costanera",
+      "latitud": -39.813,
+      "longitud": -73.248,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-210-hotel-el-castillo-de-niebla",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "HOTEL EL CASTILLO DE NIEBLA",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Hotel). Dirección: Antonio ducce Nº750, Valdivia. Web: http://www.hotelycabanaselcastillo.com",
+      "zona": "Niebla",
+      "latitud": -39.87277,
+      "longitud": -73.3947,
+      "precio_por_persona": 35000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-17249-parque-oncol",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "Parque Oncol",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Camping o recinto de campamento). Dirección: Parque oncol NºS/N, Valdivia. Web: http://www.parqueoncol.cl",
+      "zona": "Costa y Bosque",
+      "latitud": -39.70009,
+      "longitud": -73.32611,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-25521-el-robledal",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "El Robledal",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Cabañas). Dirección: Parcela el robledal punucapa km1 NºS/N, Valdivia. Web: http://www.elrobledal.cl",
+      "zona": "Punucapa",
+      "latitud": -39.735,
+      "longitud": -73.315,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-66986-sylvatica-outdoor",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Sylvatica Outdoor",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Receptiva). Dirección: Villa los rios Nº10, Valdivia.",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-28429-ainil-turismo",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Ainil turismo",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Receptivo). Dirección: Anfión muñoz Nº360, Valdivia. Web: https://ainilturismo.com",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-74401-camila-martina-alejandra",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Camila Martina Alejandra",
+      "descripcion": "Servicio oficial registrado en SERNATUR (General).",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-44660-claudio-andres-ochoa-saavedra",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Claudio Andrés Ochoa Saavedra",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Especializado en turismo aventura).",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "media",
+      "accesible": false,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-52171-cristina-isabel-neihual-matus",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Cristina Isabel Neihual Matus",
+      "descripcion": "Servicio oficial registrado en SERNATUR (General).",
+      "zona": "Centro",
+      "latitud": 39.84705,
+      "longitud": 73.21389,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-61281-espiritu-outdoors",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Espíritu Outdoors",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Receptivo y emisivo). Dirección: 19 junio, pasaje 1 Nº1545, Valdivia. Web: https://www.instagram.com/espiritu_outdoors?igsh=MTA2bmdyc3pneW5mbg==",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-12205-evelyn-perez",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "EVELYN PEREZ",
+      "descripcion": "Servicio oficial registrado en SERNATUR (General).",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-41609-jaime-aguilar-aguero",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Jaime Aguilar Aguero",
+      "descripcion": "Servicio oficial registrado en SERNATUR (General).",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-20981-juan-silva-landeros",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "JUAN SILVA LANDEROS",
+      "descripcion": "Servicio oficial registrado en SERNATUR (General).",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-1748-pablo-ariel-poblete-rodriguez",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "PABLO ARIEL POBLETE RODRIGUEZ",
+      "descripcion": "Servicio oficial registrado en SERNATUR (General).",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-85141-selvaticas",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Selváticas",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Domestico o interno). Dirección: Los chucaos Nº1AB12, Valdivia. Web: http://www.selvaticas.cl",
+      "zona": "Torobayo",
+      "latitud": -39.831,
+      "longitud": -73.284,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-12973-setur-turismo-y-servicios",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "SETUR TURISMO Y SERVICIOS",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Emisivo). Dirección: Los pelues Nº530, Valdivia.",
+      "zona": "Centro",
+      "latitud": -73.2552,
+      "longitud": -39.81616,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-66667-sylvatica-outdoor",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Sylvatica Outdoor",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Receptivo y emisivo). Dirección: Villa los rios Nº10, Valdivia.",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-43959-tres-canelos",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Tres Canelos",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Receptivo). Dirección: Francisco pizarro Nº3702, Valdivia.",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-90584-tucu-tour",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Tucu Tour",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Receptivo y emisivo). Dirección: Los laureles Nº075, Valdivia.",
+      "zona": "Isla Teja",
+      "latitud": -39.8085,
+      "longitud": -73.253,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-17709-bastian-ilabaca",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "BASTIAN ILABACA",
+      "descripcion": "Servicio oficial registrado en SERNATUR (General).",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-80746-ainil-viajes-y-turismo",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "Ainil Viajes y Turismo",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Receptiva y emisiva). Dirección: Anfión muñoz Nº360, Valdivia. Web: https://ainilturismo.com",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza",
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-14827-apart-hotel-raitue",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "APART HOTEL RAITUE",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Apart - hotel). Dirección: General lagos Nº1382, Valdivia.",
+      "zona": "Centro",
+      "latitud": -39.82092,
+      "longitud": -73.2495,
+      "precio_por_persona": 35000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-11981-apart-hotel-colonia",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "APART-HOTEL COLONIA",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Apart - hotel). Dirección: Jose marti Nº83, Valdivia.",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 35000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-58454-arista-aventura-ciencia-y-educa",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "ARISTA- Aventura, Ciencia y Educación",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Montaña). Dirección: Parcela tres esteros, pichihuape NºB1-1B, Valdivia. Web: http://www.aristachile.com",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "media",
+      "accesible": false,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-62316-arista-aventura-ciencia-y-educa",
+      "destino": "valdivia",
+      "tipo": "actividad",
+      "nombre": "ARISTA- Aventura, Ciencia y Educación",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Alta montaña). Dirección: Parcela tres esteros, pichihuape NºB1-1B, Valdivia. Web: http://www.aristachile.com",
+      "zona": "Centro",
+      "latitud": -39.8142,
+      "longitud": -73.2458,
+      "precio_por_persona": 18000,
+      "capacidad_min": 1,
+      "capacidad_max": 15,
+      "intensidad": "media",
+      "accesible": false,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza"
+      ],
+      "motivos": [
+        "aventura",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-398-cabanas-608",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "CABAÑAS 608",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Cabañas). Dirección: General baquedano Nº608, Valdivia. Web: http://www.cabanas608.cl",
+      "zona": "Centro",
+      "latitud": -39.82247,
+      "longitud": -73.24003,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-973-cabanas-beauchef",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "CABAÑAS BEAUCHEF",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Cabañas). Dirección: Beauchef Nº879, Valdivia.",
+      "zona": "Centro",
+      "latitud": -39.81777,
+      "longitud": -73.23788,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-1054-cabanas-el-alamo",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "CABAÑAS EL ALAMO",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Cabañas). Dirección: Ecuador Nº2483, Valdivia. Web: http://alamovaldivia.blogspot.com",
+      "zona": "Centro",
+      "latitud": -39.82437,
+      "longitud": -73.22073,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-6495-cabanas-el-jardin",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "CABAÑAS EL JARDIN",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Cabañas). Dirección: Av. picarte Nº2399, Valdivia.",
+      "zona": "Centro",
+      "latitud": -39.84597,
+      "longitud": -73.20027,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-6620-cabanas-janequeo",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "CABAÑAS JANEQUEO",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Cabañas). Dirección: Janequeo Nº420, Valdivia.",
+      "zona": "Centro",
+      "latitud": -39.81129,
+      "longitud": -73.24284,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-3538-cabanas-kalfvgen",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "CABAÑAS KALFVGEN",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Cabañas). Dirección: Camino viejo a curiÑanco km 7.7 NºS/N, Valdivia. Web: http://www.kalfvgen.cl",
+      "zona": "Costa y Bosque",
+      "latitud": -39.78027,
+      "longitud": -73.30787,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-18917-cabanas-la-mision",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "CABAÑAS LA MISION",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Cabañas). Dirección: La mision NºS/B, Valdivia.",
+      "zona": "Centro",
+      "latitud": -39.79782,
+      "longitud": -73.39545,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-22084-cabanas-la-rueda-del-chucao",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "CABAÑAS LA RUEDA DEL CHUCAO",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Cabañas). Dirección: Camino a niebla km. 10 NºKM. 10, Valdivia.",
+      "zona": "Niebla",
+      "latitud": -39.866,
+      "longitud": -73.396,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-37846-cabanas-playa-curinanco",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "CABAÑAS PLAYA CURIÑANCO",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Cabañas). Dirección: Ruta costera NºKm 33, Valdivia. Web: http://www.cabanasplayacurinanco.cl",
+      "zona": "Costa y Bosque",
+      "latitud": -39.7,
+      "longitud": -73.326,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-58185-cabanas-toty",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "CABAÑAS TOTY",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Cabañas). Dirección: Camino curiÑanco Nº00, Valdivia.",
+      "zona": "Costa y Bosque",
+      "latitud": -39.7,
+      "longitud": -73.326,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-14571-cabanas-y-camping-santa-clara",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "CABAÑAS Y CAMPING SANTA CLARA",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Cabañas). Dirección: Lord cochrane Nº855, Valdivia.",
+      "zona": "Niebla",
+      "latitud": 39.87243,
+      "longitud": -73.3952,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "historia-y-cultura"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    },
+    {
+      "id": "vdv-sernatur-14572-cabanas-y-camping-santa-clara",
+      "destino": "valdivia",
+      "tipo": "alojamiento",
+      "nombre": "CABAÑAS Y CAMPING SANTA CLARA",
+      "descripcion": "Servicio oficial registrado en SERNATUR (Camping o recinto de campamento). Dirección: Lord cochrane Nº855, Valdivia.",
+      "zona": "Niebla",
+      "latitud": 39.87243,
+      "longitud": -73.3952,
+      "precio_por_persona": 25000,
+      "capacidad_min": 1,
+      "capacidad_max": 6,
+      "intensidad": "baja",
+      "accesible": true,
+      "alergenos": [],
+      "opciones_sin": [],
+      "categorias": [
+        "naturaleza"
+      ],
+      "motivos": [
+        "descansar",
+        "familia-con-ninos",
+        "escapada-en-pareja"
+      ],
+      "es_ejemplo": false,
+      "fuente": "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
+    }
+  ]
+}

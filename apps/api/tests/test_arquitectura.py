@@ -30,9 +30,10 @@ def _lint_imports(raiz_src: Path) -> subprocess.CompletedProcess[str]:
         [str(LINT_IMPORTS), "--config", str(RAIZ_API / "pyproject.toml"), "--no-cache", "--no-logo"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
         stdin=subprocess.DEVNULL,
-        env={**os.environ, "PYTHONPATH": str(raiz_src)},
+        env={**os.environ, "PYTHONPATH": str(raiz_src), "PYTHONIOENCODING": "utf-8"},
         cwd=raiz_src,
     )
 
