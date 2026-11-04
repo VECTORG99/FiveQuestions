@@ -58,7 +58,7 @@ npm run e2e
 
 Por defecto, `e2e/entorno.mts` levanta `api` y `db` con `docker compose` (o `podman compose`) usando `infra/compose.e2e.yml`, que deja la base accesible desde el huésped, y carga la semilla con `fq-catalogo cargar ... --ejemplo`. Con `E2E_MODO=local`, en vez de Compose, reutiliza una base PostgreSQL local que ya corra y arranca la API con `uv run uvicorn`: sirve en máquinas sin Docker. La URL de la base y la clave de P4 vienen del entorno, los mismos que usan las pruebas de la API.
 
-Playwright corre cada escenario en escritorio (1440 × 900) y en móvil (390 × 844), los tamaños del prototipo. Los escenarios: flujo feliz, editar respuestas → itinerario desactualizado → regenerado, cuestionario solo con teclado, el caso de un itinerario sin el token de su pestaña, y 0 errores de axe en inicio, preguntas, resumen e itinerario.
+Playwright corre cada escenario en escritorio (1440 × 900) y en móvil (390 × 844), los tamaños del prototipo. Los escenarios: flujo feliz, editar respuestas → itinerario desactualizado → regenerado, cuestionario solo con teclado, el caso de un itinerario sin el token de su pestaña, 0 errores de axe en inicio, preguntas, resumen e itinerario, y el mapa del itinerario (#77): sus marcadores, el detalle con teclado, axe con el mapa abierto y el aviso sin teselas. Las teselas son de un tercero, así que esos escenarios las sirven o las cortan con `page.route`.
 
 ## Cliente de la API
 
