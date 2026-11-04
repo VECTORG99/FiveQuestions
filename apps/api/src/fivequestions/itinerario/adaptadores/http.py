@@ -31,6 +31,8 @@ class ServicioSalida(BaseModel):
     nombre: str
     zona: str
     descripcion: str
+    latitud: float | None = None
+    longitud: float | None = None
 
 
 class ItemSalida(BaseModel):
@@ -91,7 +93,15 @@ def _item(i: ItemDeItinerario, pedir_sin: frozenset[Alergeno]) -> ItemSalida:
     return ItemSalida(
         franja=i.franja,  # el dominio solo admite las franjas del Literal
         hora=i.hora,
-        servicio=ServicioSalida(id=s.id, tipo=s.tipo, nombre=s.nombre, zona=s.zona, descripcion=s.descripcion),
+        servicio=ServicioSalida(
+            id=s.id,
+            tipo=s.tipo,
+            nombre=s.nombre,
+            zona=s.zona,
+            descripcion=s.descripcion,
+            latitud=s.latitud,
+            longitud=s.longitud,
+        ),
         costo=i.costo,
         porque=list(i.porque),
         es_ejemplo=s.es_ejemplo,

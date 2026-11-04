@@ -1,0 +1,127 @@
+/* Mapa del día (#77): solo tokens de src/estilos/tokens.css. */
+
+.contenedor {
+  margin-top: var(--espacio-4);
+  overflow: hidden;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-superficie);
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3) var(--espacio-4);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--tamano-base);
+  font-weight: var(--peso-bold);
+  color: var(--color-rio);
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--tamano-detalle);
+  color: var(--color-texto-secundario);
+}
+
+.leyenda li {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-1);
+}
+
+.punto {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radio-pildora);
+  background: var(--color-rio);
+}
+
+.puntoAlojamiento {
+  background: var(--color-coral);
+}
+
+.nota {
+  margin: var(--espacio-3) var(--espacio-4);
+  font-size: var(--tamano-pequeno);
+  color: var(--color-texto-secundario);
+}
+
+.mapa {
+  width: 100%;
+  height: 22rem;
+  background: var(--color-fondo);
+}
+
+@media (min-width: 64rem) {
+  .mapa {
+    height: 28rem;
+  }
+}
+
+.marcador {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 3px solid var(--color-superficie);
+  border-radius: var(--radio-pildora);
+  background: var(--color-rio);
+  color: var(--color-superficie);
+  font-size: var(--tamano-detalle);
+  font-weight: var(--peso-bold);
+  cursor: pointer;
+}
+
+/* El coral siempre lleva texto oscuro (tokens.css). */
+.marcadorAlojamiento {
+  background: var(--color-coral);
+  color: var(--color-texto);
+}
+
+.marcador:focus-visible {
+  outline: var(--foco-ancho) solid var(--color-foco);
+  outline-offset: var(--foco-separacion);
+}
+
+.popupLista {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--fuente-base);
+}
+
+.popupFranja {
+  margin: 0;
+  font-size: var(--tamano-detalle);
+  font-weight: var(--peso-bold);
+  color: var(--color-rio);
+}
+
+.popupNombre {
+  margin: 0;
+  font-size: var(--tamano-pequeno);
+  color: var(--color-texto);
+}
+
+.popupZona {
+  margin: var(--espacio-2) 0 0;
+  font-family: var(--fuente-base);
+  font-size: var(--tamano-detalle);
+  color: var(--color-texto-secundario);
+}

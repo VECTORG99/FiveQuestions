@@ -7,13 +7,14 @@ de P4 auditada, y los logs no contienen P4.
 import json
 import logging
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, cast
 from uuid import UUID, uuid4
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, select, update
 from sqlalchemy.exc import IntegrityError
 
 from fivequestions.itinerario.adaptadores import tablas as tablas_itinerario
@@ -38,6 +39,7 @@ PERFIL: dict[str, Any] = {
 }
 CON_ALERGIA = PERFIL | {"p3": "comida-y-cerveza", "p4": "alergia-alimentaria", "alergenos": ["gluten"]}
 TEXTOS_DE_P4 = {s.value for s in Salud} | {a.value for a in Alergeno}
+SEMILLA = Path(__file__).resolve().parents[1] / "datos" / "catalogo_valdivia_ejemplo.json"
 
 
 def _crear(cliente: TestClient, respuestas: dict[str, Any] = PERFIL) -> dict[str, Any]:
@@ -82,6 +84,43 @@ def test_crear_perfil_generar_y_consultar_de_punta_a_punta(cliente_con_semilla: 
     assert it["costo_total"] == sum(i["costo"] for i in items) <= it["presupuesto"] == 400_000
     assert it["version_motor"] and it["version_pesos"] and it["version_prompt"] is None
     assert all(i["pedir_sin"] == [] for i in items)  # sin alergias, no hay nada que pedir sin
+
+
+def test_cada_item_trae_las_coordenadas_de_su_servicio_en_el_catalogo(cliente_con_semilla: TestClient) -> None:
+    catalogo = {s["id"]: s for s in json.loads(SEMILLA.read_text(encoding="utf-8"))["servicios"]}
+    perfil = _crear(cliente_con_semilla)
+    generado = cliente_con_semilla.post(f"/api/v1/perfiles/{perfil['id']}/itinerarios", headers=_bearer(perfil))
+
+    leido = cliente_con_semilla.get(generado.headers["location"], headers=_bearer(perfil)).json()
+
+    items = _items(leido)
+    assert items
+    for item in items:
+        s = item["servicio"]
+        assert (s["latitud"], s["longitud"]) == (catalogo[s["id"]]["latitud"], catalogo[s["id"]]["longitud"])
+
+
+def test_un_itinerario_guardado_sin_coordenadas_se_lee_sin_inventarlas(
+    cliente_con_semilla: TestClient, url_con_semilla: str
+) -> None:
+    perfil = _crear(cliente_con_semilla)
+    generado = cliente_con_semilla.post(f"/api/v1/perfiles/{perfil['id']}/itinerarios", headers=_bearer(perfil))
+    t, itinerario_id = tablas_itinerario.itinerario, UUID(generado.json()["id"])
+    engine = create_engine(url_con_semilla)
+    try:  # así quedaron los itinerarios guardados antes de #77: sin las claves de coordenadas
+        with engine.begin() as conexion:
+            contenido = conexion.execute(select(t.c.contenido).where(t.c.id == itinerario_id)).scalar_one()
+            for item in contenido["items"]:
+                del item["servicio"]["latitud"], item["servicio"]["longitud"]
+            conexion.execute(update(t).where(t.c.id == itinerario_id).values(contenido=contenido))
+    finally:
+        engine.dispose()
+
+    leido = cliente_con_semilla.get(generado.headers["location"], headers=_bearer(perfil))
+
+    assert leido.status_code == 200
+    servicios = [i["servicio"] for i in _items(leido.json())]
+    assert servicios and all(s["latitud"] is None and s["longitud"] is None for s in servicios)
 
 
 def test_sin_token_o_con_uno_ajeno_no_se_genera_ni_se_lee(cliente_con_semilla: TestClient) -> None:

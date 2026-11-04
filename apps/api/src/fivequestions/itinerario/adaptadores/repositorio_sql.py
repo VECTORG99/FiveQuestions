@@ -28,8 +28,14 @@ def _item_a_json(i: ItemDeItinerario) -> dict[str, Any]:
             # Datos del catálogo, no del turista: con ellos se calcula al leer qué pedir sin alérgenos.
             "alergenos": sorted(a.value for a in s.alergenos),
             "opciones_sin": sorted(a.value for a in s.opciones_sin),
+            "latitud": s.latitud,
+            "longitud": s.longitud,
         },
     }
+
+
+def _coordenada(valor: Any) -> float | None:
+    return None if valor is None else float(valor)
 
 
 def _item_desde_json(d: dict[str, Any]) -> ItemDeItinerario:
@@ -49,6 +55,8 @@ def _item_desde_json(d: dict[str, Any]) -> ItemDeItinerario:
             es_ejemplo=bool(s["es_ejemplo"]),
             alergenos=frozenset(Alergeno(a) for a in s["alergenos"]),
             opciones_sin=frozenset(Alergeno(a) for a in s["opciones_sin"]),
+            latitud=_coordenada(s.get("latitud")),
+            longitud=_coordenada(s.get("longitud")),
         ),
     )
 

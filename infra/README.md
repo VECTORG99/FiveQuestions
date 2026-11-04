@@ -32,5 +32,5 @@ curl -s http://127.0.0.1:8000/health     # {"estado":"ok","base_de_datos":"ok","
 - Sin las variables obligatorias, Compose se detiene y avisa cuál falta.
 - `POSTGRES_PASSWORD` usa letras, números, guion o guion bajo, porque va dentro de `DATABASE_URL`.
 - El job «Compose» de la CI levanta este mismo entorno en cada PR y verifica `/health` y la web.
-- `NEXT_PUBLIC_API_URL` se incorpora a la web al construir la imagen, así que cambiarla exige `--build`.
+- `NEXT_PUBLIC_API_URL` y `NEXT_PUBLIC_MAPA_TESELAS_URL` se incorporan a la web al construir la imagen, así que cambiarlas exige `--build`.
 - `docker compose down` baja los servicios; con `-v` también borra los datos de la base.

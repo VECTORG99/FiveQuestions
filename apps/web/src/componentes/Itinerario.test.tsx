@@ -45,6 +45,22 @@ describe("itinerario", () => {
     expect(tarjetas[2]).not.toHaveTextContent("Servicio de ejemplo"); // servicio real, sin marca
   });
 
+  it("muestra y oculta el mapa del día con «Ver mapa»", () => {
+    mostrar();
+
+    const boton = screen.getByRole("button", { name: "Ver mapa" });
+    expect(boton).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("region", { name: "Lugares del día 1" })).not.toBeInTheDocument();
+
+    fireEvent.click(boton);
+    expect(boton).toHaveAttribute("aria-expanded", "true");
+    expect(boton).toHaveTextContent("Ocultar mapa");
+    expect(screen.getByRole("region", { name: "Lugares del día 1" })).toBeInTheDocument();
+
+    fireEvent.click(boton);
+    expect(screen.queryByRole("region", { name: "Lugares del día 1" })).not.toBeInTheDocument();
+  });
+
   it("cambia de día con las pestañas, también con las flechas", () => {
     mostrar();
 

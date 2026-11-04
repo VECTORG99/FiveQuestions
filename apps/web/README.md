@@ -6,7 +6,7 @@ Consume la API real a través de un cliente tipado que se genera desde el contra
 
 ## Desarrollo local
 
-Requisitos: Node.js 20.9 o superior. Desde `apps/web`:
+Requisitos: Node.js 23.6 o superior. Desde `apps/web`:
 
 ```bash
 npm ci                                            # dependencias fijadas en package-lock.json
@@ -37,6 +37,17 @@ Poppins Regular y Bold se sirven desde la propia web. Son el subconjunto latino 
 
 El foco visible es un contorno de 3 px, separado 2 px del control, en todo elemento que se alcanza con teclado. Es oscuro sobre fondos claros y blanco dentro de las zonas río u oscuras, que llevan la clase `sobre-oscuro`.
 
+## Mapa
+
+`src/componentes/MapaItinerario.tsx` muestra los lugares de cada día con MapLibre GL y teselas raster de OpenStreetMap (#77), sin claves ni proveedores privativos. Se abre con «Ver mapa», bajo las tarjetas del día.
+
+- Las coordenadas vienen del catálogo a través de la API. Un ítem sin coordenadas, como los de un itinerario guardado antes de #77, no tiene marcador, y una nota dice cuántos faltan: el mapa no inventa ubicaciones.
+- Los ítems con las mismas coordenadas comparten marcador y popup, para que no se tapen.
+- Es la única parte de la web que pide recursos a un tercero: al abrir el mapa, el navegador descarga las teselas del proveedor. Si no llega ninguna, se muestra un aviso con «Reintentar» en vez de un mapa gris.
+- `NEXT_PUBLIC_MAPA_TESELAS_URL` cambia el proveedor (plantilla con `{z}/{x}/{y}`). Vacía, usa `https://tile.openstreetmap.org/{z}/{x}/{y}.png`. Se incorpora al compilar. Las teselas de la OpenStreetMap Foundation siguen una [política de uso](https://operations.osmfoundation.org/policies/tiles/) que no garantiza disponibilidad y limita el uso intensivo, así que en producción conviene un proveedor propio o contratado; con otro proveedor hay que revisar también la atribución.
+- MapLibre carga su worker como recurso estático del build (`setWorkerUrl`), porque el bundle de Next no lo deja junto al módulo.
+- Los textos de los controles de MapLibre se pasan en español con la opción `locale`.
+
 ## e2e
 
 Los e2e corren contra el stack real, sin mocks (#36): la web de Next en local y la API con PostgreSQL con la semilla de ejemplo.
@@ -47,7 +58,7 @@ npm run e2e
 
 Por defecto, `e2e/entorno.mts` levanta `api` y `db` con `docker compose` (o `podman compose`) usando `infra/compose.e2e.yml`, que deja la base accesible desde el huésped, y carga la semilla con `fq-catalogo cargar ... --ejemplo`. Con `E2E_MODO=local`, en vez de Compose, reutiliza una base PostgreSQL local que ya corra y arranca la API con `uv run uvicorn`: sirve en máquinas sin Docker. La URL de la base y la clave de P4 vienen del entorno, los mismos que usan las pruebas de la API.
 
-Playwright corre cada escenario en escritorio (1440 × 900) y en móvil (390 × 844), los tamaños del prototipo. Los escenarios: flujo feliz, editar respuestas → itinerario desactualizado → regenerado, cuestionario solo con teclado, el caso de un itinerario sin el token de su pestaña, y 0 errores de axe en inicio, preguntas, resumen e itinerario.
+Playwright corre cada escenario en escritorio (1440 × 900) y en móvil (390 × 844), los tamaños del prototipo. Los escenarios: flujo feliz, editar respuestas → itinerario desactualizado → regenerado, cuestionario solo con teclado, el caso de un itinerario sin el token de su pestaña, 0 errores de axe en inicio, preguntas, resumen e itinerario, y el mapa del itinerario (#77): sus marcadores, el detalle con teclado, axe con el mapa abierto y el aviso sin teselas. Las teselas son de un tercero, así que esos escenarios las sirven o las cortan con `page.route`.
 
 ## Cliente de la API
 
@@ -70,5 +81,6 @@ con su extensión. Exige `noEmit`: si algún día se activa la emisión, `tsc` d
 | [#33](https://github.com/VECTORG99/FiveQuestions/issues/33)                                                              | Cliente de API tipado desde el OpenAPI (F6).                             |
 | [#34](https://github.com/VECTORG99/FiveQuestions/issues/34), [#35](https://github.com/VECTORG99/FiveQuestions/issues/35) | Pantallas del prototipo (F6).                                            |
 | [#36](https://github.com/VECTORG99/FiveQuestions/issues/36)                                                              | e2e con Playwright contra el stack real y auditoría con axe (F6).        |
+| [#77](https://github.com/VECTORG99/FiveQuestions/issues/77)                                                              | Mapa del itinerario con MapLibre y teselas de OpenStreetMap (F6).        |
 
 Las pantallas de referencia están en `docs/diseno/FiveQuestions_Prototipo_pantallas.pdf`.
