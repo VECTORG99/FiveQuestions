@@ -202,10 +202,12 @@ export type Salud = "ninguna" | "movilidad-reducida" | "evitar-esfuerzo-intenso"
 
 export interface ServicioSalida {
   descripcion: string;
+  fuente?: string | null;
   id: string;
   latitud?: number | null;
   longitud?: number | null;
   nombre: string;
+  sitio_web?: string | null;
   tipo: TipoServicio;
   zona: string;
 }

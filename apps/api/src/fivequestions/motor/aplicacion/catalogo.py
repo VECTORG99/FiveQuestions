@@ -23,4 +23,5 @@ def candidato_de(s: ServicioDTO) -> Candidato:
         motivos=s.motivos,
         es_ejemplo=s.es_ejemplo,
         descripcion=s.descripcion,
+        fuente=s.fuente,
     )

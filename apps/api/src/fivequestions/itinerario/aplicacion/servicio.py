@@ -104,6 +104,7 @@ class ServicioItinerarios:
                     opciones_sin=i.candidato.opciones_sin,
                     latitud=i.candidato.latitud,
                     longitud=i.candidato.longitud,
+                    fuente=i.candidato.fuente,
                 ),
                 costo=i.costo,
                 porque=i.porque,

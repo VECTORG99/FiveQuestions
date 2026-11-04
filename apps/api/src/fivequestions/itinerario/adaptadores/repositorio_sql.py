@@ -30,6 +30,7 @@ def _item_a_json(i: ItemDeItinerario) -> dict[str, Any]:
             "opciones_sin": sorted(a.value for a in s.opciones_sin),
             "latitud": s.latitud,
             "longitud": s.longitud,
+            "fuente": s.fuente,
         },
     }
 
@@ -57,6 +58,7 @@ def _item_desde_json(d: dict[str, Any]) -> ItemDeItinerario:
             opciones_sin=frozenset(Alergeno(a) for a in s["opciones_sin"]),
             latitud=_coordenada(s.get("latitud")),
             longitud=_coordenada(s.get("longitud")),
+            fuente=str(s.get("fuente", "")),
         ),
     )
 

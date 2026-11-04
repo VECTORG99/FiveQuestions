@@ -835,6 +835,17 @@
             "title": "Descripcion",
             "type": "string"
           },
+          "fuente": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuente"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -864,6 +875,17 @@
           "nombre": {
             "title": "Nombre",
             "type": "string"
+          },
+          "sitio_web": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sitio Web"
           },
           "tipo": {
             "$ref": "#/components/schemas/TipoServicio"

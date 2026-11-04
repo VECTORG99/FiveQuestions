@@ -74,3 +74,17 @@ def test_un_servicio_sin_coordenadas_no_las_inventa() -> None:
     servicio = ServicioDelItem("s", TipoServicio.ACTIVIDAD, "Paseo", "Centro", "", es_ejemplo=False)
 
     assert (servicio.latitud, servicio.longitud) == (None, None)
+
+
+def test_un_servicio_del_item_conserva_su_fuente_oficial() -> None:
+    servicio = ServicioDelItem(
+        "s",
+        TipoServicio.ACTIVIDAD,
+        "Paseo fluvial",
+        "Costanera",
+        "Servicio oficial SERNATUR",
+        es_ejemplo=False,
+        fuente="SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)",
+    )
+
+    assert servicio.fuente == "SERNATUR - Registro Nacional de Prestadores de Servicios Turísticos (Valdivia)"
