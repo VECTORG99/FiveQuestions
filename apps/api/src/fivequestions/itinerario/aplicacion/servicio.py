@@ -102,6 +102,8 @@ class ServicioItinerarios:
                     es_ejemplo=i.candidato.es_ejemplo,
                     alergenos=i.candidato.alergenos,
                     opciones_sin=i.candidato.opciones_sin,
+                    latitud=i.candidato.latitud,
+                    longitud=i.candidato.longitud,
                 ),
                 costo=i.costo,
                 porque=i.porque,

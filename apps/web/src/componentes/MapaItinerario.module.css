@@ -1,0 +1,72 @@
+.contenedorMapa {
+  width: 100%;
+  margin-top: var(--espacio-4, 1.5rem);
+  border-radius: var(--radio-tarjeta, 12px);
+  overflow: hidden;
+  border: 1px solid var(--borde, #e2e8f0);
+  background: var(--fondo-tarjeta, #ffffff);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.cabeceraMapa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2, 0.5rem);
+  padding: var(--espacio-3, 0.75rem) var(--espacio-4, 1rem);
+  background: var(--fondo-suave, #f8fafc);
+  border-bottom: 1px solid var(--borde, #e2e8f0);
+}
+
+.tituloMapa {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--color-rio, #00796f);
+}
+
+.leyenda {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3, 0.75rem);
+  font-size: 0.85rem;
+  color: var(--texto-secundario, #475569);
+}
+
+.leyendaItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.puntoActividad {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #00796f;
+}
+
+.puntoAlojamiento {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #e07a5f;
+}
+
+.mapa {
+  width: 100%;
+  height: 420px;
+  min-height: 350px;
+  background: #e2e8f0;
+}
+
+.errorFallback {
+  padding: var(--espacio-4, 1rem);
+  text-align: center;
+  color: var(--texto-secundario, #475569);
+  background: var(--fondo-suave, #f8fafc);
+  font-size: 0.95rem;
+}

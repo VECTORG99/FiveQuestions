@@ -11,6 +11,7 @@ import { mensajeDe, textosDe, useCuestionario } from "@/estado/useCuestionario";
 
 import { AvisoDeError, Cargando } from "./Estado";
 import estilos from "./Itinerario.module.css";
+import { MapaItinerario } from "./MapaItinerario";
 import ui from "./ui.module.css";
 
 function Tarjeta({ item, alergenos }: { item: ItemSalida; alergenos: ReadonlyMap<string, string> }) {
@@ -46,6 +47,7 @@ export type DatosDeItinerario = {
 /** El itinerario como en el prototipo (pantallas 12, 13, 24 y 25), con datos reales de la API. */
 export function VistaDeItinerario({ itinerario, perfil, preguntas }: DatosDeItinerario) {
   const [diaActivo, setDiaActivo] = useState(0);
+  const [mostrarMapa, setMostrarMapa] = useState(false);
   const pestanas = useRef<(HTMLButtonElement | null)[]>([]);
   const respuestas = desdeElPerfil(perfil.respuestas); // las mismas respuestas que ve el resumen
   const alergenos = textosDe(preguntas, "p4");
@@ -171,11 +173,24 @@ export function VistaDeItinerario({ itinerario, perfil, preguntas }: DatosDeItin
             <div role="tabpanel" id={`panel-${dia.dia}`} aria-labelledby={`pestana-${dia.dia}`} tabIndex={0}>
               <h2 className={estilos.tituloDia}>Día {dia.dia}</h2>
               {dia.items.length ? (
-                <div className={estilos.tarjetas}>
-                  {dia.items.map((item, indice) => (
-                    <Tarjeta key={`${indice}-${item.hora}-${item.servicio.id}`} item={item} alergenos={alergenos} />
-                  ))}
-                </div>
+                <>
+                  <div className={estilos.tarjetas}>
+                    {dia.items.map((item, indice) => (
+                      <Tarjeta key={`${indice}-${item.hora}-${item.servicio.id}`} item={item} alergenos={alergenos} />
+                    ))}
+                  </div>
+                  <div className={estilos.seccionMapa}>
+                    <button
+                      type="button"
+                      className={`${ui.botonPrincipal} ${ui.botonSecundario} ${estilos.botonMapa}`}
+                      onClick={() => setMostrarMapa((prev) => !prev)}
+                      aria-expanded={mostrarMapa}
+                    >
+                      {mostrarMapa ? "Ocultar mapa" : "Ver mapa"}
+                    </button>
+                    {mostrarMapa ? <MapaItinerario items={dia.items} dia={dia.dia} /> : null}
+                  </div>
+                </>
               ) : (
                 <p className={ui.aviso}>Este día no tiene actividades que cumplan todas tus respuestas.</p>
               )}

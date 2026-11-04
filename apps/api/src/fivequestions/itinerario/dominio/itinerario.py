@@ -37,6 +37,8 @@ class ServicioDelItem:
     es_ejemplo: bool
     alergenos: frozenset[Alergeno] = frozenset()
     opciones_sin: frozenset[Alergeno] = frozenset()
+    latitud: float = 0.0
+    longitud: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
