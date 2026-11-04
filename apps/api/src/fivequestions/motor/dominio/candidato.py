@@ -25,6 +25,7 @@ class Candidato:
     motivos: frozenset[Motivo] = frozenset()
     es_ejemplo: bool = False
     descripcion: str = ""
+    fuente: str = ""
 
     def costo(self, personas: int, noches: int = 1) -> int:
         """Costo para el grupo. El alojamiento cobra por persona y por noche (RN-5Q-02 y RN-5Q-03)."""

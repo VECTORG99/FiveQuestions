@@ -4,6 +4,7 @@
 - `GET /api/v1/itinerarios/{id}` devuelve un itinerario guardado.
 """
 
+import re
 from datetime import datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
@@ -24,6 +25,13 @@ from fivequestions.vocabulario import Alergeno, TipoServicio
 
 router = APIRouter(prefix="/api/v1", tags=["itinerario"])
 
+_RE_WEB = re.compile(r"Web:\s*(https?://[^\s,]+)")
+
+
+def _extraer_sitio_web(descripcion: str) -> str | None:
+    coincidencia = _RE_WEB.search(descripcion)
+    return coincidencia.group(1) if coincidencia else None
+
 
 class ServicioSalida(BaseModel):
     id: str
@@ -33,6 +41,8 @@ class ServicioSalida(BaseModel):
     descripcion: str
     latitud: float | None = None
     longitud: float | None = None
+    fuente: str | None = None
+    sitio_web: str | None = None
 
 
 class ItemSalida(BaseModel):
@@ -101,6 +111,8 @@ def _item(i: ItemDeItinerario, pedir_sin: frozenset[Alergeno]) -> ItemSalida:
             descripcion=s.descripcion,
             latitud=s.latitud,
             longitud=s.longitud,
+            fuente=s.fuente or None,
+            sitio_web=_extraer_sitio_web(s.descripcion),
         ),
         costo=i.costo,
         porque=list(i.porque),

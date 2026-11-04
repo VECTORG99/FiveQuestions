@@ -43,6 +43,7 @@ class ServicioDTO:
     categorias: frozenset[Categoria]
     motivos: frozenset[Motivo]
     es_ejemplo: bool
+    fuente: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +72,7 @@ def _a_dto(s: ServicioTuristico) -> ServicioDTO:
         categorias=s.categorias,
         motivos=s.motivos,
         es_ejemplo=s.es_ejemplo,
+        fuente=s.fuente,
     )
 
 

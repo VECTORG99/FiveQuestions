@@ -54,6 +54,10 @@
   background: var(--color-coral);
 }
 
+.puntoPaquete {
+  background: var(--color-naranja);
+}
+
 .nota {
   margin: var(--espacio-3) var(--espacio-4);
   font-size: var(--tamano-pequeno);
@@ -92,6 +96,15 @@
   color: var(--color-texto);
 }
 
+.marcadorPaquete {
+  background: var(--color-naranja);
+  color: var(--color-texto);
+}
+
+.marcadorSernatur {
+  box-shadow: 0 0 0 2px var(--color-coral);
+}
+
 .marcador:focus-visible {
   outline: var(--foco-ancho) solid var(--color-foco);
   outline-offset: var(--foco-separacion);
@@ -124,4 +137,27 @@
   font-family: var(--fuente-base);
   font-size: var(--tamano-detalle);
   color: var(--color-texto-secundario);
+}
+
+.popupOficial {
+  display: inline-block;
+  margin-top: var(--espacio-1);
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radio-pildora);
+  background: var(--color-tinte-rio);
+  color: var(--color-rio);
+  font-size: var(--tamano-estado);
+  font-weight: var(--peso-bold);
+}
+
+.popupEnlace {
+  display: inline-block;
+  margin-top: var(--espacio-1);
+  font-size: var(--tamano-detalle);
+  color: var(--color-rio);
+  text-decoration: underline;
+}
+
+.popupEnlace:hover {
+  color: var(--color-texto);
 }

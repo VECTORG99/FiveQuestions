@@ -40,6 +40,7 @@ class ServicioDelItem:
     # Del catálogo. Los itinerarios guardados antes de #77 no las tienen: quedan en None, sin inventarlas.
     latitud: float | None = None
     longitud: float | None = None
+    fuente: str = ""
 
 
 @dataclass(frozen=True, slots=True)
