@@ -6,7 +6,7 @@ Consume la API real a través de un cliente tipado que se genera desde el contra
 
 ## Desarrollo local
 
-Requisitos: Node.js 20.9 o superior. Desde `apps/web`:
+Requisitos: Node.js 23.6 o superior. Desde `apps/web`:
 
 ```bash
 npm ci                                            # dependencias fijadas en package-lock.json
@@ -36,6 +36,17 @@ Poppins Regular y Bold se sirven desde la propia web. Son el subconjunto latino 
 `tokens.test.ts` comprueba que la paleta sea la de la ficha del prototipo y calcula el contraste WCAG 2.1 de cada par que usan las pantallas. El texto debe llegar a 4,5:1, y bordes, íconos y foco, a 3:1. El texto sobre coral va siempre oscuro, porque el blanco no llega a 4,5:1. El gris de controles no se usa para texto.
 
 El foco visible es un contorno de 3 px, separado 2 px del control, en todo elemento que se alcanza con teclado. Es oscuro sobre fondos claros y blanco dentro de las zonas río u oscuras, que llevan la clase `sobre-oscuro`.
+
+## Mapa
+
+`src/componentes/MapaItinerario.tsx` muestra los lugares de cada día con MapLibre GL y teselas raster de OpenStreetMap (#77), sin claves ni proveedores privativos. Se abre con «Ver mapa», bajo las tarjetas del día.
+
+- Las coordenadas vienen del catálogo a través de la API. Un ítem sin coordenadas, como los de un itinerario guardado antes de #77, no tiene marcador, y una nota dice cuántos faltan: el mapa no inventa ubicaciones.
+- Los ítems con las mismas coordenadas comparten marcador y popup, para que no se tapen.
+- Es la única parte de la web que pide recursos a un tercero: al abrir el mapa, el navegador descarga las teselas del proveedor. Si no llega ninguna, se muestra un aviso con «Reintentar» en vez de un mapa gris.
+- `NEXT_PUBLIC_MAPA_TESELAS_URL` cambia el proveedor (plantilla con `{z}/{x}/{y}`). Vacía, usa `https://tile.openstreetmap.org/{z}/{x}/{y}.png`. Se incorpora al compilar. Las teselas de la OpenStreetMap Foundation siguen una [política de uso](https://operations.osmfoundation.org/policies/tiles/) que no garantiza disponibilidad y limita el uso intensivo, así que en producción conviene un proveedor propio o contratado; con otro proveedor hay que revisar también la atribución.
+- MapLibre carga su worker como recurso estático del build (`setWorkerUrl`), porque el bundle de Next no lo deja junto al módulo.
+- Los textos de los controles de MapLibre se pasan en español con la opción `locale`.
 
 ## e2e
 
@@ -70,5 +81,6 @@ con su extensión. Exige `noEmit`: si algún día se activa la emisión, `tsc` d
 | [#33](https://github.com/VECTORG99/FiveQuestions/issues/33)                                                              | Cliente de API tipado desde el OpenAPI (F6).                             |
 | [#34](https://github.com/VECTORG99/FiveQuestions/issues/34), [#35](https://github.com/VECTORG99/FiveQuestions/issues/35) | Pantallas del prototipo (F6).                                            |
 | [#36](https://github.com/VECTORG99/FiveQuestions/issues/36)                                                              | e2e con Playwright contra el stack real y auditoría con axe (F6).        |
+| [#77](https://github.com/VECTORG99/FiveQuestions/issues/77)                                                              | Mapa del itinerario con MapLibre y teselas de OpenStreetMap (F6).        |
 
 Las pantallas de referencia están en `docs/diseno/FiveQuestions_Prototipo_pantallas.pdf`.
