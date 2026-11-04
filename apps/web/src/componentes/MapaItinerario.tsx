@@ -44,10 +44,47 @@ export function lugaresDelDia(items: readonly ItemSalida[]): { lugares: Lugar[];
   return { lugares: [...lugares.values()], sinUbicacion };
 }
 
+/** Determina si un servicio proviene oficialmente de SERNATUR (#80). */
+export function esSernatur(item: ItemSalida): boolean {
+  if (item.es_ejemplo) return false;
+  const { fuente, descripcion, id } = item.servicio;
+  return (
+    (fuente?.includes("SERNATUR") ?? false) ||
+    descripcion.includes("SERNATUR") ||
+    id.startsWith("vdv-sernatur-")
+  );
+}
+
+/** Identifica si el ítem corresponde a un paquete turístico, tour operador, actividad o excursión de SERNATUR (#80). */
+export function esPaqueteTuristico(item: ItemSalida): boolean {
+  if (!esSernatur(item)) return false;
+  if (item.servicio.tipo === "actividad") return true;
+  const texto = `${item.servicio.nombre} ${item.servicio.descripcion}`.toLowerCase();
+  return (
+    texto.includes("receptiv") ||
+    texto.includes("tour") ||
+    texto.includes("turismo") ||
+    texto.includes("excurs") ||
+    texto.includes("naveg") ||
+    texto.includes("viaje") ||
+    texto.includes("outdoor")
+  );
+}
+
+/** Extrae la URL de un sitio web oficial desde la propiedad o la descripción (#80). */
+export function extraerSitioWeb(item: ItemSalida): string | null {
+  if (item.servicio.sitio_web) return item.servicio.sitio_web;
+  const coincidencia = /Web:\s*(https?:\/\/[^\s,]+)/i.exec(item.servicio.descripcion);
+  return coincidencia ? coincidencia[1]! : null;
+}
+
 /** Lo que lee un lector de pantalla en el marcador: cada lugar con su franja y hora, y cuántos son si se agrupan. */
 export function descripcionDelLugar(lugar: Lugar): string {
   const detalle = lugar.items
-    .map((i) => `${i.servicio.nombre} (${ETIQUETA_DE_FRANJA[i.franja]}, ${i.hora})`)
+    .map((i) => {
+      const oficial = esSernatur(i) ? " [SERNATUR]" : "";
+      return `${i.servicio.nombre}${oficial} (${ETIQUETA_DE_FRANJA[i.franja]}, ${i.hora})`;
+    })
     .join("; ");
   // El número visible del marcador va también en su nombre (WCAG 2.5.3).
   return lugar.items.length > 1 ? `${lugar.items.length} lugares: ${detalle}` : detalle;
@@ -82,10 +119,17 @@ function clases(...nombres: (string | undefined)[]): string {
   return nombres.filter(Boolean).join(" ");
 }
 
-function elementoDelMarcador(lugar: Lugar): HTMLElement {
+export function elementoDelMarcador(lugar: Lugar): HTMLElement {
   const marcador = document.createElement("div");
   const soloAlojamiento = lugar.items.every((i) => i.franja === "alojamiento");
-  marcador.className = clases(estilos.marcador, soloAlojamiento ? estilos.marcadorAlojamiento : undefined);
+  const tienePaquete = lugar.items.some(esPaqueteTuristico);
+  const tieneSernatur = lugar.items.some(esSernatur);
+
+  marcador.className = clases(
+    estilos.marcador,
+    soloAlojamiento ? estilos.marcadorAlojamiento : tienePaquete ? estilos.marcadorPaquete : undefined,
+    tieneSernatur ? estilos.marcadorSernatur : undefined,
+  );
   // MapLibre lo hace enfocable y abre el popup con Enter o Espacio.
   marcador.setAttribute("role", "button");
   marcador.setAttribute("aria-label", descripcionDelLugar(lugar));
@@ -93,7 +137,7 @@ function elementoDelMarcador(lugar: Lugar): HTMLElement {
   return marcador;
 }
 
-function contenidoDelPopup(lugar: Lugar): HTMLElement {
+export function contenidoDelPopup(lugar: Lugar): HTMLElement {
   const contenido = document.createElement("div");
   const lista = document.createElement("ul");
   lista.className = clases(estilos.popupLista);
@@ -106,6 +150,27 @@ function contenidoDelPopup(lugar: Lugar): HTMLElement {
     nombre.className = clases(estilos.popupNombre);
     nombre.textContent = item.servicio.nombre; // textContent: el nombre del catálogo nunca se interpreta como HTML
     fila.append(franja, nombre);
+
+    if (esSernatur(item)) {
+      const insignia = document.createElement("span");
+      insignia.className = clases(estilos.popupOficial);
+      insignia.textContent = esPaqueteTuristico(item)
+        ? "Paquete oficial SERNATUR"
+        : "Registro oficial SERNATUR";
+      fila.append(insignia);
+    }
+
+    const enlaceWeb = extraerSitioWeb(item);
+    if (enlaceWeb) {
+      const enlace = document.createElement("a");
+      enlace.className = clases(estilos.popupEnlace);
+      enlace.href = enlaceWeb;
+      enlace.target = "_blank";
+      enlace.rel = "noopener noreferrer";
+      enlace.textContent = "Sitio web oficial";
+      fila.append(enlace);
+    }
+
     lista.append(fila);
   }
   const zona = document.createElement("p");
@@ -201,6 +266,9 @@ export function MapaItinerario({ items, dia }: { items: ItemSalida[]; dia: numbe
             </li>
             <li>
               <span className={`${estilos.punto} ${estilos.puntoAlojamiento}`} aria-hidden="true" /> Alojamiento
+            </li>
+            <li>
+              <span className={`${estilos.punto} ${estilos.puntoPaquete}`} aria-hidden="true" /> Paquetes y tours (SERNATUR)
             </li>
           </ul>
         ) : null}
