@@ -88,12 +88,20 @@ export const PERFIL: PerfilSalida = {
   },
 };
 
-const servicio = (id: string, tipo: "actividad" | "gastronomia" | "alojamiento", nombre: string) => ({
+// Coordenadas de prueba en el centro de Valdivia: el mercado y la costanera comparten punto a propósito (#77).
+const servicio = (
+  id: string,
+  tipo: "actividad" | "gastronomia" | "alojamiento",
+  nombre: string,
+  [latitud, longitud]: [number, number],
+) => ({
   id,
   tipo,
   nombre,
   zona: "Centro",
   descripcion: `Descripción de ${nombre}`,
+  latitud,
+  longitud,
 });
 
 export const ITINERARIO: ItinerarioSalida = {
@@ -116,7 +124,7 @@ export const ITINERARIO: ItinerarioSalida = {
         {
           franja: "manana",
           hora: "10:00",
-          servicio: servicio("mercado", "actividad", "Mercado Fluvial"),
+          servicio: servicio("mercado", "actividad", "Mercado Fluvial", [-39.8137, -73.2475]),
           costo: 0,
           porque: ["Elegiste naturaleza.", "Sin costo."],
           es_ejemplo: true,
@@ -125,7 +133,7 @@ export const ITINERARIO: ItinerarioSalida = {
         {
           franja: "almuerzo",
           hora: "13:00",
-          servicio: servicio("costanera", "gastronomia", "Almuerzo en la costanera"),
+          servicio: servicio("costanera", "gastronomia", "Almuerzo en la costanera", [-39.8137, -73.2475]),
           costo: 36_000,
           porque: ["Queda en Centro."],
           es_ejemplo: true,
@@ -134,7 +142,7 @@ export const ITINERARIO: ItinerarioSalida = {
         {
           franja: "alojamiento",
           hora: "19:00",
-          servicio: servicio("hostal", "alojamiento", "Hostal del río"),
+          servicio: servicio("hostal", "alojamiento", "Hostal del río", [-39.8142, -73.2458]),
           costo: 100_000,
           porque: ["Un solo alojamiento para 1 noche, en Centro."],
           es_ejemplo: false, // servicio real: la tarjeta no se marca como ejemplo

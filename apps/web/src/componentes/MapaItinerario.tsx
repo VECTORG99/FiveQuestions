@@ -1,178 +1,218 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { ItemSalida } from "@/api/esquema";
-import estilos from "./MapaItinerario.module.css";
 import "maplibre-gl/dist/maplibre-gl.css";
 
-/**
- * Coordenadas de referencia para las zonas de Valdivia (latitud, longitud).
- * Usadas como respaldo en caso de que un servicio no incluya georreferenciación exacta.
- */
-export const COORDENADAS_ZONA: Record<string, [number, number]> = {
-  Centro: [-39.8142, -73.2458],
-  "Isla Teja": [-39.8085, -73.253],
-  Costanera: [-39.813, -73.248],
-  Niebla: [-39.866, -73.396],
-  Torobayo: [-39.831, -73.284],
-  Punucapa: [-39.735, -73.315],
-  "Costa y Bosque": [-39.7, -73.326],
+import type { Map as MapaMapLibre } from "maplibre-gl";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+
+import type { ItemSalida } from "@/api/esquema";
+
+import { AvisoDeError } from "./Estado";
+import estilos from "./MapaItinerario.module.css";
+
+/** Teselas raster de OpenStreetMap salvo que se configure otro proveedor al compilar (ver .env.example). */
+const TESELAS = process.env.NEXT_PUBLIC_MAPA_TESELAS_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const FUENTE = "teselas";
+const ATRIBUCION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">colaboradores de OpenStreetMap</a>';
+
+export const ETIQUETA_DE_FRANJA: Record<ItemSalida["franja"], string> = {
+  manana: "Mañana",
+  almuerzo: "Almuerzo",
+  tarde: "Tarde",
+  alojamiento: "Alojamiento",
 };
 
-/**
- * Retorna [longitud, latitud] compatible con MapLibre / GeoJSON.
- */
-export function obtenerCoordenadas(item: ItemSalida): [number, number] | null {
-  const { latitud, longitud, zona } = item.servicio;
-  if (latitud != null && longitud != null && (latitud !== 0 || longitud !== 0)) {
-    return [longitud, latitud];
+/** Un punto del mapa. Los ítems del día con las mismas coordenadas comparten marcador para no taparse. */
+export type Lugar = { lngLat: [number, number]; items: ItemSalida[] };
+
+/** Agrupa por punto los ítems con coordenadas y cuenta los que no tienen: nunca inventa una ubicación. */
+export function lugaresDelDia(items: readonly ItemSalida[]): { lugares: Lugar[]; sinUbicacion: number } {
+  const lugares = new Map<string, Lugar>();
+  let sinUbicacion = 0;
+  for (const item of items) {
+    const { latitud, longitud } = item.servicio;
+    if (latitud == null || longitud == null) {
+      sinUbicacion += 1;
+      continue;
+    }
+    const clave = `${latitud},${longitud}`;
+    const lugar = lugares.get(clave) ?? { lngLat: [longitud, latitud], items: [] };
+    lugar.items.push(item);
+    lugares.set(clave, lugar);
   }
-  const porZona = COORDENADAS_ZONA[zona];
-  if (porZona) {
-    return [porZona[1], porZona[0]];
-  }
-  return null;
+  return { lugares: [...lugares.values()], sinUbicacion };
 }
 
-interface MapaItinerarioProps {
-  items: ItemSalida[];
-  dia?: number;
+/** Lo que lee un lector de pantalla en el marcador: cada lugar con su franja y hora, y cuántos son si se agrupan. */
+export function descripcionDelLugar(lugar: Lugar): string {
+  const detalle = lugar.items
+    .map((i) => `${i.servicio.nombre} (${ETIQUETA_DE_FRANJA[i.franja]}, ${i.hora})`)
+    .join("; ");
+  // El número visible del marcador va también en su nombre (WCAG 2.5.3).
+  return lugar.items.length > 1 ? `${lugar.items.length} lugares: ${detalle}` : detalle;
 }
 
-export function MapaItinerario({ items, dia }: MapaItinerarioProps) {
+export function notaSinUbicacion(sinUbicacion: number, total: number): string | null {
+  if (sinUbicacion === 0) return null;
+  if (sinUbicacion === total) return "Los lugares de este día no tienen ubicación para mostrarlos en el mapa.";
+  if (sinUbicacion === 1) return "1 lugar de este día no tiene ubicación y no aparece en el mapa.";
+  return `${sinUbicacion} lugares de este día no tienen ubicación y no aparecen en el mapa.`;
+}
+
+/** Textos de los controles de MapLibre, que por defecto vienen en inglés. */
+function textosDelMapa(dia: number): Record<string, string> {
+  return {
+    "AttributionControl.ToggleAttribution": "Mostrar u ocultar la atribución",
+    "AttributionControl.MapFeedback": "Comentarios sobre el mapa",
+    "Map.Title": `Mapa del día ${dia}`,
+    "Marker.Title": "Lugar del itinerario",
+    "NavigationControl.ResetBearing": "Arrastra para girar el mapa; haz clic para volver al norte",
+    "NavigationControl.ZoomIn": "Acercar",
+    "NavigationControl.ZoomOut": "Alejar",
+    "Popup.Close": "Cerrar",
+    "CooperativeGesturesHandler.WindowsHelpText": "Usa Ctrl + rueda para acercar o alejar el mapa",
+    "CooperativeGesturesHandler.MacHelpText": "Usa ⌘ + rueda para acercar o alejar el mapa",
+    "CooperativeGesturesHandler.MobileHelpText": "Usa dos dedos para mover el mapa",
+  };
+}
+
+/** Une clases de CSS Modules para el DOM que arma MapLibre, fuera de React. */
+function clases(...nombres: (string | undefined)[]): string {
+  return nombres.filter(Boolean).join(" ");
+}
+
+function elementoDelMarcador(lugar: Lugar): HTMLElement {
+  const marcador = document.createElement("div");
+  const soloAlojamiento = lugar.items.every((i) => i.franja === "alojamiento");
+  marcador.className = clases(estilos.marcador, soloAlojamiento ? estilos.marcadorAlojamiento : undefined);
+  // MapLibre lo hace enfocable y abre el popup con Enter o Espacio.
+  marcador.setAttribute("role", "button");
+  marcador.setAttribute("aria-label", descripcionDelLugar(lugar));
+  if (lugar.items.length > 1) marcador.textContent = String(lugar.items.length);
+  return marcador;
+}
+
+function contenidoDelPopup(lugar: Lugar): HTMLElement {
+  const contenido = document.createElement("div");
+  const lista = document.createElement("ul");
+  lista.className = clases(estilos.popupLista);
+  for (const item of lugar.items) {
+    const fila = document.createElement("li");
+    const franja = document.createElement("p");
+    franja.className = clases(estilos.popupFranja);
+    franja.textContent = `${ETIQUETA_DE_FRANJA[item.franja]} · ${item.hora}`;
+    const nombre = document.createElement("p");
+    nombre.className = clases(estilos.popupNombre);
+    nombre.textContent = item.servicio.nombre; // textContent: el nombre del catálogo nunca se interpreta como HTML
+    fila.append(franja, nombre);
+    lista.append(fila);
+  }
+  const zona = document.createElement("p");
+  zona.className = clases(estilos.popupZona);
+  zona.textContent = `Zona: ${lugar.items[0]!.servicio.zona}`;
+  contenido.append(lista, zona);
+  return contenido;
+}
+
+/** Mapa de los lugares de un día (#77), con MapLibre y teselas abiertas, sin claves ni proveedores privativos. */
+export function MapaItinerario({ items, dia }: { items: ItemSalida[]; dia: number }) {
   const contenedorRef = useRef<HTMLDivElement | null>(null);
-  const [errorCarga, setErrorCarga] = useState(false);
-  const [cargado, setCargado] = useState(false);
+  const [falla, setFalla] = useState(false);
+  const [intento, setIntento] = useState(0);
+  const idTitulo = useId();
+  const { lugares, sinUbicacion } = useMemo(() => lugaresDelDia(items), [items]);
+  const nota = notaSinUbicacion(sinUbicacion, items.length);
 
   useEffect(() => {
-    let mapa: import("maplibre-gl").Map | null = null;
+    const contenedor = contenedorRef.current;
+    if (!contenedor || lugares.length === 0) return;
+    let mapa: MapaMapLibre | null = null;
     let cancelado = false;
+    const fallar = () => {
+      mapa?.remove();
+      mapa = null;
+      if (!cancelado) setFalla(true);
+    };
 
-    async function montarMapa() {
-      if (!contenedorRef.current) return;
+    async function montar(contenedor: HTMLDivElement) {
       try {
-        const { Map, NavigationControl, LngLatBounds, Popup, Marker } = await import("maplibre-gl");
-        if (cancelado || !contenedorRef.current) return;
-
-        // Estilo libre y abierto utilizando OpenStreetMap estándar
-        const mapaInstancia = new Map({
-          container: contenedorRef.current,
+        const maplibre = await import("maplibre-gl");
+        if (cancelado) return;
+        // El bundle de Next no deja el worker junto al módulo de MapLibre: se publica como recurso estático.
+        maplibre.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
+        const limites = new maplibre.LngLatBounds();
+        for (const lugar of lugares) limites.extend(lugar.lngLat);
+        mapa = new maplibre.Map({
+          container: contenedor,
           style: {
             version: 8,
-            sources: {
-              "osm-tiles": {
-                type: "raster",
-                tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-                tileSize: 256,
-                attribution:
-                  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
-              },
-            },
-            layers: [
-              {
-                id: "osm-layer",
-                type: "raster",
-                source: "osm-tiles",
-                minzoom: 0,
-                maxzoom: 19,
-              },
-            ],
+            sources: { [FUENTE]: { type: "raster", tiles: [TESELAS], tileSize: 256, attribution: ATRIBUCION } },
+            layers: [{ id: FUENTE, type: "raster", source: FUENTE }],
           },
-          center: [-73.2458, -39.8142], // Valdivia [lng, lat]
-          zoom: 12,
+          bounds: limites,
+          fitBoundsOptions: { padding: 48, maxZoom: 15 },
+          cooperativeGestures: true, // en el teléfono, un dedo sigue desplazando la página
+          locale: textosDelMapa(dia),
         });
-
-        mapa = mapaInstancia;
-        mapaInstancia.addControl(new NavigationControl({ showCompass: false }), "top-right");
-
-        const bounds = new LngLatBounds();
-        let hayMarcadores = false;
-
-        items.forEach((item) => {
-          const coords = obtenerCoordenadas(item);
-          if (coords) {
-            hayMarcadores = true;
-            bounds.extend(coords);
-
-            const esAlojamiento = item.franja === "alojamiento";
-            const color = esAlojamiento ? "#e07a5f" : "#00796f";
-            const franjaTexto = item.franja.charAt(0).toUpperCase() + item.franja.slice(1);
-
-            const contenidoPopup = document.createElement("div");
-            contenidoPopup.style.fontFamily = "inherit";
-            contenidoPopup.style.fontSize = "14px";
-            contenidoPopup.style.padding = "4px";
-
-            const etiquetaFranja = document.createElement("p");
-            etiquetaFranja.style.margin = "0 0 4px";
-            etiquetaFranja.style.fontWeight = "bold";
-            etiquetaFranja.style.color = color;
-            etiquetaFranja.style.fontSize = "12px";
-            etiquetaFranja.textContent = `${franjaTexto} · ${item.hora}`;
-            contenidoPopup.appendChild(etiquetaFranja);
-
-            const titulo = document.createElement("h4");
-            titulo.style.margin = "0 0 6px";
-            titulo.style.fontSize = "15px";
-            titulo.textContent = item.servicio.nombre;
-            contenidoPopup.appendChild(titulo);
-
-            const zona = document.createElement("p");
-            zona.style.margin = "0";
-            zona.style.fontSize = "13px";
-            zona.style.color = "#475569";
-            zona.textContent = `Zona: ${item.servicio.zona}`;
-            contenidoPopup.appendChild(zona);
-
-            const popup = new Popup({ offset: 25 }).setDOMContent(contenidoPopup);
-
-            new Marker({ color }).setLngLat(coords).setPopup(popup).addTo(mapaInstancia);
-          }
+        // Si no llega ninguna tesela (sin conexión o proveedor caído), un mapa gris no sirve: se avisa.
+        let hayTeselas = false;
+        mapa.on("sourcedata", (e) => {
+          if (e.sourceId === FUENTE && e.tile) hayTeselas = true;
         });
-
-        if (hayMarcadores) {
-          mapaInstancia.fitBounds(bounds, { padding: 50, maxZoom: 14 });
+        mapa.on("error", () => {
+          if (!hayTeselas) fallar();
+        });
+        mapa.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
+        for (const lugar of lugares) {
+          // El popup va después de addTo: addTo quita el listener de teclado que deja setPopup.
+          new maplibre.Marker({ element: elementoDelMarcador(lugar) })
+            .setLngLat(lugar.lngLat)
+            .addTo(mapa)
+            .setPopup(new maplibre.Popup({ offset: 18 }).setDOMContent(contenidoDelPopup(lugar)));
         }
-
-        setCargado(true);
-      } catch (err) {
-        console.error("Error al iniciar el mapa MapLibre:", err);
-        setErrorCarga(true);
+      } catch {
+        fallar(); // por ejemplo, un navegador sin WebGL
       }
     }
 
-    montarMapa();
-
+    void montar(contenedor);
     return () => {
       cancelado = true;
-      if (mapa) {
-        mapa.remove();
-      }
+      mapa?.remove();
     };
-  }, [items]);
+  }, [lugares, dia, intento]);
+
+  const reintentar = () => {
+    setFalla(false);
+    setIntento((n) => n + 1);
+  };
 
   return (
-    <section className={estilos.contenedorMapa} aria-label={`Mapa de ubicaciones${dia ? ` del Día ${dia}` : ""}`}>
-      <div className={estilos.cabeceraMapa}>
-        <h3 className={estilos.tituloMapa}>
-          Ubicaciones recomendadas {dia ? `(Día ${dia})` : ""}
+    <section className={estilos.contenedor} aria-labelledby={idTitulo}>
+      <div className={estilos.cabecera}>
+        <h3 id={idTitulo} className={estilos.titulo}>
+          Lugares del día {dia}
         </h3>
-        <div className={estilos.leyenda} aria-label="Leyenda del mapa">
-          <span className={estilos.leyendaItem}>
-            <span className={estilos.puntoActividad} aria-hidden="true" /> Actividad / Gastronomía
-          </span>
-          <span className={estilos.leyendaItem}>
-            <span className={estilos.puntoAlojamiento} aria-hidden="true" /> Alojamiento
-          </span>
-        </div>
+        {lugares.length && !falla ? (
+          <ul className={estilos.leyenda}>
+            <li>
+              <span className={estilos.punto} aria-hidden="true" /> Actividades y comidas
+            </li>
+            <li>
+              <span className={`${estilos.punto} ${estilos.puntoAlojamiento}`} aria-hidden="true" /> Alojamiento
+            </li>
+          </ul>
+        ) : null}
       </div>
-
-      {errorCarga ? (
-        <div className={estilos.errorFallback}>
-          <p>No se pudo cargar el mapa interactivo. Puedes consultar las direcciones y zonas en la lista de actividades.</p>
-        </div>
+      {nota ? <p className={estilos.nota}>{nota}</p> : null}
+      {lugares.length === 0 ? null : falla ? (
+        <AvisoDeError
+          mensaje="No pudimos cargar el mapa. Revisa tu conexión: los lugares del día siguen en la lista de arriba."
+          onReintentar={reintentar}
+        />
       ) : (
-        <div ref={contenedorRef} className={estilos.mapa} data-testid="mapa-contenedor" tabIndex={0} aria-label="Mapa interactivo de Valdivia" />
+        <div ref={contenedorRef} className={estilos.mapa} />
       )}
     </section>
   );

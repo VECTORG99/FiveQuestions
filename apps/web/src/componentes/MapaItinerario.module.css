@@ -1,72 +1,127 @@
-.contenedorMapa {
-  width: 100%;
-  margin-top: var(--espacio-4, 1.5rem);
-  border-radius: var(--radio-tarjeta, 12px);
+/* Mapa del día (#77): solo tokens de src/estilos/tokens.css. */
+
+.contenedor {
+  margin-top: var(--espacio-4);
   overflow: hidden;
-  border: 1px solid var(--borde, #e2e8f0);
-  background: var(--fondo-tarjeta, #ffffff);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-superficie);
 }
 
-.cabeceraMapa {
+.cabecera {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--espacio-2, 0.5rem);
-  padding: var(--espacio-3, 0.75rem) var(--espacio-4, 1rem);
-  background: var(--fondo-suave, #f8fafc);
-  border-bottom: 1px solid var(--borde, #e2e8f0);
+  gap: var(--espacio-2);
+  padding: var(--espacio-3) var(--espacio-4);
+  border-bottom: 1px solid var(--color-borde);
 }
 
-.tituloMapa {
-  font-size: 1rem;
-  font-weight: 600;
+.titulo {
   margin: 0;
-  color: var(--color-rio, #00796f);
+  font-size: var(--tamano-base);
+  font-weight: var(--peso-bold);
+  color: var(--color-rio);
 }
 
 .leyenda {
   display: flex;
-  align-items: center;
-  gap: var(--espacio-3, 0.75rem);
-  font-size: 0.85rem;
-  color: var(--texto-secundario, #475569);
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--tamano-detalle);
+  color: var(--color-texto-secundario);
 }
 
-.leyendaItem {
+.leyenda li {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--espacio-1);
 }
 
-.puntoActividad {
+.punto {
   display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background-color: #00796f;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radio-pildora);
+  background: var(--color-rio);
 }
 
 .puntoAlojamiento {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background-color: #e07a5f;
+  background: var(--color-coral);
+}
+
+.nota {
+  margin: var(--espacio-3) var(--espacio-4);
+  font-size: var(--tamano-pequeno);
+  color: var(--color-texto-secundario);
 }
 
 .mapa {
   width: 100%;
-  height: 420px;
-  min-height: 350px;
-  background: #e2e8f0;
+  height: 22rem;
+  background: var(--color-fondo);
 }
 
-.errorFallback {
-  padding: var(--espacio-4, 1rem);
-  text-align: center;
-  color: var(--texto-secundario, #475569);
-  background: var(--fondo-suave, #f8fafc);
-  font-size: 0.95rem;
+@media (min-width: 64rem) {
+  .mapa {
+    height: 28rem;
+  }
+}
+
+.marcador {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 3px solid var(--color-superficie);
+  border-radius: var(--radio-pildora);
+  background: var(--color-rio);
+  color: var(--color-superficie);
+  font-size: var(--tamano-detalle);
+  font-weight: var(--peso-bold);
+  cursor: pointer;
+}
+
+/* El coral siempre lleva texto oscuro (tokens.css). */
+.marcadorAlojamiento {
+  background: var(--color-coral);
+  color: var(--color-texto);
+}
+
+.marcador:focus-visible {
+  outline: var(--foco-ancho) solid var(--color-foco);
+  outline-offset: var(--foco-separacion);
+}
+
+.popupLista {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--fuente-base);
+}
+
+.popupFranja {
+  margin: 0;
+  font-size: var(--tamano-detalle);
+  font-weight: var(--peso-bold);
+  color: var(--color-rio);
+}
+
+.popupNombre {
+  margin: 0;
+  font-size: var(--tamano-pequeno);
+  color: var(--color-texto);
+}
+
+.popupZona {
+  margin: var(--espacio-2) 0 0;
+  font-family: var(--fuente-base);
+  font-size: var(--tamano-detalle);
+  color: var(--color-texto-secundario);
 }
