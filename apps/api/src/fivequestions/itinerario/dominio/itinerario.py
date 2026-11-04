@@ -37,8 +37,9 @@ class ServicioDelItem:
     es_ejemplo: bool
     alergenos: frozenset[Alergeno] = frozenset()
     opciones_sin: frozenset[Alergeno] = frozenset()
-    latitud: float = 0.0
-    longitud: float = 0.0
+    # Del catálogo. Los itinerarios guardados antes de #77 no las tienen: quedan en None, sin inventarlas.
+    latitud: float | None = None
+    longitud: float | None = None
 
 
 @dataclass(frozen=True, slots=True)

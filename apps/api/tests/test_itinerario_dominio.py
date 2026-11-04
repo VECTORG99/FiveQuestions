@@ -68,3 +68,9 @@ def test_un_itinerario_con_items_fuera_de_sus_dias_no_se_construye() -> None:
             version_prompt=None,
             creado_en=datetime.now(UTC),
         )
+
+
+def test_un_servicio_sin_coordenadas_no_las_inventa() -> None:
+    servicio = ServicioDelItem("s", TipoServicio.ACTIVIDAD, "Paseo", "Centro", "", es_ejemplo=False)
+
+    assert (servicio.latitud, servicio.longitud) == (None, None)
