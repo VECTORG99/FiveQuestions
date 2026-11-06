@@ -34,6 +34,8 @@ export interface CuerpoError {
   /** Código estable para que la web decida qué mostrar. */
   codigo: string;
   detalles?: DetalleError[];
+  /** Identificador de la solicitud, el mismo de la cabecera `X-Request-ID`. Sirve para que soporte encuentre el error en los logs; no contiene datos del turista. */
+  id_solicitud?: string | null;
   /** Mensaje claro para el turista. */
   mensaje: string;
 }

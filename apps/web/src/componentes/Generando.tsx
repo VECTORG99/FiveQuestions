@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { useViaje } from "@/estado/ProveedorDeViaje";
-import { mensajeDe } from "@/estado/useCuestionario";
+import { problemaDe, type Problema } from "@/estado/useCuestionario";
 
 import { AvisoDeError, Cargando } from "./Estado";
 import estilos from "./Generando.module.css";
@@ -19,7 +19,7 @@ export const ETAPAS = [
 ];
 const RITMO_MS = 700;
 
-type Estado = { tipo: "en-curso" } | { tipo: "listo"; itinerarioId: string } | { tipo: "error"; mensaje: string };
+type Estado = { tipo: "en-curso" } | { tipo: "listo"; itinerarioId: string } | { tipo: "error"; problema: Problema };
 
 export function Etapas({ actual, listo }: { actual: number; listo: boolean }) {
   return (
@@ -62,7 +62,7 @@ export function Generando() {
         guardarSesion({ perfilId, token, itinerarioId: itinerario.id });
         setEstado({ tipo: "listo", itinerarioId: itinerario.id });
       })
-      .catch((e: unknown) => setEstado({ tipo: "error", mensaje: mensajeDe(e) }));
+      .catch((e: unknown) => setEstado({ tipo: "error", problema: problemaDe(e) }));
   }, [api, perfilId, token, guardarSesion, intento]);
 
   useEffect(() => {
@@ -89,7 +89,7 @@ export function Generando() {
   if (estado.tipo === "error") {
     return (
       <AvisoDeError
-        mensaje={estado.mensaje}
+        {...estado.problema}
         onReintentar={() => {
           setEstado({ tipo: "en-curso" });
           setActual(0);

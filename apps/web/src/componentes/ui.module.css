@@ -70,6 +70,19 @@
   text-align: center;
 }
 
+/* Código para soporte (#38): se puede copiar y no desborda en un teléfono. */
+.soporte {
+  margin: 0;
+  font-size: var(--tamano-pequeno);
+  color: var(--color-texto-secundario);
+}
+
+.soporte code {
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 @media (min-width: 64rem) {
   .botonPrincipal {
     width: auto;

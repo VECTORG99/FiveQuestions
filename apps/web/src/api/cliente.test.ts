@@ -96,6 +96,41 @@ describe("cliente de la API", () => {
     expect(error).toMatchObject({ estado, codigo: "error_inesperado", message: mensaje });
   });
 
+  it("guarda el identificador de la solicitud que la API pone en el error, para soporte (#38)", async () => {
+    const cuerpo = {
+      error: {
+        codigo: "error_interno",
+        mensaje: "Tuvimos un problema inesperado. Intenta de nuevo en unos minutos.",
+        detalles: [],
+        id_solicitud: "4b2da47359a444e3",
+      },
+    };
+    const { cliente } = clienteQueResponde(() => json(cuerpo, 500));
+
+    const error = await cliente.leerItinerario("i", "t").catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ estado: 500, codigo: "error_interno", idSolicitud: "4b2da47359a444e3" });
+  });
+
+  it("sin cuerpo de error, toma el identificador de la cabecera X-Request-ID si es seguro", async () => {
+    const conCabecera = (valor: string) => () =>
+      new Response("<html>Bad Gateway</html>", { status: 502, headers: { "X-Request-ID": valor } });
+
+    const seguro = await clienteQueResponde(conCabecera("proxy-1"))
+      .cliente.leerItinerario("i", "t")
+      .catch((e: unknown) => e);
+    const inseguro = await clienteQueResponde(conCabecera("<script>"))
+      .cliente.leerItinerario("i", "t")
+      .catch((e: unknown) => e);
+    const sinCabecera = await clienteQueResponde(() => new Response("", { status: 502 }))
+      .cliente.leerItinerario("i", "t")
+      .catch((e: unknown) => e);
+
+    expect(seguro).toMatchObject({ estado: 502, idSolicitud: "proxy-1" });
+    expect(inseguro).toMatchObject({ estado: 502, idSolicitud: null });
+    expect(sinCabecera).toMatchObject({ estado: 502, idSolicitud: null });
+  });
+
   it("sin conexión, explica que no pudo conectarse", async () => {
     const cliente = crearCliente({
       urlBase: "http://api.prueba",

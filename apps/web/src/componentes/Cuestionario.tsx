@@ -17,7 +17,7 @@ export function Cuestionario() {
   const busqueda = useSearchParams();
   const { preguntas, error, reintentar } = useCuestionario();
 
-  if (error) return <AvisoDeError mensaje={error} onReintentar={reintentar} />;
+  if (error) return <AvisoDeError {...error} onReintentar={reintentar} />;
   if (!preguntas) return <Cargando texto="Cargando las preguntas…" />;
 
   const pedido = busqueda.get("paso");
