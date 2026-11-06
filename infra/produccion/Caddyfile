@@ -1,0 +1,26 @@
+# Proxy inverso de producción (#40, arc42 §7): Caddy obtiene y renueva el certificado TLS del dominio, y por HTTP solo
+# redirige a HTTPS (RNF-12). La web y la API quedan en el mismo origen: /api y /health van a la API; el resto, a la web.
+# Con DOMINIO=localhost, Caddy firma con su CA interna: sirve para ensayar el despliegue en una máquina local.
+
+{$DOMINIO} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle /health {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}

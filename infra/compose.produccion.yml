@@ -1,0 +1,49 @@
+# Producción (#40): el stack de compose.yaml detrás de Caddy, en un solo servidor (arc42 §7).
+#
+#   docker compose -f compose.yaml -f infra/compose.produccion.yml up -d --build --wait
+#
+# Solo el proxy publica puertos: 443 con TLS y 80 para redirigir a HTTPS. La web, la API y la base quedan en la red
+# interna de Compose. Los secretos (POSTGRES_PASSWORD, P4_ENCRYPTION_KEY) llegan desde el gestor de secretos de la
+# plataforma como variables de entorno, nunca desde el repositorio. Ver infra/produccion/README.md.
+
+services:
+  proxy:
+    image: docker.io/library/caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    environment:
+      DOMINIO: ${DOMINIO:?Define DOMINIO, el nombre del sitio (ver infra/produccion/README.md)}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    volumes:
+      # Las rutas relativas se leen desde la raíz del repositorio, donde está compose.yaml.
+      - ./infra/produccion/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data # certificados y cuenta ACME: perderlos obliga a pedirlos de nuevo
+      - config-proxy:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  api:
+    ports: !reset []
+    environment:
+      API_CORS_ORIGINS: https://${DOMINIO}
+
+  web:
+    build:
+      args:
+        # La web llama a la API en su mismo origen, a través del proxy.
+        NEXT_PUBLIC_API_URL: https://${DOMINIO}
+    ports: !reset []
+
+volumes:
+  certificados:
+  config-proxy:
