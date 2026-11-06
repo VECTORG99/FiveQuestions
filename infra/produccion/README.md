@@ -75,3 +75,16 @@ cd apps/web && E2E_MODO=desplegado E2E_BASE_URL=https://fivequestions.cl npm run
 Con `DOMINIO=localhost`, Caddy firma con su CA interna y `desplegar.sh` verifica contra ella. Sirve para ensayar el
 despliegue completo en una máquina sin publicar nada. Los e2e necesitan entonces `E2E_IGNORAR_TLS=1`, porque el
 navegador no conoce esa CA.
+
+### Evidencia del ensayo
+
+| Fecha | Commit | Entorno | Resultado |
+|---|---|---|---|
+| 6-nov-2026 | `cb8d6f0` (rama de #40) | Clon limpio en una máquina local, `DOMINIO=localhost`, secretos como variables de entorno y sin `.env` | `desplegar.sh` en 29 s, con `verificar.sh` correcto y 18 de 18 e2e en modo desplegado |
+
+- `verificar.sh` comprobó que `http://localhost/` y `/api/v1/cuestionario` respondían `308` hacia HTTPS, que `/health`
+  respondía con TLS válido y la base conectada, que había HSTS, que la web estaba en `es-CL`, que la API respondía en
+  el mismo origen y que 3000, 8000 y 5432 no respondían.
+- Solo el proxy publicaba puertos (80 y 443). `respaldar.sh`, con `COMPOSE` apuntando al stack de producción, dejó su
+  respaldo con permisos `600`.
+- Pendiente con la plataforma de #37: repetir lo mismo con el dominio real y su certificado de Let's Encrypt.
