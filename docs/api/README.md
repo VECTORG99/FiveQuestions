@@ -12,10 +12,14 @@
 - **Errores:** todas las respuestas de error usan `RespuestaError`:
 
   ```json
-  {"error": {"codigo": "…", "mensaje": "…", "detalles": [{"campo": "…", "mensaje": "…"}]}}
+  {"error": {"codigo": "…", "mensaje": "…", "detalles": [{"campo": "…", "mensaje": "…"}], "id_solicitud": "…"}}
   ```
 
   Los mensajes van en español y nunca repiten lo enviado. `/health` reporta estado con `EstadoServicio`, no error.
+  `id_solicitud` es el mismo valor de la cabecera `X-Request-ID`: la web lo muestra como código para soporte y
+  permite encontrar la solicitud en los logs (ERR-02). Una ruta que no existe responde `404` con
+  `ruta_no_encontrada`, un método que la ruta no admite responde `405` con `metodo_no_permitido`, y un error no
+  controlado responde `500` con `error_interno`, sin trazas.
 
   Un mismo código puede tener descripciones distintas según la operación: el `422` de `GET /api/v1/perfiles/{id}`
   habla del identificador, y el de `POST` y `PUT .../respuestas`, de las respuestas del turista.

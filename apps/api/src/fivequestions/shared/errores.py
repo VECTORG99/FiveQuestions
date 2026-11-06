@@ -1,12 +1,16 @@
-"""Formato único de errores de la API (ERR-01): `{"error": {"codigo", "mensaje", "detalles"}}`.
+"""Formato único de errores de la API (ERR-01): `{"error": {"codigo", "mensaje", "detalles", "id_solicitud"}}`.
 
-Ningún error repite lo que envió el turista, porque sus respuestas pueden incluir datos de salud (P4).
+Ningún error repite lo que envió el turista, porque sus respuestas pueden incluir datos de salud (P4). Cada error
+lleva el identificador de su solicitud (ERR-02), el mismo de `X-Request-ID`, para que soporte lo encuentre en los logs.
 """
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException
+
+from fivequestions.shared.logs import request_id_o_ninguno
 
 
 class DetalleError(BaseModel):
@@ -18,6 +22,13 @@ class CuerpoError(BaseModel):
     codigo: str = Field(description="Código estable para que la web decida qué mostrar.")
     mensaje: str = Field(description="Mensaje claro para el turista.")
     detalles: list[DetalleError] = Field(default_factory=list)
+    id_solicitud: str | None = Field(
+        default=None,
+        description=(
+            "Identificador de la solicitud, el mismo de la cabecera `X-Request-ID`. Sirve para que soporte encuentre "
+            "el error en los logs; no contiene datos del turista."
+        ),
+    )
 
 
 class RespuestaError(BaseModel):
@@ -55,13 +66,24 @@ _MENSAJES_DE_VALIDACION = {
 }
 
 
-def _campo(ubicacion: tuple[int | str, ...]) -> str:
+# Errores que Starlette levanta antes de llegar a un endpoint: una ruta que no existe o un método que no admite.
+_ERRORES_HTTP: dict[int, tuple[str, str]] = {
+    404: ("ruta_no_encontrada", "No encontramos lo que buscas."),
+    405: ("metodo_no_permitido", "Esta dirección no admite esa acción."),
+}
+_ERROR_HTTP_OTRO = ("solicitud_no_procesada", "No pudimos procesar la solicitud.")
+
+
+def _campo(tipo: str, ubicacion: tuple[int | str, ...]) -> str:
+    if tipo == "json_invalid":
+        return "cuerpo"  # la ubicación de un JSON roto es la posición del carácter, no un campo
     partes = [str(p) for p in ubicacion if p not in ("body", "query", "path", "header")]
     return ".".join(partes) or "cuerpo"
 
 
 def responder(estado: int, cuerpo: CuerpoError, encabezados: dict[str, str] | None = None) -> JSONResponse:
-    return JSONResponse(status_code=estado, content=RespuestaError(error=cuerpo).model_dump(), headers=encabezados)
+    con_id = cuerpo.model_copy(update={"id_solicitud": request_id_o_ninguno()})
+    return JSONResponse(status_code=estado, content=RespuestaError(error=con_id).model_dump(), headers=encabezados)
 
 
 def instalar(app: FastAPI) -> None:
@@ -71,11 +93,16 @@ def instalar(app: FastAPI) -> None:
     async def _error_de_api(_: Request, exc: ErrorDeApi) -> JSONResponse:
         return responder(exc.estado, exc.cuerpo, exc.encabezados)
 
+    @app.exception_handler(HTTPException)
+    async def _http(_: Request, exc: HTTPException) -> JSONResponse:
+        codigo, mensaje = _ERRORES_HTTP.get(exc.status_code, _ERROR_HTTP_OTRO)
+        return responder(exc.status_code, CuerpoError(codigo=codigo, mensaje=mensaje), dict(exc.headers or {}))
+
     @app.exception_handler(RequestValidationError)
     async def _validacion(_: Request, exc: RequestValidationError) -> JSONResponse:
         detalles = [
             DetalleError(
-                campo=_campo(tuple(e.get("loc", ()))),
+                campo=_campo(str(e.get("type")), tuple(e.get("loc", ()))),
                 mensaje=_MENSAJES_DE_VALIDACION.get(str(e.get("type")), "Tiene un formato inválido."),
             )
             for e in exc.errors()

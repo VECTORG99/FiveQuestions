@@ -127,6 +127,18 @@
             "title": "Detalles",
             "type": "array"
           },
+          "id_solicitud": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Identificador de la solicitud, el mismo de la cabecera `X-Request-ID`. Sirve para que soporte encuentre el error en los logs; no contiene datos del turista.",
+            "title": "Id Solicitud"
+          },
           "mensaje": {
             "description": "Mensaje claro para el turista.",
             "title": "Mensaje",
