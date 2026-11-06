@@ -124,7 +124,7 @@ class MiddlewareSolicitud:
             _logger_errores.exception("error no controlado")
             if iniciada:
                 raise
-            await _responder_500(enviar)
+            await _responder_500(enviar, request_id)
         finally:
             _logger_solicitudes.info(
                 "solicitud",
@@ -138,18 +138,18 @@ class MiddlewareSolicitud:
             request_id_actual.reset(token)
 
 
-_CUERPO_500 = json.dumps(
-    {
-        "error": {
-            "codigo": "error_interno",
-            "mensaje": "Tuvimos un problema inesperado. Intenta de nuevo en unos minutos.",
-        }
-    },
-    ensure_ascii=False,
-).encode("utf-8")
+def _cuerpo_500(request_id: str) -> bytes:
+    """El mismo formato de `RespuestaError` (errores.py), armado aquí porque el middleware no pasa por FastAPI."""
+    error = {
+        "codigo": "error_interno",
+        "mensaje": "Tuvimos un problema inesperado. Intenta de nuevo en unos minutos.",
+        "detalles": [],
+        "id_solicitud": request_id,
+    }
+    return json.dumps({"error": error}, ensure_ascii=False).encode("utf-8")
 
 
-async def _responder_500(enviar: Send) -> None:
+async def _responder_500(enviar: Send, request_id: str) -> None:
     await enviar(
         {
             "type": "http.response.start",
@@ -157,4 +157,4 @@ async def _responder_500(enviar: Send) -> None:
             "headers": [(b"content-type", b"application/json; charset=utf-8")],
         }
     )
-    await enviar({"type": "http.response.body", "body": _CUERPO_500})
+    await enviar({"type": "http.response.body", "body": _cuerpo_500(request_id)})

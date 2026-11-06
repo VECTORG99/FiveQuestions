@@ -17,9 +17,9 @@ import {
   type Paso,
   type Respuestas,
 } from "@/estado/respuestas";
-import { mensajeDe, textosDe, useCuestionario } from "@/estado/useCuestionario";
+import { problemaDe, textosDe, useCuestionario, type Problema } from "@/estado/useCuestionario";
 
-import { AvisoDeError, Cargando } from "./Estado";
+import { AvisoDeError, Cargando, CodigoDeSoporte } from "./Estado";
 import estilos from "./Resumen.module.css";
 import ui from "./ui.module.css";
 
@@ -69,7 +69,7 @@ export function Resumen() {
   const { preguntas, error, reintentar } = useCuestionario();
   const [perfilConsultado, setPerfilConsultado] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  const [problema, setProblema] = useState<{ mensaje: string; detalles: readonly DetalleError[] } | null>(null);
+  const [problema, setProblema] = useState<(Problema & { detalles: readonly DetalleError[] }) | null>(null);
   const { api, sesion, respuestas, reemplazarRespuestas, guardarSesion } = viaje;
   const pendiente = primerPasoPendiente(respuestas);
 
@@ -110,13 +110,13 @@ export function Resumen() {
       guardarSesion({ perfilId, token });
       router.push("/generando");
     } catch (e) {
-      setProblema({ mensaje: mensajeDe(e), detalles: e instanceof ErrorDeApi ? e.detalles : [] });
+      setProblema({ ...problemaDe(e), detalles: e instanceof ErrorDeApi ? e.detalles : [] });
       setEnviando(false);
     }
   }
 
   const cargandoPerfil = debeCargar && !perfilConsultado;
-  if (error) return <AvisoDeError mensaje={error} onReintentar={reintentar} />;
+  if (error) return <AvisoDeError {...error} onReintentar={reintentar} />;
   if (!preguntas || sesion === undefined || cargandoPerfil) return <Cargando texto="Cargando tus respuestas…" />;
 
   return (
@@ -135,6 +135,7 @@ export function Resumen() {
               ))}
             </ul>
           ) : null}
+          <CodigoDeSoporte codigo={problema.codigoDeSoporte} />
         </div>
       ) : null}
       <div className={estilos.pie}>

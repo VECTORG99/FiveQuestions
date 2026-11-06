@@ -48,6 +48,13 @@ El foco visible es un contorno de 3 px, separado 2 px del control, en todo eleme
 - MapLibre carga su worker como recurso estático del build (`setWorkerUrl`), porque el bundle de Next no lo deja junto al módulo.
 - Los textos de los controles de MapLibre se pasan en español con la opción `locale`.
 
+## Errores
+
+Los errores se explican en español y nunca muestran el detalle técnico (ERR-01, #38):
+
+- `AvisoDeError` muestra el mensaje y, si falló el servidor, «Si el problema sigue, comparte este código con soporte», con el identificador de la solicitud. Con ese código se encuentra la solicitud en los logs de la API (ERR-02). Un error 4xx no lo muestra, porque el turista lo resuelve con el mensaje. Si la respuesta viene de un proxy intermedio (un 502 o 504 sin cuerpo de la API), solo hay código cuando ese proxy deja una cabecera `X-Request-ID` segura.
+- `src/app/not-found.tsx` reemplaza la página 404 de Next; `src/app/error.tsx`, la de error de una pantalla, con «Reintentar»; y `src/app/global-error.tsx`, la de un fallo del layout raíz, con su propio documento en `es-CL`. La página de error lleva el foco a su título al aparecer, para que un lector de pantalla anuncie el fallo. Si Next entrega el `digest` de un error del servidor, se muestra como código para soporte.
+
 ## e2e
 
 Los e2e corren contra el stack real, sin mocks (#36): la web de Next en local y la API con PostgreSQL con la semilla de ejemplo.
@@ -58,7 +65,7 @@ npm run e2e
 
 Por defecto, `e2e/entorno.mts` levanta `api` y `db` con `docker compose` (o `podman compose`) usando `infra/compose.e2e.yml`, que deja la base accesible desde el huésped, y carga la semilla con `fq-catalogo cargar ... --ejemplo`. Con `E2E_MODO=local`, en vez de Compose, reutiliza una base PostgreSQL local que ya corra y arranca la API con `uv run uvicorn`: sirve en máquinas sin Docker. La URL de la base y la clave de P4 vienen del entorno, los mismos que usan las pruebas de la API.
 
-Playwright corre cada escenario en escritorio (1440 × 900) y en móvil (390 × 844), los tamaños del prototipo. Los escenarios: flujo feliz, editar respuestas → itinerario desactualizado → regenerado, cuestionario solo con teclado, el caso de un itinerario sin el token de su pestaña, 0 errores de axe en inicio, preguntas, resumen e itinerario, y el mapa del itinerario (#77): sus marcadores, el detalle con teclado, axe con el mapa abierto y el aviso sin teselas. Las teselas son de un tercero, así que esos escenarios las sirven o las cortan con `page.route`.
+Playwright corre cada escenario en escritorio (1440 × 900) y en móvil (390 × 844), los tamaños del prototipo. Los escenarios: flujo feliz, editar respuestas → itinerario desactualizado → regenerado, cuestionario solo con teclado, el caso de un itinerario sin el token de su pestaña, 0 errores de axe en inicio, preguntas, resumen e itinerario, y el mapa del itinerario (#77): sus marcadores, el detalle con teclado, axe con el mapa abierto y el aviso sin teselas. Las teselas son de un tercero, así que esos escenarios las sirven o las cortan con `page.route`. Los errores (#38): una dirección que no existe y un itinerario que no existe, en español y con axe.
 
 ## Cliente de la API
 
@@ -70,7 +77,7 @@ con su extensión. Exige `noEmit`: si algún día se activa la emisión, `tsc` d
 
 - `npm run typecheck` primero verifica que el archivo generado coincida con el contrato. Si el contrato cambió y no se regeneró, falla con «corre npm run api:generar». Después corre `tsc`, que falla si el código usa algo que el contrato ya no tiene.
 - `esquema.test.ts` hace la misma verificación en `npm test`, así que la CI la corre en el job Web.
-- `src/api/cliente.ts` expone una función por operación: `cuestionario`, `crearPerfil`, `leerPerfil`, `editarRespuestas`, `generarItinerario` y `leerItinerario`. Los errores llegan como `ErrorDeApi`, con el mensaje en español de la API (ERR-01). Si la respuesta no trae ese mensaje, por ejemplo con un 502 del proxy o sin conexión, usa uno propio según el estado. Nunca muestra el detalle técnico.
+- `src/api/cliente.ts` expone una función por operación: `cuestionario`, `crearPerfil`, `leerPerfil`, `editarRespuestas`, `generarItinerario` y `leerItinerario`. Los errores llegan como `ErrorDeApi`, con el mensaje en español de la API (ERR-01). Si la respuesta no trae ese mensaje, por ejemplo con un 502 del proxy o sin conexión, usa uno propio según el estado. Nunca muestra el detalle técnico. `ErrorDeApi.idSolicitud` guarda el `X-Request-ID` de la solicitud (del cuerpo del error o de la cabecera, solo si calza con el patrón seguro), y `problemaDe` lo ofrece como código para soporte cuando falló el servidor (5xx).
 
 ## Plan
 

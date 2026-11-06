@@ -7,7 +7,7 @@ import type { ItemSalida, ItinerarioSalida, PerfilSalida, PreguntaSalida } from 
 import { dias, enumerar, nombresDeAlergenos, personas, pesos } from "@/estado/formato";
 import { useViaje } from "@/estado/ProveedorDeViaje";
 import { ALERGIA, desdeElPerfil } from "@/estado/respuestas";
-import { mensajeDe, textosDe, useCuestionario } from "@/estado/useCuestionario";
+import { problemaDe, textosDe, useCuestionario, type Problema } from "@/estado/useCuestionario";
 
 import { AvisoDeError, Cargando } from "./Estado";
 import estilos from "./Itinerario.module.css";
@@ -210,7 +210,7 @@ export function Itinerario({ id }: { id: string }) {
   const { api, sesion, reemplazarRespuestas } = useViaje();
   const { preguntas, error: errorCuestionario, reintentar } = useCuestionario();
   const [datos, setDatos] = useState<Omit<DatosDeItinerario, "preguntas"> | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Problema | null>(null);
 
   useEffect(() => {
     if (!sesion) return;
@@ -221,7 +221,7 @@ export function Itinerario({ id }: { id: string }) {
         setDatos({ itinerario, perfil });
         reemplazarRespuestas(desdeElPerfil(perfil.respuestas)); // para «Cambiar respuestas»
       })
-      .catch((e: unknown) => vigente && setError(mensajeDe(e)));
+      .catch((e: unknown) => vigente && setError(problemaDe(e)));
     return () => {
       vigente = false;
     };
@@ -237,11 +237,11 @@ export function Itinerario({ id }: { id: string }) {
       </main>
     );
   }
-  if (errorCuestionario) return <AvisoDeError mensaje={errorCuestionario} onReintentar={reintentar} />;
+  if (errorCuestionario) return <AvisoDeError {...errorCuestionario} onReintentar={reintentar} />;
   if (error) {
     return (
       <main className={estilos.pagina}>
-        <AvisoDeError mensaje={error} onReintentar={() => setError(null)} />
+        <AvisoDeError {...error} onReintentar={() => setError(null)} />
         <Link href="/preguntas" className={ui.botonPrincipal}>
           Responder las preguntas
         </Link>

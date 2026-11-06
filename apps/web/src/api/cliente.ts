@@ -37,14 +37,30 @@ export class ErrorDeApi extends Error {
   readonly estado: number;
   readonly codigo: string;
   readonly detalles: readonly DetalleError[];
+  /** El `X-Request-ID` de la solicitud: con él, soporte la encuentra en los logs de la API (ERR-02). */
+  readonly idSolicitud: string | null;
 
-  constructor(estado: number, codigo: string, mensaje: string, detalles: readonly DetalleError[] = []) {
+  constructor(
+    estado: number,
+    codigo: string,
+    mensaje: string,
+    detalles: readonly DetalleError[] = [],
+    idSolicitud: string | null = null,
+  ) {
     super(mensaje);
     this.name = "ErrorDeApi";
     this.estado = estado;
     this.codigo = codigo;
     this.detalles = detalles;
+    this.idSolicitud = idSolicitud;
   }
+}
+
+// El mismo patrón que acepta la API: lo que no calce (por ejemplo, de un proxy intermedio) no se muestra.
+const ID_SOLICITUD_SEGURO = /^[A-Za-z0-9._-]{1,64}$/;
+
+function idSolicitudSeguro(valor: unknown): string | null {
+  return typeof valor === "string" && ID_SOLICITUD_SEGURO.test(valor) ? valor : null;
 }
 
 type Pedido<K extends NombreDeOperacion> = {
@@ -62,7 +78,7 @@ export type OpcionesDelCliente = {
 
 function esCuerpoDeError(
   valor: unknown,
-): valor is { error: { codigo: string; mensaje: string; detalles?: DetalleError[] } } {
+): valor is { error: { codigo: string; mensaje: string; detalles?: DetalleError[]; id_solicitud?: unknown } } {
   if (typeof valor !== "object" || valor === null || !("error" in valor)) return false;
   const error = (valor as { error: unknown }).error;
   const detalles = (error as { detalles?: unknown }).detalles;
@@ -82,12 +98,13 @@ async function errorDesde(respuesta: Response): Promise<ErrorDeApi> {
   } catch {
     // sin cuerpo JSON: se usa el mensaje según el estado
   }
+  const deLaCabecera = idSolicitudSeguro(respuesta.headers.get("X-Request-ID"));
   if (esCuerpoDeError(cuerpo)) {
-    const { codigo, mensaje, detalles = [] } = cuerpo.error;
-    return new ErrorDeApi(respuesta.status, codigo, mensaje, detalles);
+    const { codigo, mensaje, detalles = [], id_solicitud } = cuerpo.error;
+    return new ErrorDeApi(respuesta.status, codigo, mensaje, detalles, idSolicitudSeguro(id_solicitud) ?? deLaCabecera);
   }
   const mensaje = MENSAJES_POR_ESTADO[respuesta.status] ?? MENSAJE_GENERICO;
-  return new ErrorDeApi(respuesta.status, "error_inesperado", mensaje);
+  return new ErrorDeApi(respuesta.status, "error_inesperado", mensaje, [], deLaCabecera);
 }
 
 function rutaCon(plantilla: string, parametros: Readonly<Record<string, string>>): string {

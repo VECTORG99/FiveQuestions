@@ -54,7 +54,7 @@ Las pruebas de integración (`-m integracion`) crean una base temporal vacía en
 
 ## Logs
 
-Cada solicitud deja una línea JSON en stdout con `request_id`, método, ruta, estado y duración (ERR-02). El `request_id` se devuelve en la cabecera `X-Request-ID`; si la solicitud trae uno seguro, se reusa. Nunca se registran cuerpos ni cadenas de consulta.
+Cada solicitud deja una línea JSON en stdout con `request_id`, método, ruta, estado y duración (ERR-02). El `request_id` se devuelve en la cabecera `X-Request-ID` y, en cada error, en `error.id_solicitud`; si la solicitud trae uno seguro, se reusa. Nunca se registran cuerpos ni cadenas de consulta.
 
 ## LLM opcional
 
