@@ -109,10 +109,12 @@ navegador no conoce esa CA.
 | Fecha | Commit | Entorno | Resultado |
 |---|---|---|---|
 | 6-nov-2026 | `cb8d6f0` (rama de #40) | Clon limpio en una máquina local, `DOMINIO=localhost`, secretos como variables de entorno y sin `.env` | `desplegar.sh` en 29 s, con `verificar.sh` correcto y 18 de 18 e2e en modo desplegado |
+| 6-nov-2026 | `037b36f` (rama de #40, tras la revisión) | Redespliegue sobre el mismo clon | `verificar.sh` correcto con la prueba TCP de 3000, 8000, 5432 y 2019, la configuración nueva de Caddy activa (`X-Frame-Options`) y 18 de 18 e2e |
 
 - `verificar.sh` comprobó que `http://localhost/` y `/api/v1/cuestionario` respondían `308` hacia HTTPS, que `/health`
   respondía con TLS válido y la base conectada, que había HSTS, que la web estaba en `es-CL`, que la API respondía en
   el mismo origen y que 3000, 8000 y 5432 no respondían.
 - Solo el proxy publicaba puertos (80 y 443). `respaldar.sh`, con `COMPOSE` apuntando al stack de producción, dejó su
   respaldo con permisos `600`.
+- `DESPLEGAR_REF` hacia un commit sin este despliegue se rechazó antes del checkout, y el servidor quedó en su commit.
 - Pendiente con la plataforma de #37: repetir lo mismo con el dominio real y su certificado de Let's Encrypt.
