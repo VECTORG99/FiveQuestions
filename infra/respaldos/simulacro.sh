@@ -3,13 +3,15 @@
 # sigue cifrada dentro de él.
 #
 #   1. Con la API real, crea un perfil con P4 (alergia al gluten) y genera su itinerario.
-#   2. Respalda la base con respaldar.sh y comprueba que la tabla de respuestas no trae P4 en claro.
+#   2. Respalda la base con respaldar.sh y verifica, con verificar_p4.py y su control negativo, que P4 está cifrada.
 #   3. Borra la base entera (el volumen de db) y levanta el stack con una base vacía.
-#   4. Restaura el respaldo con restaurar.sh y mide cuánto tarda.
+#   4. Restaura el respaldo con restaurar.sh y mide la restauración y la recuperación completa desde el paso 3.
 #   5. Con el token del perfil, el perfil y el itinerario deben ser los mismos de antes, P4 incluida.
 #
-# BORRA LA BASE DEL STACK LOCAL: por eso pide --confirmo-borrar-la-base. Necesita el stack levantado
-# (docker compose up -d --wait), curl y python3. Variables: API_URL (por defecto http://127.0.0.1:8000) y COMPOSE.
+# BORRA LA BASE DEL STACK LOCAL: por eso pide --confirmo-borrar-la-base. El respaldo queda en RESPALDOS_DIR (por
+# defecto ~/fivequestions-respaldos), así que si algo falla después del paso 3 la base se recupera con restaurar.sh.
+# Necesita el stack levantado con el catálogo cargado, curl y python3. Variables: API_URL (por defecto
+# http://127.0.0.1:8000), RESPALDOS_DIR y COMPOSE.
 set -euo pipefail
 
 if [[ "${1:-}" != "--confirmo-borrar-la-base" ]]; then
@@ -20,14 +22,29 @@ fi
 aqui="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 raiz="$(cd "$aqui/../.." && pwd)"
 api="${API_URL:-http://127.0.0.1:8000}"
+export RESPALDOS_DIR="${RESPALDOS_DIR:-$HOME/fivequestions-respaldos}"
 read -r -a compose <<< "${COMPOSE:-docker compose}"
-trabajo="$(mktemp -d)"
-trap 'rm -rf "$trabajo"' EXIT
+trabajo="$(mktemp -d)" # solo respuestas de la API para comparar; el respaldo va a RESPALDOS_DIR
+archivo=""
+base_borrada=0
+al_salir() {
+  local estado=$?
+  rm -rf "$trabajo"
+  if ((estado != 0 && base_borrada)); then
+    echo "La base del stack local quedó borrada. Recupérala con: $aqui/restaurar.sh $archivo" >&2
+  fi
+}
+trap al_salir EXIT
 cd "$raiz"
 
 paso() { printf '\n== %s\n' "$*"; }
-falla() { echo "FALLA: $*" >&2; exit 1; }
+falla() {
+  echo "FALLA: $*" >&2
+  exit 1
+}
 json() { python3 -c "import json, sys; print(json.load(sys.stdin)$1)"; }
+ahora() { python3 -c 'import time; print(time.time())'; }
+segundos_desde() { python3 -c "import time; print(f'{time.time() - $1:.1f}')"; }
 
 paso "1. Perfil con P4 e itinerario, con la API real"
 perfil="$(curl -fsS -X POST "$api/api/v1/perfiles" -H 'Content-Type: application/json' -d '{
@@ -42,16 +59,17 @@ curl -fsS "$api/api/v1/itinerarios/$itinerario" "${autorizacion[@]}" > "$trabajo
 echo "perfil $id e itinerario $itinerario"
 
 paso "2. Respaldo, y P4 cifrada dentro de él"
-archivo="$(RESPALDOS_DIR="$trabajo/respaldos" "$aqui/respaldar.sh")"
-echo "respaldo: $(basename "$archivo") ($(du -k "$archivo" | cut -f1) KB)"
-"${compose[@]}" exec -T db pg_restore --data-only --table=perfil_version --file=- < "$archivo" > "$trabajo/respuestas.sql"
-grep -q "$id" "$trabajo/respuestas.sql" || falla "el respaldo no trae las respuestas del perfil"
-if grep -Eiq 'alergia|gluten' "$trabajo/respuestas.sql"; then
-  falla "el respaldo trae P4 en claro"
-fi
-echo "las respuestas del perfil están en el respaldo, con P4 solo como texto cifrado"
+archivo="$("$aqui/respaldar.sh")"
+echo "respaldo: $archivo ($(du -k "$archivo" | cut -f1) KB)"
+python3 -I "$aqui/verificar_p4.py" --autoprueba || falla "el verificador de P4 no detecta P4 en claro"
+"${compose[@]}" exec -T db pg_restore --data-only --table=perfil_version --file=- < "$archivo" \
+  | python3 -I "$aqui/verificar_p4.py" --perfil "$id" alergia-alimentaria gluten \
+  || falla "P4 no está cifrada dentro del respaldo"
+echo "el respaldo trae las respuestas del perfil, con P4 cifrada con AES-GCM y sin P4 en claro"
 
 paso "3. Se borra la base y el stack vuelve con una base vacía"
+inicio_recuperacion="$(ahora)"
+base_borrada=1
 "${compose[@]}" down --volumes
 "${compose[@]}" up -d --wait --wait-timeout 300
 codigo="$(curl -s -o /dev/null -w '%{http_code}' "$api/api/v1/perfiles/$id" "${autorizacion[@]}")"
@@ -59,26 +77,28 @@ codigo="$(curl -s -o /dev/null -w '%{http_code}' "$api/api/v1/perfiles/$id" "${a
 echo "el perfil ya no existe"
 
 paso "4. Restauración"
-inicio="$(date +%s.%N)"
+inicio_restauracion="$(ahora)"
 "$aqui/restaurar.sh" "$archivo"
-fin="$(date +%s.%N)"
-segundos="$(python3 -c "print(f'{$fin - $inicio:.1f}')")"
+restauracion="$(segundos_desde "$inicio_restauracion")"
+recuperacion="$(segundos_desde "$inicio_recuperacion")"
+base_borrada=0
 
 paso "5. Perfil e itinerario iguales a los de antes, P4 incluida"
 curl -fsS "$api/api/v1/perfiles/$id" "${autorizacion[@]}" > "$trabajo/perfil-despues.json"
 curl -fsS "$api/api/v1/itinerarios/$itinerario" "${autorizacion[@]}" > "$trabajo/itinerario-despues.json"
 for que in perfil itinerario; do
-  python3 - "$trabajo/$que-antes.json" "$trabajo/$que-despues.json" <<'PY' || falla "el $que restaurado no es igual al de antes"
+  python3 - "$trabajo/$que-antes.json" "$trabajo/$que-despues.json" << 'PY' || falla "el $que restaurado no es igual al de antes"
 import json, sys
 antes, despues = (json.load(open(ruta, encoding="utf-8")) for ruta in sys.argv[1:])
 sys.exit(0 if antes == despues else 1)
 PY
 done
-python3 - "$trabajo/perfil-despues.json" <<'PY' || falla "la P4 restaurada no es la que se guardó"
+python3 - "$trabajo/perfil-despues.json" << 'PY' || falla "la P4 restaurada no es la que se guardó"
 import json, sys
 respuestas = json.load(open(sys.argv[1], encoding="utf-8"))["respuestas"]
 sys.exit(0 if (respuestas["p4"], respuestas["alergenos"]) == ("alergia-alimentaria", ["gluten"]) else 1)
 PY
 
 paso "Resultado"
-echo "Simulacro correcto: restauración en ${segundos} s; el perfil, su P4 y su itinerario volvieron intactos."
+echo "Simulacro correcto: restauración en ${restauracion} s y recuperación completa (base vacía + restauración) en" \
+  "${recuperacion} s; el perfil, su P4 y su itinerario volvieron intactos."
