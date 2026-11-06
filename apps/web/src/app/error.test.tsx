@@ -8,7 +8,8 @@ describe("página de error (#38)", () => {
     const retry = vi.fn();
     render(<ErrorDePagina error={new Error("TypeError: cannot read properties of undefined")} retry={retry} />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Algo salió mal" })).toBeInTheDocument();
+    // La pantalla cambió sin navegar: el foco va al título para que un lector de pantalla anuncie el fallo.
+    expect(screen.getByRole("heading", { level: 1, name: "Algo salió mal" })).toHaveFocus();
     expect(screen.getByRole("main")).not.toHaveTextContent("TypeError");
     fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(retry).toHaveBeenCalledOnce();

@@ -52,8 +52,8 @@ El foco visible es un contorno de 3 px, separado 2 px del control, en todo eleme
 
 Los errores se explican en español y nunca muestran el detalle técnico (ERR-01, #38):
 
-- `AvisoDeError` muestra el mensaje y, si falló el servidor, «Si el problema sigue, comparte este código con soporte», con el identificador de la solicitud. Con ese código se encuentra la solicitud en los logs de la API (ERR-02). Un error 4xx no lo muestra, porque el turista lo resuelve con el mensaje.
-- `src/app/not-found.tsx` reemplaza la página 404 de Next; `src/app/error.tsx`, la de error de una pantalla, con «Reintentar»; y `src/app/global-error.tsx`, la de un fallo del layout raíz, con su propio documento en `es-CL`. Si Next entrega el `digest` de un error del servidor, se muestra como código para soporte.
+- `AvisoDeError` muestra el mensaje y, si falló el servidor, «Si el problema sigue, comparte este código con soporte», con el identificador de la solicitud. Con ese código se encuentra la solicitud en los logs de la API (ERR-02). Un error 4xx no lo muestra, porque el turista lo resuelve con el mensaje. Si la respuesta viene de un proxy intermedio (un 502 o 504 sin cuerpo de la API), solo hay código cuando ese proxy deja una cabecera `X-Request-ID` segura.
+- `src/app/not-found.tsx` reemplaza la página 404 de Next; `src/app/error.tsx`, la de error de una pantalla, con «Reintentar»; y `src/app/global-error.tsx`, la de un fallo del layout raíz, con su propio documento en `es-CL`. La página de error lleva el foco a su título al aparecer, para que un lector de pantalla anuncie el fallo. Si Next entrega el `digest` de un error del servidor, se muestra como código para soporte.
 
 ## e2e
 

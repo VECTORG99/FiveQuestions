@@ -85,7 +85,7 @@ def test_un_error_no_controlado_responde_500_en_espanol_sin_trazas_y_con_el_iden
 
     @app.get("/falla")
     def falla() -> None:
-        raise RuntimeError("detalle interno del servidor")
+        raise RuntimeError("detalle interno: alergia al " + "glu" + "ten")  # P4 armada aquí, no literal
 
     with TestClient(app, raise_server_exceptions=False) as cliente:
         respuesta = cliente.get("/falla", headers={"X-Request-ID": "soporte-500"})
@@ -99,8 +99,25 @@ def test_un_error_no_controlado_responde_500_en_espanol_sin_trazas_y_con_el_iden
             "id_solicitud": "soporte-500",
         }
     }
-    assert "detalle interno" not in respuesta.text
+    for dato in ("detalle interno", "alergia", "gluten"):
+        assert dato not in respuesta.text
     _sin_trazas(respuesta.text)
+
+
+def test_el_500_lleva_cors_para_que_la_web_lea_el_mensaje_y_el_identificador() -> None:
+    app = create_app(Configuracion(database_url=URL_SIN_SERVIDOR, api_cors_origins="http://localhost:3000"))
+
+    @app.get("/falla")
+    def falla() -> None:
+        raise RuntimeError("falla")
+
+    with TestClient(app, raise_server_exceptions=False) as cliente:
+        respuesta = cliente.get("/falla", headers={"Origin": "http://localhost:3000"})
+
+    assert respuesta.status_code == 500
+    assert respuesta.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert "X-Request-ID" in respuesta.headers["access-control-expose-headers"]
+    assert respuesta.json()["error"]["id_solicitud"] == respuesta.headers["x-request-id"]
 
 
 def test_los_errores_esperados_tambien_llevan_el_identificador(cliente_sin_base: TestClient) -> None:

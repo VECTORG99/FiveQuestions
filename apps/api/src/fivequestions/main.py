@@ -80,6 +80,10 @@ def create_app(configuracion: Configuracion | None = None) -> FastAPI:
         ],
         lifespan=ciclo_de_vida,
     )
+    # El último middleware que se agrega queda por fuera. CORS va por fuera de MiddlewareSolicitud para que también el
+    # 500 que arma ese middleware lleve sus cabeceras: si no, el navegador no deja leer el mensaje ni el identificador
+    # (#38). Las solicitudes preflight las responde CORS y no pasan por el registro de solicitudes.
+    app.add_middleware(MiddlewareSolicitud)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.origenes_cors,
@@ -87,7 +91,6 @@ def create_app(configuracion: Configuracion | None = None) -> FastAPI:
         allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
         expose_headers=["X-Request-ID"],
     )
-    app.add_middleware(MiddlewareSolicitud)
     app.include_router(health.router)
     app.include_router(cuestionario_http.router)
     app.include_router(perfil_http.router)
