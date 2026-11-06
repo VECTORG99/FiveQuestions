@@ -16,8 +16,9 @@ services:
       - "443:443"
       - "443:443/udp" # HTTP/3
     volumes:
-      # Las rutas relativas se leen desde la raíz del repositorio, donde está compose.yaml.
-      - ./infra/produccion/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Las rutas relativas se leen desde la raíz del repositorio, donde está compose.yaml. Se monta la carpeta y no el
+      # archivo: un archivo montado queda fijo al que había al crear el contenedor, y un checkout lo reemplaza.
+      - ./infra/produccion:/etc/caddy:ro
       - certificados:/data # certificados y cuenta ACME: perderlos obliga a pedirlos de nuevo
       - config-proxy:/config
     depends_on:
@@ -36,6 +37,8 @@ services:
     ports: !reset []
     environment:
       API_CORS_ORIGINS: https://${DOMINIO}
+      # uvicorn confía en X-Forwarded-* solo si vienen del proxy; la API no tiene puertos publicados.
+      FORWARDED_ALLOW_IPS: "*"
 
   web:
     build:

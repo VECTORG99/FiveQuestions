@@ -27,11 +27,28 @@ Internet ──80/443──▶ proxy (Caddy) ──▶ web:3000   (red interna d
 ## Secretos
 
 `POSTGRES_PASSWORD` y `P4_ENCRYPTION_KEY` viven en el gestor de secretos de la plataforma, nunca en el repositorio
-(HD-FQ-SEC-001). Llegan a Compose como variables de entorno, junto con `POSTGRES_DB`, `POSTGRES_USER` y `DOMINIO`,
-que no son secretos. Si la plataforma solo entrega un archivo, debe quedar fuera del repositorio, con permisos `600`,
-y pasarse a Compose con `--env-file`, por ejemplo con
-`COMPOSE="docker compose --env-file /etc/fivequestions/entorno -f compose.yaml -f infra/compose.produccion.yml"`.
-La clave de P4 se respalda aparte de los respaldos de la base ([`../respaldos`](../respaldos/README.md)).
+(HD-FQ-SEC-001). La plataforma los deja en un archivo de entorno fuera del repositorio, solo legible por root (`600`),
+junto con `POSTGRES_DB`, `POSTGRES_USER` y `DOMINIO`, que no son secretos:
+
+```bash
+# /etc/fivequestions/entorno, escrito por el gestor de secretos de la plataforma
+POSTGRES_DB=…
+POSTGRES_USER=…
+POSTGRES_PASSWORD=…
+P4_ENCRYPTION_KEY=…
+DOMINIO=fivequestions.cl
+```
+
+Compose interpola esas variables en **cada** orden, también en `exec` y en los respaldos. Por eso todas las órdenes de
+abajo usan la misma `COMPOSE`, que le pasa ese archivo a Compose. `cron` corre con un entorno vacío y sin ella no
+podría respaldar:
+
+```bash
+export COMPOSE="docker compose --env-file /etc/fivequestions/entorno -f compose.yaml -f infra/compose.produccion.yml"
+```
+
+La clave de P4 se respalda aparte de los respaldos de la base ([`../respaldos`](../respaldos/README.md)). Las variables
+del LLM (`LLM_*`) todavía no llegan a la API: se agregan con su adaptador real, en #68.
 
 ## Desplegar
 
@@ -40,31 +57,42 @@ DOMINIO=fivequestions.cl infra/produccion/desplegar.sh
 ```
 
 1. Se niega a desplegar un árbol con cambios sin commitear.
-2. Trae `origin/main` y lo deja tal cual (`git checkout --detach`): lo desplegado es siempre un commit de `main`.
+2. Trae `origin/main` y lo deja tal cual: lo desplegado es siempre un commit de `main`, y el servidor queda en ese
+   commit con HEAD desacoplado.
 3. Construye las imágenes de ese commit y levanta el stack hasta que todos los servicios estén sanos. La API aplica
-   las migraciones al arrancar.
+   las migraciones al arrancar. Caddy recarga su configuración, por si el proxy no se recreó.
 4. Corre `verificar.sh` contra el dominio.
 
 En el primer despliegue se carga el catálogo, una sola vez:
 
 ```bash
-docker compose -f compose.yaml -f infra/compose.produccion.yml exec -T api fq-catalogo cargar datos/catalogo_valdivia_sernatur.json
+$COMPOSE exec -T api fq-catalogo cargar datos/catalogo_valdivia_sernatur.json
 ```
 
 Respaldos diarios con el stack de producción, como en [`../respaldos`](../respaldos/README.md):
 
 ```cron
-17 4 * * * cd /opt/FiveQuestions && COMPOSE="docker compose -f compose.yaml -f infra/compose.produccion.yml" RESPALDOS_DIR=/mnt/respaldos/fivequestions infra/respaldos/respaldar.sh >> /var/log/fivequestions-respaldos.log 2>&1
+17 4 * * * cd /opt/FiveQuestions && COMPOSE="docker compose --env-file /etc/fivequestions/entorno -f compose.yaml -f infra/compose.produccion.yml" RESPALDOS_DIR=/mnt/respaldos/fivequestions infra/respaldos/respaldar.sh >> /var/log/fivequestions-respaldos.log 2>&1
 ```
 
-Para volver a una versión anterior: `DESPLEGAR_REF=<commit> DOMINIO=… infra/produccion/desplegar.sh`. Las migraciones
-no se deshacen solas: si la versión nueva cambió el esquema, primero se restaura el respaldo previo al despliegue.
+Para volver a una versión anterior: `DESPLEGAR_REF=<commit> DOMINIO=… infra/produccion/desplegar.sh`. Solo sirve con
+commits que ya tengan este despliegue (`infra/compose.produccion.yml`); el script lo comprueba antes del checkout. Las
+migraciones no se deshacen solas: si la versión nueva cambió el esquema, primero se restaura el respaldo previo al
+despliegue.
 
 ## Verificar
 
-`verificar.sh` comprueba lo que pide #40 desde fuera: que nada responda en HTTP plano salvo la redirección a HTTPS, el
-certificado, HSTS, la web en `es-CL`, la API y la base, y que 3000, 8000 y 5432 no respondan. El flujo completo se
-prueba con los e2e contra el entorno desplegado, sin levantar nada local:
+`verificar.sh` comprueba desde fuera lo que pide #40:
+
+- que por HTTP solo haya una redirección a HTTPS;
+- el certificado, HSTS, la web en `es-CL`, la API y la base;
+- que 3000, 8000, 5432 y la administración de Caddy (2019) no acepten conexiones TCP.
+
+En el primer despliegue espera hasta un minuto a que Let's Encrypt emita el certificado. `/health` queda público a
+propósito: dice si la API y la base responden, sin más detalle.
+
+El flujo completo se prueba con los e2e contra el entorno desplegado, sin levantar nada local. Los e2e crean perfiles e
+itinerarios de prueba, así que se corren contra staging, o contra producción antes de abrirla al público:
 
 ```bash
 cd apps/web && E2E_MODO=desplegado E2E_BASE_URL=https://fivequestions.cl npm run e2e
