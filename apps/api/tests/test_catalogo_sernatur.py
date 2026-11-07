@@ -123,14 +123,18 @@ def test_normalizar_servicio_sernatur_produce_registro_valido() -> None:
         (39.87243, -73.3952, (-39.87243, -73.3952)),  # signo de la latitud perdido
         (-73.2552, -39.81616, (-39.81616, -73.2552)),  # latitud y longitud invertidas
         (-33.45, -70.66, (-33.45, -70.66)),  # otra comuna de Chile: se respeta
+        (-53.16, -70.91, (-53.16, -70.91)),  # Punta Arenas
+        (-27.11, -109.35, (-27.11, -109.35)),  # Rapa Nui
+        (-33.64, -78.83, (-33.64, -78.83)),  # Juan Fernández
         (0.0, 0.0, None),  # fuera de Chile: no se adivina
         (-39.8, -10.0, None),
+        (-62.2, -58.96, None),  # Antártica: fuera del alcance de la regla
     ],
 )
 def test_normalizar_coordenadas_corrige_signo_y_orden_de_sernatur(
     lat: float, lng: float, esperado: tuple[float, float] | None
 ) -> None:
-    """Chile está al sur y al oeste, y su longitud siempre es mayor que su latitud en valor absoluto (#85)."""
+    """Chile está al sur y al oeste, y fuera de la Antártica su longitud supera a su latitud en valor absoluto (#85)."""
     assert normalizar_coordenadas(lat, lng) == esperado
 
 

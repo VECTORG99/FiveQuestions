@@ -93,6 +93,19 @@ El comando termina con uno de estos códigos:
 - Nunca se carga sola: ni con las migraciones ni al arrancar la API.
 - Los datos reales esperan la fuente que defina [#12](https://github.com/VECTORG99/FiveQuestions/issues/12).
 
+### Catálogo real
+
+`datos/catalogo_valdivia_sernatur.json` viene del registro público de SERNATUR (#78), con `fq-catalogo sernatur`.
+`tests/test_catalogo_real.py` lo valida en la CI: servicios válidos, ninguno de ejemplo, ids únicos y coordenadas
+dentro de Valdivia.
+
+- **Coordenadas normalizadas (#85).** El registro trae algunas con el signo perdido o con latitud y longitud
+  invertidas. El importador las corrige con `normalizar_coordenadas`: ambas negativas, y la longitud mayor que la
+  latitud en valor absoluto. Así se corrigieron 4 servicios del archivo, por lo que esas coordenadas no son
+  idénticas a las publicadas.
+- **Ubicaciones aproximadas.** Si SERNATUR no trae coordenadas utilizables, el servicio queda en el centro de su
+  zona, con un aviso en el log del importador.
+
 ### Campos
 
 - **Obligatorios:** `id`, `destino`, `tipo`, `nombre`, `zona`, `latitud`, `longitud`, `precio_por_persona`, `capacidad_min`, `capacidad_max`, `intensidad`, `accesible`, `alergenos`, `es_ejemplo` y `fuente`.
