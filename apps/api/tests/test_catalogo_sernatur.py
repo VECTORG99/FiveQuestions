@@ -7,9 +7,11 @@ import pytest
 
 from fivequestions.catalogo.adaptadores.cli import main as cli_main
 from fivequestions.catalogo.adaptadores.sernatur import (
+    COORDENADAS_ZONA,
     ClienteSernatur,
     TarjetaSernatur,
     extraer_catalogo_sernatur,
+    normalizar_coordenadas,
     normalizar_servicio_sernatur,
 )
 from fivequestions.catalogo.dominio.servicio import ServicioTuristico
@@ -111,6 +113,43 @@ def test_normalizar_servicio_sernatur_produce_registro_valido() -> None:
     assert isinstance(validado, ServicioTuristico)
     assert validado.nombre == "Parque Oncol"
     assert validado.tipo == TipoServicio.ALOJAMIENTO
+
+
+@pytest.mark.parametrize(
+    ("lat", "lng", "esperado"),
+    [
+        (-39.84705, -73.21389, (-39.84705, -73.21389)),  # correctas
+        (39.84705, 73.21389, (-39.84705, -73.21389)),  # ambos signos perdidos
+        (39.87243, -73.3952, (-39.87243, -73.3952)),  # signo de la latitud perdido
+        (-73.2552, -39.81616, (-39.81616, -73.2552)),  # latitud y longitud invertidas
+        (-33.45, -70.66, (-33.45, -70.66)),  # otra comuna de Chile: se respeta
+        (0.0, 0.0, None),  # fuera de Chile: no se adivina
+        (-39.8, -10.0, None),
+    ],
+)
+def test_normalizar_coordenadas_corrige_signo_y_orden_de_sernatur(
+    lat: float, lng: float, esperado: tuple[float, float] | None
+) -> None:
+    """Chile está al sur y al oeste, y su longitud siempre es mayor que su latitud en valor absoluto (#85)."""
+    assert normalizar_coordenadas(lat, lng) == esperado
+
+
+def _servicio_con_coordenadas(lat: float, lng: float) -> dict[str, object]:
+    tarjeta = TarjetaSernatur(href="/12973-setur", nombre="Setur", clase="Camping o recinto de campamento")
+    detalles = {"lat": lat, "lng": lng, "direccion": "Picarte 123", "localidad": "Valdivia"}
+    return normalizar_servicio_sernatur(tarjeta, detalles, destino_id="valdivia")
+
+
+def test_un_servicio_con_coordenadas_invertidas_queda_en_valdivia() -> None:
+    registro = _servicio_con_coordenadas(-73.2552, -39.81616)
+
+    assert (registro["latitud"], registro["longitud"]) == (-39.81616, -73.2552)
+
+
+def test_un_servicio_con_coordenadas_imposibles_usa_el_centro_de_su_zona() -> None:
+    registro = _servicio_con_coordenadas(0.0, 0.0)
+
+    assert (registro["latitud"], registro["longitud"]) == COORDENADAS_ZONA["Centro"]
 
 
 def test_normalizar_servicio_gastronomico() -> None:
