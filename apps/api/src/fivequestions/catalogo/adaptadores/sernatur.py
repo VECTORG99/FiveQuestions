@@ -61,6 +61,26 @@ COORDENADAS_ZONA = {
 }
 
 
+# Chile continental, Rapa Nui y Juan Fernández, con margen. La Antártica queda fuera: ahí la latitud supera a la
+# longitud en valor absoluto y la regla de abajo no sirve.
+_LATITUD_CHILE = (-56.5, -17.0)
+_LONGITUD_CHILE = (-110.0, -66.0)
+
+
+def normalizar_coordenadas(lat: float, lng: float) -> tuple[float, float] | None:
+    """Corrige los errores frecuentes del registro de SERNATUR (#85): signos perdidos y latitud y longitud invertidas.
+
+    Chile está al sur y al oeste, así que ambas coordenadas son negativas; y en Chile continental, Rapa Nui y Juan
+    Fernández la longitud es mayor que la latitud en valor absoluto. Si aun así quedan fuera de ese rango, devuelve
+    None: no se adivina.
+    """
+    latitud, longitud = -abs(lat), -abs(lng)
+    if abs(latitud) > abs(longitud):
+        latitud, longitud = longitud, latitud
+    dentro = _LATITUD_CHILE[0] <= latitud <= _LATITUD_CHILE[1] and _LONGITUD_CHILE[0] <= longitud <= _LONGITUD_CHILE[1]
+    return (latitud, longitud) if dentro else None
+
+
 def _normalizar_slug(texto: str) -> str:
     s = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode("ascii").lower()
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
@@ -304,11 +324,11 @@ def normalizar_servicio_sernatur(
             zona = zname
             break
 
-    if lat is not None and lng is not None:
-        lat_f = float(lat)
-        lng_f = float(lng)
-    else:
-        lat_f, lng_f = COORDENADAS_ZONA[zona]
+    coordenadas = normalizar_coordenadas(float(lat), float(lng)) if lat is not None and lng is not None else None
+    if coordenadas is None:
+        # Sin coordenadas utilizables, el centro de su zona: es una ubicación aproximada y queda avisado.
+        logger.warning("%s sin coordenadas utilizables en SERNATUR: se usa el centro de %s", id_servicio, zona)
+    lat_f, lng_f = coordenadas or COORDENADAS_ZONA[zona]
 
     # Construcción de descripción informativa
     desc_partes = [f"Servicio oficial registrado en SERNATUR ({tarjeta.clase})."]
