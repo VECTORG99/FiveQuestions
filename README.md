@@ -45,7 +45,7 @@ compose.yaml  entorno local con web, api y db
 
 ## Inicio rápido
 
-En menos de 15 minutos, con Git, Docker con Compose 2.24 o superior (o Podman con `podman compose`) y Python 3:
+En menos de 15 minutos, con Git, Docker con Compose v2 (o Podman con `podman compose`) y Python 3:
 
 ```bash
 git clone https://github.com/VECTORG99/FiveQuestions.git
@@ -57,6 +57,7 @@ cd FiveQuestions
   echo "POSTGRES_USER=fq"
   echo "POSTGRES_PASSWORD=$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
   echo "P4_ENCRYPTION_KEY=$(python3 -c 'import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())')"
+  echo "API_CORS_ORIGINS=http://localhost:3000,http://localhost:3001,http://127.0.0.1:3001"  # la web y la de los e2e
 } > .env
 
 # 2. Web, api y db, hasta que los tres estén sanos. La primera vez construye las imágenes.
@@ -74,27 +75,32 @@ docker compose exec -T api fq-catalogo cargar datos/catalogo_valdivia_sernatur.j
 
 ## Pruebas
 
-La CI corre las mismas suites en cada PR: API, Web, Compose, E2E y Harness A-Dev.
+La CI corre estas suites en cada PR, en los jobs API, Web, Compose, E2E y Harness A-Dev. En la API corre `uv run pytest`
+completo contra PostgreSQL; `-m "not integracion"` es un atajo para correr en local sin base.
 
 | Suite | Comando | Necesita |
 |---|---|---|
 | API: unitarias, de propiedades (Hypothesis) y del contrato OpenAPI | `cd apps/api && uv sync && uv run pytest -m "not integracion"` | [uv](https://docs.astral.sh/uv/) |
 | API: integración contra PostgreSQL real | `cd apps/api && uv run pytest` | `FQ_TEST_DATABASE_URL` (abajo) |
 | API: lint, formato y tipos | `cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run mypy` | uv |
-| Web: lint, tipos, unitarias y build | `cd apps/web && npm ci && npm run lint && npm run typecheck && npm test && npm run build` | Node.js 23.6 o superior |
+| Web: lint, tipos, unitarias y build | `cd apps/web && npm ci && npm run lint && npm run typecheck && npm test && npm run build` | Node.js 24, como la CI (mínimo 23.6) |
 | E2E con Playwright y axe | `cd apps/web && npx playwright install chromium && npm run e2e` | Docker o Podman |
 | Harness A-Dev | `python -m pip install -r .github/adev/scripts/requirements.txt && python -m pytest -q .github/adev/scripts/tests && python .github/adev/scripts/validar_harness.py` | Python 3.12 |
 
 Las pruebas de integración crean una base temporal en un servidor PostgreSQL real y la borran al terminar:
 
 ```bash
-docker run -d --name fq-pg-pruebas -e POSTGRES_USER=fq -e POSTGRES_PASSWORD=fq-pruebas \
+docker run -d --name fq-pg-test -e POSTGRES_USER=fq -e POSTGRES_PASSWORD=fq-e2e -e POSTGRES_DB=fq \
   -p 127.0.0.1:55432:5432 docker.io/library/postgres:17.11-alpine
-export FQ_TEST_DATABASE_URL=postgresql+psycopg://fq:fq-pruebas@127.0.0.1:55432/postgres
+export FQ_TEST_DATABASE_URL=postgresql+psycopg://fq:fq-e2e@127.0.0.1:55432/postgres
 ```
 
-Los e2e levantan la API y la base con Compose, y la web en local (detalle en
-[`apps/web/README.md`](apps/web/README.md#e2e)). Los simulacros operativos tienen su propia guía:
+Esos son el nombre, el puerto y la clave que espera también el modo local de los e2e (`E2E_MODO=local`).
+
+Los e2e levantan la API y la base con Compose, y la web en local en el puerto 3001 (detalle en
+[`apps/web/README.md`](apps/web/README.md#e2e)). Usan el mismo proyecto de Compose que el inicio rápido: cargan el
+catálogo de ejemplo en esa base local. Para volver al catálogo real, `docker compose down -v` y se repite el inicio
+rápido. Los simulacros operativos tienen su propia guía:
 [restauración de respaldos](infra/respaldos/README.md#simulacro) y [ensayo de despliegue](infra/produccion/README.md#ensayo-local).
 
 ## Catálogo
@@ -106,9 +112,11 @@ docker compose exec -T api fq-catalogo cargar datos/catalogo_valdivia_ejemplo.js
 
 - **Validar.** `cargar` valida todo el archivo antes de escribir. Si una fila falla, no escribe nada, informa fila,
   campo y motivo, y termina con código 1. Volver a cargar actualiza por `id`, sin duplicar.
-- **Datos de ejemplo.** Solo entran con `--ejemplo`, así que nunca llegan por descuido a una base real.
+- **Datos de ejemplo.** Solo entran con `--ejemplo`, así que nunca llegan por descuido a una base real. Los e2e sí los
+  cargan en la base local, como se explica en «Pruebas».
 - **Regenerar desde SERNATUR.** `cd apps/api && uv run fq-catalogo sernatur --salida datos/catalogo_valdivia_sernatur.json`
-  vuelve a consultar el registro público.
+  vuelve a consultar el registro público. Necesita red hacia SERNATUR y sobrescribe el archivo versionado, así que el
+  resultado se revisa en un PR: `tests/test_catalogo_real.py` lo valida en la CI.
 - El formato de los archivos, los campos y los códigos de salida están en
   [`apps/api/README.md`](apps/api/README.md#catálogo).
 
