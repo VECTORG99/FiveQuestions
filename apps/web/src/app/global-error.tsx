@@ -10,7 +10,7 @@ export default function ErrorGlobal({ error, retry }: { error: unknown; retry: (
   return (
     <html lang="es-CL">
       <body>
-        <title>Algo salió mal · FiveQuestions</title>
+        <title>Algo salió mal · ViajaTú</title>
         <ErrorDePagina error={error} retry={retry} />
       </body>
     </html>

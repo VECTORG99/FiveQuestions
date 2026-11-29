@@ -1,7 +1,7 @@
 [project]
-name = "fivequestions-api"
+name = "viajatu-api"
 version = "0.1.0"
-description = "API de FiveQuestions: cuestionario, perfil, catálogo, motor de recomendación e itinerario para Valdivia."
+description = "API de ViajaTú: cuestionario, perfil, catálogo, motor de recomendación e itinerario para Valdivia."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "Propietario. Todos los derechos reservados." }
@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.scripts]
-fq-catalogo = "fivequestions.catalogo.adaptadores.cli:main"
+viajatu-catalogo = "viajatu.catalogo.adaptadores.cli:main"
 
 [dependency-groups]
 dev = [
@@ -34,7 +34,7 @@ requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/fivequestions"]
+packages = ["src/viajatu"]
 
 [tool.ruff]
 line-length = 120
@@ -60,14 +60,14 @@ plugins = ["pydantic.mypy"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
-markers = ["integracion: necesita un PostgreSQL real (FQ_TEST_DATABASE_URL)"]
+markers = ["integracion: necesita un PostgreSQL real (VT_TEST_DATABASE_URL)"]
 
 [tool.importlinter]
-root_package = "fivequestions"
+root_package = "viajatu"
 include_external_packages = true
 exclude_type_checking_imports = false
 
-# HD-FQ-ARCH-001 y ADR-01. Si agregas un módulo, súmalo a estos contratos:
+# HD-VT-ARCH-001 y ADR-01. Si agregas un módulo, súmalo a estos contratos:
 # tests/test_arquitectura.py falla si un paquete de módulo queda sin cubrir.
 
 [[tool.importlinter.contracts]]
@@ -76,11 +76,11 @@ name = "En cada módulo: adaptadores → aplicacion → dominio, nunca al revés
 type = "layers"
 layers = ["adaptadores", "aplicacion", "dominio"]
 containers = [
-    "fivequestions.cuestionario",
-    "fivequestions.perfil",
-    "fivequestions.catalogo",
-    "fivequestions.motor",
-    "fivequestions.itinerario",
+    "viajatu.cuestionario",
+    "viajatu.perfil",
+    "viajatu.catalogo",
+    "viajatu.motor",
+    "viajatu.itinerario",
 ]
 
 [[tool.importlinter.contracts]]
@@ -88,11 +88,11 @@ id = "dominio-puro"
 name = "El dominio no importa frameworks, base de datos ni infraestructura"
 type = "forbidden"
 source_modules = [
-    "fivequestions.cuestionario.dominio",
-    "fivequestions.perfil.dominio",
-    "fivequestions.catalogo.dominio",
-    "fivequestions.motor.dominio",
-    "fivequestions.itinerario.dominio",
+    "viajatu.cuestionario.dominio",
+    "viajatu.perfil.dominio",
+    "viajatu.catalogo.dominio",
+    "viajatu.motor.dominio",
+    "viajatu.itinerario.dominio",
 ]
 forbidden_modules = [
     "fastapi",
@@ -104,21 +104,21 @@ forbidden_modules = [
     "pydantic_settings",
     "httpx",
     "uvicorn",
-    "fivequestions.shared",
+    "viajatu.shared",
 ]
 
 [[tool.importlinter.contracts]]
 id = "vocabulario-puro"
 name = "El vocabulario común es Python puro: no importa módulos, shared ni frameworks"
 type = "forbidden"
-source_modules = ["fivequestions.vocabulario"]
+source_modules = ["viajatu.vocabulario"]
 forbidden_modules = [
-    "fivequestions.cuestionario",
-    "fivequestions.perfil",
-    "fivequestions.catalogo",
-    "fivequestions.motor",
-    "fivequestions.itinerario",
-    "fivequestions.shared",
+    "viajatu.cuestionario",
+    "viajatu.perfil",
+    "viajatu.catalogo",
+    "viajatu.motor",
+    "viajatu.itinerario",
+    "viajatu.shared",
     "fastapi",
     "sqlalchemy",
     "pydantic",
@@ -128,29 +128,29 @@ forbidden_modules = [
 id = "shared-independiente"
 name = "shared no depende de ningún módulo"
 type = "forbidden"
-source_modules = ["fivequestions.shared"]
+source_modules = ["viajatu.shared"]
 forbidden_modules = [
-    "fivequestions.cuestionario",
-    "fivequestions.perfil",
-    "fivequestions.catalogo",
-    "fivequestions.motor",
-    "fivequestions.itinerario",
+    "viajatu.cuestionario",
+    "viajatu.perfil",
+    "viajatu.catalogo",
+    "viajatu.motor",
+    "viajatu.itinerario",
 ]
 
 [[tool.importlinter.contracts]]
 id = "solo-aplicacion-cuestionario"
 name = "cuestionario usa a los demás módulos solo por su capa aplicacion"
 type = "forbidden"
-source_modules = ["fivequestions.cuestionario"]
+source_modules = ["viajatu.cuestionario"]
 forbidden_modules = [
-    "fivequestions.perfil.dominio",
-    "fivequestions.perfil.adaptadores",
-    "fivequestions.catalogo.dominio",
-    "fivequestions.catalogo.adaptadores",
-    "fivequestions.motor.dominio",
-    "fivequestions.motor.adaptadores",
-    "fivequestions.itinerario.dominio",
-    "fivequestions.itinerario.adaptadores",
+    "viajatu.perfil.dominio",
+    "viajatu.perfil.adaptadores",
+    "viajatu.catalogo.dominio",
+    "viajatu.catalogo.adaptadores",
+    "viajatu.motor.dominio",
+    "viajatu.motor.adaptadores",
+    "viajatu.itinerario.dominio",
+    "viajatu.itinerario.adaptadores",
 ]
 # Solo los imports directos: usar la aplicación de otro módulo trae su dominio de forma indirecta.
 allow_indirect_imports = true
@@ -159,16 +159,16 @@ allow_indirect_imports = true
 id = "solo-aplicacion-perfil"
 name = "perfil usa a los demás módulos solo por su capa aplicacion"
 type = "forbidden"
-source_modules = ["fivequestions.perfil"]
+source_modules = ["viajatu.perfil"]
 forbidden_modules = [
-    "fivequestions.cuestionario.dominio",
-    "fivequestions.cuestionario.adaptadores",
-    "fivequestions.catalogo.dominio",
-    "fivequestions.catalogo.adaptadores",
-    "fivequestions.motor.dominio",
-    "fivequestions.motor.adaptadores",
-    "fivequestions.itinerario.dominio",
-    "fivequestions.itinerario.adaptadores",
+    "viajatu.cuestionario.dominio",
+    "viajatu.cuestionario.adaptadores",
+    "viajatu.catalogo.dominio",
+    "viajatu.catalogo.adaptadores",
+    "viajatu.motor.dominio",
+    "viajatu.motor.adaptadores",
+    "viajatu.itinerario.dominio",
+    "viajatu.itinerario.adaptadores",
 ]
 # Solo los imports directos: usar la aplicación de otro módulo trae su dominio de forma indirecta.
 allow_indirect_imports = true
@@ -177,16 +177,16 @@ allow_indirect_imports = true
 id = "solo-aplicacion-catalogo"
 name = "catalogo usa a los demás módulos solo por su capa aplicacion"
 type = "forbidden"
-source_modules = ["fivequestions.catalogo"]
+source_modules = ["viajatu.catalogo"]
 forbidden_modules = [
-    "fivequestions.cuestionario.dominio",
-    "fivequestions.cuestionario.adaptadores",
-    "fivequestions.perfil.dominio",
-    "fivequestions.perfil.adaptadores",
-    "fivequestions.motor.dominio",
-    "fivequestions.motor.adaptadores",
-    "fivequestions.itinerario.dominio",
-    "fivequestions.itinerario.adaptadores",
+    "viajatu.cuestionario.dominio",
+    "viajatu.cuestionario.adaptadores",
+    "viajatu.perfil.dominio",
+    "viajatu.perfil.adaptadores",
+    "viajatu.motor.dominio",
+    "viajatu.motor.adaptadores",
+    "viajatu.itinerario.dominio",
+    "viajatu.itinerario.adaptadores",
 ]
 # Solo los imports directos: usar la aplicación de otro módulo trae su dominio de forma indirecta.
 allow_indirect_imports = true
@@ -195,16 +195,16 @@ allow_indirect_imports = true
 id = "solo-aplicacion-motor"
 name = "motor usa a los demás módulos solo por su capa aplicacion"
 type = "forbidden"
-source_modules = ["fivequestions.motor"]
+source_modules = ["viajatu.motor"]
 forbidden_modules = [
-    "fivequestions.cuestionario.dominio",
-    "fivequestions.cuestionario.adaptadores",
-    "fivequestions.perfil.dominio",
-    "fivequestions.perfil.adaptadores",
-    "fivequestions.catalogo.dominio",
-    "fivequestions.catalogo.adaptadores",
-    "fivequestions.itinerario.dominio",
-    "fivequestions.itinerario.adaptadores",
+    "viajatu.cuestionario.dominio",
+    "viajatu.cuestionario.adaptadores",
+    "viajatu.perfil.dominio",
+    "viajatu.perfil.adaptadores",
+    "viajatu.catalogo.dominio",
+    "viajatu.catalogo.adaptadores",
+    "viajatu.itinerario.dominio",
+    "viajatu.itinerario.adaptadores",
 ]
 # Solo los imports directos: usar la aplicación de otro módulo trae su dominio de forma indirecta.
 allow_indirect_imports = true
@@ -213,16 +213,16 @@ allow_indirect_imports = true
 id = "solo-aplicacion-itinerario"
 name = "itinerario usa a los demás módulos solo por su capa aplicacion"
 type = "forbidden"
-source_modules = ["fivequestions.itinerario"]
+source_modules = ["viajatu.itinerario"]
 forbidden_modules = [
-    "fivequestions.cuestionario.dominio",
-    "fivequestions.cuestionario.adaptadores",
-    "fivequestions.perfil.dominio",
-    "fivequestions.perfil.adaptadores",
-    "fivequestions.catalogo.dominio",
-    "fivequestions.catalogo.adaptadores",
-    "fivequestions.motor.dominio",
-    "fivequestions.motor.adaptadores",
+    "viajatu.cuestionario.dominio",
+    "viajatu.cuestionario.adaptadores",
+    "viajatu.perfil.dominio",
+    "viajatu.perfil.adaptadores",
+    "viajatu.catalogo.dominio",
+    "viajatu.catalogo.adaptadores",
+    "viajatu.motor.dominio",
+    "viajatu.motor.adaptadores",
 ]
 # Solo los imports directos: usar la aplicación de otro módulo trae su dominio de forma indirecta.
 allow_indirect_imports = true

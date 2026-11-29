@@ -5,11 +5,11 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import pool
 
-import fivequestions.catalogo.adaptadores.tablas
-import fivequestions.itinerario.adaptadores.tablas
-import fivequestions.perfil.adaptadores.tablas  # noqa: F401
-from fivequestions.shared.configuracion import Configuracion
-from fivequestions.shared.db import crear_engine, metadata, normalizar_url
+import viajatu.catalogo.adaptadores.tablas
+import viajatu.itinerario.adaptadores.tablas
+import viajatu.perfil.adaptadores.tablas  # noqa: F401
+from viajatu.shared.configuracion import Configuracion
+from viajatu.shared.db import crear_engine, metadata, normalizar_url
 
 config = context.config
 if config.config_file_name is not None and config.attributes.get("configurar_logs", True):

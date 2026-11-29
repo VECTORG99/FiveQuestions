@@ -4,11 +4,11 @@ from dataclasses import replace
 
 from hypothesis import given, settings
 
-from fivequestions.motor.dominio.candidato import Candidato
-from fivequestions.motor.dominio.ranking import PESOS, Pesos, ordenar, puntaje
-from fivequestions.motor.dominio.restricciones import Restricciones
-from fivequestions.vocabulario import Categoria, Intensidad, Motivo, TipoServicio
 from motor_apoyo import catalogos, restricciones
+from viajatu.motor.dominio.candidato import Candidato
+from viajatu.motor.dominio.ranking import PESOS, Pesos, ordenar, puntaje
+from viajatu.motor.dominio.restricciones import Restricciones
+from viajatu.vocabulario import Categoria, Intensidad, Motivo, TipoServicio
 
 # noches = dias - 1: el costo del alojamiento se calcula por noche.
 R = Restricciones(

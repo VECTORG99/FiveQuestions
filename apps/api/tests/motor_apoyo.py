@@ -7,16 +7,16 @@ from pathlib import Path
 
 from hypothesis import strategies as st
 
-from fivequestions.catalogo.adaptadores.archivos import leer_archivo
-from fivequestions.catalogo.aplicacion.consulta import ServicioDTO
-from fivequestions.catalogo.dominio.servicio import ServicioTuristico
-from fivequestions.catalogo.dominio.validacion import validar_registro
-from fivequestions.motor.aplicacion.catalogo import candidato_de
-from fivequestions.motor.dominio.candidato import Candidato
-from fivequestions.motor.dominio.restricciones import Restricciones, traducir
-from fivequestions.perfil.dominio.exclusiones import derivar_exclusiones
-from fivequestions.perfil.dominio.perfil import DatosDeSalud
-from fivequestions.vocabulario import (
+from viajatu.catalogo.adaptadores.archivos import leer_archivo
+from viajatu.catalogo.aplicacion.consulta import ServicioDTO
+from viajatu.catalogo.dominio.servicio import ServicioTuristico
+from viajatu.catalogo.dominio.validacion import validar_registro
+from viajatu.motor.aplicacion.catalogo import candidato_de
+from viajatu.motor.dominio.candidato import Candidato
+from viajatu.motor.dominio.restricciones import Restricciones, traducir
+from viajatu.perfil.dominio.exclusiones import derivar_exclusiones
+from viajatu.perfil.dominio.perfil import DatosDeSalud
+from viajatu.vocabulario import (
     Alergeno,
     Categoria,
     Duracion,

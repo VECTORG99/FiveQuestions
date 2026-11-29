@@ -1,5 +1,5 @@
 /*
- * Generado por scripts/generar-api.mts desde docs/api/openapi.json (FiveQuestions API 0.1.0).
+ * Generado por scripts/generar-api.mts desde docs/api/openapi.json (ViajaTú API 0.1.0).
  * No se edita a mano: después de cambiar el contrato, corre «npm run api:generar».
  */
 

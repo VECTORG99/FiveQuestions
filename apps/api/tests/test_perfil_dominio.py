@@ -6,11 +6,11 @@ from dataclasses import replace
 
 import pytest
 
-from fivequestions.cuestionario.aplicacion.validacion import validar_respuestas
-from fivequestions.perfil.adaptadores.cifrado import CifradorAESGCM, ClaveInvalida, DatosIlegibles
-from fivequestions.perfil.aplicacion.servicio import RespuestasRecibidas
-from fivequestions.perfil.dominio.perfil import DatosDeSalud, Respuestas, respuestas_que_cambiaron
-from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, Salud
+from viajatu.cuestionario.aplicacion.validacion import validar_respuestas
+from viajatu.perfil.adaptadores.cifrado import CifradorAESGCM, ClaveInvalida, DatosIlegibles
+from viajatu.perfil.aplicacion.servicio import RespuestasRecibidas
+from viajatu.perfil.dominio.perfil import DatosDeSalud, Respuestas, respuestas_que_cambiaron
+from viajatu.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, Salud
 
 
 def _clave() -> str:

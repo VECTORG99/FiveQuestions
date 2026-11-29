@@ -1,8 +1,8 @@
 # ADR-01 · Monolito modular en el MVP
 
-- **Estado**: Aceptada (23-oct-2026), decisión del dueño en [#6](https://github.com/VECTORG99/FiveQuestions/issues/6).
+- **Estado**: Aceptada (23-oct-2026), decisión del dueño en [#6](https://github.com/VECTORG99/ViajaTu/issues/6).
 - **Fuente**: arc42 §4 (estrategia de solución), §5.1 (módulos) y figura 5 (vista de desarrollo).
-- **Issues que la implementan**: [#7](https://github.com/VECTORG99/FiveQuestions/issues/7), [#11](https://github.com/VECTORG99/FiveQuestions/issues/11)
+- **Issues que la implementan**: [#7](https://github.com/VECTORG99/ViajaTu/issues/7), [#11](https://github.com/VECTORG99/ViajaTu/issues/11)
 
 ## Contexto
 

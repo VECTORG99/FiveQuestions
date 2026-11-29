@@ -1,7 +1,7 @@
-# FiveQuestions en local: web, api y db (arc42 §7).
+# ViajaTú en local: web, api y db (arc42 §7).
 # Uso: cp .env.example .env, completa los valores y corre `docker compose up -d --build`
 # (o `podman compose up -d --build`). Ver infra/README.md.
-name: fivequestions
+name: viajatu
 
 services:
   db:

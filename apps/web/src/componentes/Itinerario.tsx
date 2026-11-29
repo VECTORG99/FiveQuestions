@@ -90,7 +90,7 @@ export function VistaDeItinerario({ itinerario, perfil, preguntas }: DatosDeItin
   return (
     <main className={estilos.pagina}>
       <header className={estilos.cabecera}>
-        <p className={estilos.marca}>FiveQuestions</p>
+        <p className={estilos.marca}>ViajaTú</p>
         <Link href="/resumen" className={ui.enlace}>
           Cambiar respuestas
         </Link>

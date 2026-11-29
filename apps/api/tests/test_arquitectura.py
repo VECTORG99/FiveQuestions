@@ -1,6 +1,6 @@
 """Criterio de #11: la prueba de arquitectura pasa en el árbol actual y falla con un import prohibido.
 
-Los contratos de import-linter viven en `pyproject.toml` (HD-FQ-ARCH-001, ADR-01). Cada caso copia el
+Los contratos de import-linter viven en `pyproject.toml` (HD-VT-ARCH-001, ADR-01). Cada caso copia el
 paquete a un directorio temporal, agrega un import prohibido y verifica que el contrato correcto falle.
 """
 
@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 RAIZ_API = Path(__file__).resolve().parents[1]
-PAQUETE = RAIZ_API / "src" / "fivequestions"
+PAQUETE = RAIZ_API / "src" / "viajatu"
 LINT_IMPORTS = Path(sys.executable).parent / "lint-imports"
 
 
@@ -46,22 +46,22 @@ def test_los_contratos_pasan_en_el_arbol_actual() -> None:
 @pytest.mark.parametrize(
     ("archivo", "import_prohibido", "contrato"),
     [
-        ("motor/aplicacion/_prohibido.py", "import fivequestions.catalogo.dominio", "solo-aplicacion-motor"),
+        ("motor/aplicacion/_prohibido.py", "import viajatu.catalogo.dominio", "solo-aplicacion-motor"),
         (
             "itinerario/adaptadores/_prohibido.py",
-            "import fivequestions.perfil.adaptadores",
+            "import viajatu.perfil.adaptadores",
             "solo-aplicacion-itinerario",
         ),
         ("perfil/dominio/_prohibido.py", "import sqlalchemy", "dominio-puro"),
-        ("catalogo/dominio/_prohibido.py", "import fivequestions.catalogo.aplicacion", "capas"),
-        ("shared/_prohibido.py", "import fivequestions.perfil", "shared-independiente"),
-        ("vocabulario.py", "import fivequestions.catalogo", "vocabulario-puro"),
+        ("catalogo/dominio/_prohibido.py", "import viajatu.catalogo.aplicacion", "capas"),
+        ("shared/_prohibido.py", "import viajatu.perfil", "shared-independiente"),
+        ("vocabulario.py", "import viajatu.catalogo", "vocabulario-puro"),
     ],
 )
 def test_un_import_prohibido_rompe_su_contrato(
     tmp_path: Path, archivo: str, import_prohibido: str, contrato: str
 ) -> None:
-    copia = tmp_path / "src" / "fivequestions"
+    copia = tmp_path / "src" / "viajatu"
     shutil.copytree(PAQUETE, copia, ignore=shutil.ignore_patterns("__pycache__"))
     destino = copia / archivo
     previo = destino.read_text(encoding="utf-8") if destino.exists() else ""
@@ -83,12 +83,12 @@ def test_cada_modulo_queda_cubierto_por_los_contratos() -> None:
 
     capas = contratos["capas"]["containers"]
     assert isinstance(capas, list)
-    assert {c.removeprefix("fivequestions.") for c in capas} == modulos
+    assert {c.removeprefix("viajatu.") for c in capas} == modulos
     assert {i.removeprefix("solo-aplicacion-") for i in contratos if i.startswith("solo-aplicacion-")} == modulos
     puros = contratos["dominio-puro"]["source_modules"]
     assert isinstance(puros, list)
-    assert {m.removeprefix("fivequestions.").removesuffix(".dominio") for m in puros} == modulos
-    assert contratos["shared-independiente"]["source_modules"] == ["fivequestions.shared"]
+    assert {m.removeprefix("viajatu.").removesuffix(".dominio") for m in puros} == modulos
+    assert contratos["shared-independiente"]["source_modules"] == ["viajatu.shared"]
     for modulo in modulos:
         for capa in ("dominio", "aplicacion", "adaptadores"):
             assert (PAQUETE / modulo / capa / "__init__.py").is_file(), f"falta la capa {capa} en {modulo}"

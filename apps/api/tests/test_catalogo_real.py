@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from fivequestions.catalogo.adaptadores.archivos import leer_archivo
-from fivequestions.catalogo.dominio.servicio import ServicioTuristico
-from fivequestions.catalogo.dominio.validacion import validar_registro
+from viajatu.catalogo.adaptadores.archivos import leer_archivo
+from viajatu.catalogo.dominio.servicio import ServicioTuristico
+from viajatu.catalogo.dominio.validacion import validar_registro
 
 CATALOGO = Path(__file__).resolve().parents[1] / "datos" / "catalogo_valdivia_sernatur.json"
 # La comuna de Valdivia, con margen: de Punucapa y la costa (Curiñanco, Niebla) hasta el límite oriente.

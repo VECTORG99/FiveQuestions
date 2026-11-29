@@ -1,0 +1,69 @@
+{
+  "id": "HD-VT-SEC-001",
+  "statement": "Ningún secreto entra al repositorio: solo .env.example con nombres de variables y sin valores; claves y credenciales llegan por entorno o por el gestor de secretos de la plataforma.",
+  "level": "MUST",
+  "scope": {
+    "repositories": [
+      "VECTORG99/ViajaTu"
+    ],
+    "tasks": [
+      "commit",
+      "pull_request",
+      "ci",
+      "despliegue"
+    ],
+    "roles": [
+      "agente",
+      "desarrollador",
+      "ci"
+    ],
+    "files": [
+      "**"
+    ],
+    "tools": [
+      "git",
+      "github-actions"
+    ],
+    "environments": [
+      "local",
+      "ci",
+      "staging",
+      "produccion"
+    ]
+  },
+  "authority": {
+    "source": "Plan del dueño (reglas innegociables); ADEV.md, privacidad y protección de datos",
+    "level": "safety"
+  },
+  "precedence": {
+    "authorityRank": 1,
+    "priority": 100,
+    "tieBreaker": "escalate"
+  },
+  "rationale": "Un secreto publicado obliga a rotarlo y queda en la historia aunque se borre después.",
+  "exceptions": [
+    {
+      "condition": "Un secreto ya llegó a un commit publicado: se rota de inmediato y la historia no se reescribe sin aprobación",
+      "disposition": "escalate"
+    }
+  ],
+  "evidence": {
+    "requirements": [
+      "Check 'Harness A-Dev' sin hallazgos de secretos",
+      "Diff revisado antes de cada commit"
+    ],
+    "retention": "repository-record"
+  },
+  "owner": {
+    "role": "dueño del repositorio",
+    "reviewer": "revisor humano del PR"
+  },
+  "review": {
+    "trigger": "Hallazgo de un secreto o cambio de plataforma de despliegue",
+    "dueOn": "2027-04-30"
+  },
+  "expiry": {
+    "expiresOn": "2027-10-31",
+    "action": "review"
+  }
+}

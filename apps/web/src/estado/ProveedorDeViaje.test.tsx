@@ -31,8 +31,8 @@ describe("proveedor de viaje", () => {
 
     act(() => screen.getByRole("button", { name: "guardar" }).click());
 
-    expect(Object.keys(window.sessionStorage)).toEqual(["fivequestions.sesion"]);
-    const guardado = window.sessionStorage.getItem("fivequestions.sesion") ?? "";
+    expect(Object.keys(window.sessionStorage)).toEqual(["viajatu.sesion"]);
+    const guardado = window.sessionStorage.getItem("viajatu.sesion") ?? "";
     expect(guardado).toBe(JSON.stringify({ perfilId: "p-1", token: "secreto", itinerarioId: "i-1" }));
     expect(guardado).not.toContain("alergia");
     expect(guardado).not.toContain("gluten");

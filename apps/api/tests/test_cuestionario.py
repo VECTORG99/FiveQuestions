@@ -1,14 +1,14 @@
 """Criterios de #18: `GET /api/v1/cuestionario` entrega la duración y P1 a P5, de selección única y con los
-textos del prototipo (docs/diseno/FiveQuestions_Prototipo_pantallas.pdf, páginas 3 a 8)."""
+textos del prototipo (docs/diseno/ViajaTu_Prototipo_pantallas.pdf, páginas 3 a 8)."""
 
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
-from fivequestions.cuestionario.dominio.modelo import Alternativa, Complemento, Cuestionario, Pregunta
-from fivequestions.cuestionario.dominio.textos import CUESTIONARIO
-from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, Salud
+from viajatu.cuestionario.dominio.modelo import Alternativa, Complemento, Cuestionario, Pregunta
+from viajatu.cuestionario.dominio.textos import CUESTIONARIO
+from viajatu.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, Salud
 
 PROTOTIPO = {
     "duracion": (
@@ -111,7 +111,7 @@ def test_alergia_alimentaria_abre_la_seleccion_de_alergenos(cliente: TestClient)
         "Marca todos los que correspondan. Dejaremos fuera las comidas que los contengan.",
     )
     assert p4["consentimiento"] == (
-        "Acepto que FiveQuestions guarde esta respuesta cifrada y la use solo para armar el itinerario."
+        "Acepto que ViajaTú guarde esta respuesta cifrada y la use solo para armar el itinerario."
     )
 
 

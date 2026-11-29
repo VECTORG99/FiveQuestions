@@ -8,14 +8,14 @@ from dataclasses import replace
 import pytest
 from hypothesis import given, settings
 
-from fivequestions.motor.aplicacion.catalogo import candidato_de
-from fivequestions.motor.aplicacion.generar import ContextoLLM, GenerarPlan
-from fivequestions.motor.dominio.candidato import Candidato
-from fivequestions.motor.dominio.plan import Franja, Plan
-from fivequestions.motor.dominio.restricciones import Restricciones, traducir
-from fivequestions.motor.dominio.validador import Violacion, validar
-from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, TipoServicio
 from motor_apoyo import CatalogoFijo, perfiles_enumerados, restricciones, servicios_de_la_semilla
+from viajatu.motor.aplicacion.catalogo import candidato_de
+from viajatu.motor.aplicacion.generar import ContextoLLM, GenerarPlan
+from viajatu.motor.dominio.candidato import Candidato
+from viajatu.motor.dominio.plan import Franja, Plan
+from viajatu.motor.dominio.restricciones import Restricciones, traducir
+from viajatu.motor.dominio.validador import Violacion, validar
+from viajatu.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, TipoServicio
 
 SEMILLA = servicios_de_la_semilla()
 POR_ID = {s.id: candidato_de(s) for s in SEMILLA}
@@ -112,7 +112,7 @@ def test_una_propuesta_invalida_termina_en_el_plan_heuristico(cambio: str, caplo
 
     assert (resultado.origen, resultado.version_prompt) == ("heuristico", "prompt-prueba")
     assert resultado.plan == sin_propuesta.plan
-    (registro,) = [r for r in caplog.records if r.name == "fivequestions.motor"]
+    (registro,) = [r for r in caplog.records if r.name == "viajatu.motor"]
     assert registro.getMessage() == "se entrega el plan heurístico"
     assert registro.__dict__["motivo_caida"] == "propuesta inválida"
     texto = str(registro.__dict__)

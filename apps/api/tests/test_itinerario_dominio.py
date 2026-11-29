@@ -6,8 +6,8 @@ from uuid import uuid4
 
 import pytest
 
-from fivequestions.itinerario.dominio.itinerario import Estado, ItemDeItinerario, Itinerario, Origen, ServicioDelItem
-from fivequestions.vocabulario import Alergeno, TipoServicio
+from viajatu.itinerario.dominio.itinerario import Estado, ItemDeItinerario, Itinerario, Origen, ServicioDelItem
+from viajatu.vocabulario import Alergeno, TipoServicio
 
 LOCAL = ServicioDelItem(
     id="local",

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Revisa la forma de un PR contra las políticas HD-FQ del harness A-Dev.
+"""Revisa la forma de un PR contra las políticas HD-VT del harness A-Dev.
 
 Evalúa título, cuerpo, rama, commits y diff del PR:
-- HD-FQ-FLOW-001: rama `tipo/N-descripcion`, título y commits en Conventional Commits,
+- HD-VT-FLOW-001: rama `tipo/N-descripcion`, título y commits en Conventional Commits,
   y `Closes #N` con el mismo número de la rama.
-- HD-FQ-ATTR-001: sin trailers Co-Authored-By de una IA, líneas «generado con <IA>»,
+- HD-VT-ATTR-001: sin trailers Co-Authored-By de una IA, líneas «generado con <IA>»,
   enlaces a sesiones de agentes ni agentes como autores.
-- HD-FQ-SEC-001: sin archivos .env, claves ni secretos en las líneas agregadas, y
+- HD-VT-SEC-001: sin archivos .env, claves ni secretos en las líneas agregadas, y
   .env.example solo con nombres de variables.
-- HD-FQ-GOV-001: avisa qué rutas exigen una revisión explícita antes del merge.
+- HD-VT-GOV-001: avisa qué rutas exigen una revisión explícita antes del merge.
 - Trazabilidad y plantilla (SHOULD): requerimientos citados y secciones del PR.
 
 Las violaciones MUST hacen fallar el check; lo demás solo se informa. El resumen se
@@ -32,7 +32,7 @@ TIPOS = ("feat", "fix", "test", "docs", "chore", "refactor")
 RE_RAMA = re.compile(rf"^(?:{'|'.join(TIPOS)})/(\d+)-[a-z0-9]+(?:-[a-z0-9]+)*$")
 RE_CONVENCIONAL = re.compile(rf"^(?:{'|'.join(TIPOS)})(?:\([a-z0-9-]+\))?!?: \S")
 RE_CIERRE = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)\b", re.I)
-RE_TRAZA = re.compile(r"\b(?:RNF|RF|RD|RN)(?:-5Q)?-\d{2}\b|\bADR-\d{2}\b|\bQ\d{1,2}\b|\bHD-FQ-[A-Z]+-\d{3}\b|\bINT-\d{2}\b|\bERR-\d{2}\b")
+RE_TRAZA = re.compile(r"\b(?:RNF|RF|RD|RN)(?:-5Q)?-\d{2}\b|\bADR-\d{2}\b|\bQ\d{1,2}\b|\bHD-VT-[A-Z]+-\d{3}\b|\bINT-\d{2}\b|\bERR-\d{2}\b")
 SECCIONES_PR = ("## Qué cambia", "## Cómo probarlo", "## Requerimientos")
 
 IA = (r"\b(?:claude|anthropic|openai|chatgpt|gpt-?\d|copilot|codex|gemini|bard|cursor|devin|aider|"
@@ -124,27 +124,27 @@ def archivo_prohibido(ruta: str) -> str | None:
 def evaluar(pr: DatosPR) -> list[Resultado]:
     r: list[Resultado] = []
 
-    # HD-FQ-FLOW-001
+    # HD-VT-FLOW-001
     rama = RE_RAMA.match(pr.rama)
-    r.append(Resultado("HD-FQ-FLOW-001", "MUST", bool(rama),
+    r.append(Resultado("HD-VT-FLOW-001", "MUST", bool(rama),
                        f"rama `{pr.rama}`" + ("" if rama else f": se espera `tipo/N-descripcion` con tipo en {', '.join(TIPOS)}")))
     titulo_ok = bool(RE_CONVENCIONAL.match(pr.titulo))
-    r.append(Resultado("HD-FQ-FLOW-001", "MUST", titulo_ok,
+    r.append(Resultado("HD-VT-FLOW-001", "MUST", titulo_ok,
                        "título en Conventional Commits" if titulo_ok else f"título no convencional: «{pr.titulo}»"))
     cierres = {int(n) for n in RE_CIERRE.findall(pr.cuerpo or "")}
     if not cierres:
-        r.append(Resultado("HD-FQ-FLOW-001", "MUST", False, "el cuerpo no enlaza el issue con `Closes #N`"))
+        r.append(Resultado("HD-VT-FLOW-001", "MUST", False, "el cuerpo no enlaza el issue con `Closes #N`"))
     elif rama and int(rama.group(1)) not in cierres:
-        r.append(Resultado("HD-FQ-FLOW-001", "MUST", False,
+        r.append(Resultado("HD-VT-FLOW-001", "MUST", False,
                            f"la rama es del issue #{rama.group(1)} pero el PR cierra {sorted(cierres)}"))
     else:
-        r.append(Resultado("HD-FQ-FLOW-001", "MUST", True, f"cierra {', '.join(f'#{n}' for n in sorted(cierres))}"))
+        r.append(Resultado("HD-VT-FLOW-001", "MUST", True, f"cierra {', '.join(f'#{n}' for n in sorted(cierres))}"))
     malos = [c.sha[:7] for c in pr.commits if not RE_CONVENCIONAL.match(c.mensaje.splitlines()[0] if c.mensaje else "")]
-    r.append(Resultado("HD-FQ-FLOW-001", "MUST", not malos,
+    r.append(Resultado("HD-VT-FLOW-001", "MUST", not malos,
                        f"{len(pr.commits)} commit(s) convencionales" if not malos
                        else f"commits sin Conventional Commits: {', '.join(malos)}"))
 
-    # HD-FQ-ATTR-001
+    # HD-VT-ATTR-001
     atribucion: list[str] = []
     for donde, texto in (("título", pr.titulo), ("cuerpo", pr.cuerpo)):
         atribucion += [f"{h} en el {donde}" for h in hallazgos_atribucion(texto)]
@@ -154,10 +154,10 @@ def evaluar(pr: DatosPR) -> list[Resultado]:
         if ruta.startswith(EXCLUIDOS_DE_ATRIBUCION):
             continue
         atribucion += [f"{h} en {ruta}" for h in hallazgos_atribucion("\n".join(lineas))]
-    r.append(Resultado("HD-FQ-ATTR-001", "MUST", not atribucion,
+    r.append(Resultado("HD-VT-ATTR-001", "MUST", not atribucion,
                        "sin atribución a agentes" if not atribucion else "; ".join(atribucion)))
 
-    # HD-FQ-SEC-001
+    # HD-VT-SEC-001
     secretos: list[str] = []
     for estado, ruta in pr.archivos:
         if estado[:1] in "AMRC" and (motivo := archivo_prohibido(ruta)):
@@ -169,16 +169,16 @@ def evaluar(pr: DatosPR) -> list[Resultado]:
                          if re.match(r"^\s*[A-Za-z_][A-Za-z0-9_]*\s*=\s*\S", ln)]
             if con_valor:
                 secretos.append(f".env.example con valores en {', '.join(con_valor)} (solo nombres)")
-    r.append(Resultado("HD-FQ-SEC-001", "MUST", not secretos,
+    r.append(Resultado("HD-VT-SEC-001", "MUST", not secretos,
                        "sin secretos ni archivos sensibles" if not secretos else "; ".join(secretos)))
 
-    # HD-FQ-GOV-001 (aviso: lo resuelve la revisión antes del merge)
+    # HD-VT-GOV-001 (aviso: lo resuelve la revisión antes del merge)
     rutas = [ruta for _, ruta in pr.archivos]
     sensibles = sorted({motivo for ruta in rutas for prefijo, motivo in RUTAS_CON_APROBACION
                         if ruta == prefijo or ruta.startswith(prefijo)})
     if any(ruta.rsplit("/", 1)[-1].startswith(MANIFIESTOS) for ruta in rutas):
         sensibles.append("cambio en dependencias (revisar si son pesadas o de pago)")
-    r.append(Resultado("HD-FQ-GOV-001", "APROBACION", not sensibles,
+    r.append(Resultado("HD-VT-GOV-001", "APROBACION", not sensibles,
                        "nada que requiera aprobación especial" if not sensibles
                        else "requiere revisión explícita antes del merge: " + "; ".join(sensibles)))
 
@@ -203,7 +203,7 @@ def resumen(resultados: list[Resultado]) -> str:
     veredicto = ("**Resultado:** cumple las políticas MUST." if not fallas
                  else f"**Resultado:** {fallas} violación(es) de políticas MUST.")
     return (f"### Harness A-Dev · revisión del PR\n\n| | Política | Nivel | Detalle |\n|---|---|---|---|\n{filas}\n\n"
-            f"{veredicto} Este check no aprueba ni mergea: el merge sigue HD-FQ-GOV-001.\n")
+            f"{veredicto} Este check no aprueba ni mergea: el merge sigue HD-VT-GOV-001.\n")
 
 
 def git(*args: str) -> str:
@@ -242,7 +242,7 @@ def recolectar_git(base: str) -> tuple[list[Commit], list[tuple[str, str]], dict
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Revisa la forma de un PR contra las políticas HD-FQ.")
+    parser = argparse.ArgumentParser(description="Revisa la forma de un PR contra las políticas HD-VT.")
     parser.add_argument("--evento", type=Path, help="JSON del evento pull_request de GitHub Actions")
     parser.add_argument("--titulo")
     parser.add_argument("--cuerpo-archivo", type=Path)

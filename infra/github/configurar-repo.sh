@@ -7,14 +7,14 @@
 # terminal: usa la sesión de `gh auth` y corre con stdin cerrado.
 #
 # Uso: infra/github/configurar-repo.sh [etiquetas|milestones|opciones|proteccion|todo]
-# Variable opcional: REPO (por defecto VECTORG99/FiveQuestions).
+# Variable opcional: REPO (por defecto VECTORG99/ViajaTu).
 set -euo pipefail
 
 for herramienta in gh jq; do
   command -v "$herramienta" >/dev/null || { echo "Falta $herramienta: instálalo antes de correr este script." >&2; exit 1; }
 done
 
-REPO="${REPO:-VECTORG99/FiveQuestions}"
+REPO="${REPO:-VECTORG99/ViajaTu}"
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export GIT_TERMINAL_PROMPT=0 GH_PROMPT_DISABLED=1
 
@@ -46,7 +46,7 @@ milestones() {
 
 opciones() {
   # Solo squash: un commit por PR con el título del PR (Conventional Commits).
-  # Sin auto-merge: el merge sigue HD-FQ-GOV-001. Sin wiki: la documentación vive en docs/.
+  # Sin auto-merge: el merge sigue HD-VT-GOV-001. Sin wiki: la documentación vive en docs/.
   gh api -X PATCH "repos/$REPO" \
     -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
     -F allow_auto_merge=false -F delete_branch_on_merge=true -F allow_update_branch=true \

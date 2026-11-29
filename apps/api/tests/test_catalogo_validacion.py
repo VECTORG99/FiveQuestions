@@ -2,9 +2,9 @@
 
 import pytest
 
-from fivequestions.catalogo.dominio.servicio import ServicioTuristico
-from fivequestions.catalogo.dominio.validacion import ErrorDeRegistro, validar_registro
-from fivequestions.vocabulario import Alergeno, Categoria, Intensidad, Motivo, TipoServicio
+from viajatu.catalogo.dominio.servicio import ServicioTuristico
+from viajatu.catalogo.dominio.validacion import ErrorDeRegistro, validar_registro
+from viajatu.vocabulario import Alergeno, Categoria, Intensidad, Motivo, TipoServicio
 
 COMPLETO_JSON: dict[str, object] = {
     "id": "vdv-almuerzo-costanera",

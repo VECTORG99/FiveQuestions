@@ -1,6 +1,6 @@
 # Prototipo de pantallas · ficha
 
-Fuente: [`FiveQuestions_Prototipo_pantallas.pdf`](FiveQuestions_Prototipo_pantallas.pdf), 25 páginas del 15-oct-2026: portada, 12 pantallas móviles (390 × 844) y 12 de escritorio (1440 px de ancho). El PDF tiene texto vectorial: los colores, fuentes y tamaños de esta ficha se extrajeron del archivo, no de una captura. Ante cualquier diferencia, manda el PDF.
+Fuente: [`ViajaTu_Prototipo_pantallas.pdf`](ViajaTu_Prototipo_pantallas.pdf), 25 páginas del 15-oct-2026: portada, 12 pantallas móviles (390 × 844) y 12 de escritorio (1440 px de ancho). El PDF tiene texto vectorial: los colores, fuentes y tamaños de esta ficha se extrajeron del archivo, no de una captura. Ante cualquier diferencia, manda el PDF.
 
 Precios, restaurantes y alojamientos aparecen como marcadores por completar: `[precio]`, `[restaurante]`, `[alojamiento]` y `[total]`. En el producto esos valores vienen de la API real y del catálogo.
 
@@ -90,13 +90,13 @@ Poppins Bold y Regular, embebidas en el PDF. Tamaños en el móvil, convertidos 
 
 La web recalcula estos contrastes en cada prueba (`apps/web/src/estilos/tokens.test.ts`).
 
-Estos datos alimentan los tokens de [#32](https://github.com/VECTORG99/FiveQuestions/issues/32) y las pantallas de [#34](https://github.com/VECTORG99/FiveQuestions/issues/34) y [#35](https://github.com/VECTORG99/FiveQuestions/issues/35).
+Estos datos alimentan los tokens de [#32](https://github.com/VECTORG99/ViajaTu/issues/32) y las pantallas de [#34](https://github.com/VECTORG99/ViajaTu/issues/34) y [#35](https://github.com/VECTORG99/ViajaTu/issues/35).
 
 ## Brechas del prototipo
 
 | Brecha | Issue |
 |---|---|
-| El itinerario muestra «Sin gluten», pero P4 solo ofrece «Alergia alimentaria»: no hay pantalla para elegir el alérgeno. | [#17](https://github.com/VECTORG99/FiveQuestions/issues/17) |
-| «5+ días», «Más de $800.000», «De 3 a 5 personas» y «6 o más» no traen el número que necesita el motor. | [#16](https://github.com/VECTORG99/FiveQuestions/issues/16) |
-| No hay estado para cuando ningún plan cabe en el presupuesto. | [#43](https://github.com/VECTORG99/FiveQuestions/issues/43) |
-| No hay pantallas de error ni de itinerario desactualizado. | [#38](https://github.com/VECTORG99/FiveQuestions/issues/38), [#35](https://github.com/VECTORG99/FiveQuestions/issues/35) |
+| El itinerario muestra «Sin gluten», pero P4 solo ofrece «Alergia alimentaria»: no hay pantalla para elegir el alérgeno. | [#17](https://github.com/VECTORG99/ViajaTu/issues/17) |
+| «5+ días», «Más de $800.000», «De 3 a 5 personas» y «6 o más» no traen el número que necesita el motor. | [#16](https://github.com/VECTORG99/ViajaTu/issues/16) |
+| No hay estado para cuando ningún plan cabe en el presupuesto. | [#43](https://github.com/VECTORG99/ViajaTu/issues/43) |
+| No hay pantallas de error ni de itinerario desactualizado. | [#38](https://github.com/VECTORG99/ViajaTu/issues/38), [#35](https://github.com/VECTORG99/ViajaTu/issues/35) |

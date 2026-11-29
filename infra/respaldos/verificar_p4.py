@@ -1,4 +1,4 @@
-"""Verifica que P4 siga cifrada dentro de un respaldo (#39, HD-FQ-PRIV-001).
+"""Verifica que P4 siga cifrada dentro de un respaldo (#39, HD-VT-PRIV-001).
 
 Lee de la entrada estándar los datos de `perfil_version` tal como los escribe
 `pg_restore --data-only --table=perfil_version --file=-` y revisa cada fila:

@@ -6,11 +6,11 @@ from dataclasses import replace
 import pytest
 from hypothesis import given, settings
 
-from fivequestions.motor.dominio.candidato import Candidato
-from fivequestions.motor.dominio.filtro import Exclusion, exclusion, filtrar
-from fivequestions.motor.dominio.restricciones import Restricciones
-from fivequestions.vocabulario import Alergeno, Categoria, Intensidad, Motivo, TipoServicio
 from motor_apoyo import candidatos_de_la_semilla, catalogos, restricciones, restricciones_libres
+from viajatu.motor.dominio.candidato import Candidato
+from viajatu.motor.dominio.filtro import Exclusion, exclusion, filtrar
+from viajatu.motor.dominio.restricciones import Restricciones
+from viajatu.vocabulario import Alergeno, Categoria, Intensidad, Motivo, TipoServicio
 
 R = Restricciones(dias=2, personas=2, presupuesto_total=100_000, actividad=Categoria.NATURALEZA, motivo=Motivo.AVENTURA)
 C = Candidato(

@@ -2,8 +2,8 @@
 
 Fuentes:
 
-- [`Requerimientos_FiveQuestions_mvp.xlsx`](Requerimientos_FiveQuestions_mvp.xlsx): 21 requerimientos del MVP (7 RF, 5 RD, 6 RN y 3 RNF).
-- [`Requerimientos_FiveQuestions_futuro.xlsx`](Requerimientos_FiveQuestions_futuro.xlsx): 75 requerimientos de la plataforma Turismo Valdivia, que incluyen los 21 del MVP.
+- [`Requerimientos_ViajaTu_mvp.xlsx`](Requerimientos_ViajaTu_mvp.xlsx): 21 requerimientos del MVP (7 RF, 5 RD, 6 RN y 3 RNF).
+- [`Requerimientos_ViajaTu_futuro.xlsx`](Requerimientos_ViajaTu_futuro.xlsx): 75 requerimientos de la plataforma Turismo Valdivia, que incluyen los 21 del MVP.
 
 Este índice copia de las planillas el ID y el nombre de cada requerimiento, tal como están escritos (sin tildes incluidas), más la prioridad en la tabla del MVP, y agrega los issues que lo cubren. Ante una diferencia, manda la planilla.
 

@@ -23,9 +23,9 @@ import { responder as conRespuesta, SIN_RESPUESTAS, type Paso, type Respuestas }
 
 export type Sesion = { perfilId: string; token: string; itinerarioId?: string };
 
-const CLAVE_SESION = "fivequestions.sesion";
+const CLAVE_SESION = "viajatu.sesion";
 
-const AL_CAMBIAR = "fivequestions:sesion";
+const AL_CAMBIAR = "viajatu:sesion";
 
 function sesionDesde(texto: string | null): Sesion | null {
   try {

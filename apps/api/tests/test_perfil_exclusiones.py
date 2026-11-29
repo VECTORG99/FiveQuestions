@@ -2,9 +2,9 @@
 
 import pytest
 
-from fivequestions.perfil.dominio.exclusiones import EtiquetasDeExclusion, derivar_exclusiones
-from fivequestions.perfil.dominio.perfil import DatosDeSalud
-from fivequestions.vocabulario import Alergeno, Intensidad, Salud
+from viajatu.perfil.dominio.exclusiones import EtiquetasDeExclusion, derivar_exclusiones
+from viajatu.perfil.dominio.perfil import DatosDeSalud
+from viajatu.vocabulario import Alergeno, Intensidad, Salud
 
 ALERGIAS = frozenset({Alergeno.GLUTEN, Alergeno.MANI})
 

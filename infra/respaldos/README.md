@@ -1,7 +1,7 @@
 # Respaldos y restauración
 
 Respaldo diario de la base (RNF-07) y restauración en menos de 24 horas (RNF-08, Q10), probada con un simulacro (#39).
-Mientras el dueño no elija plataforma ([#37](https://github.com/VECTORG99/FiveQuestions/issues/37)), el MVP corre en
+Mientras el dueño no elija plataforma ([#37](https://github.com/VECTORG99/ViajaTu/issues/37)), el MVP corre en
 local y los respaldos van a una carpeta fuera del volumen de la base.
 
 | Archivo | Qué hace |
@@ -23,22 +23,22 @@ montado: si no, `mkdir` crea la carpeta en el disco local. Con `cron` en el serv
 
 ```cron
 # Todos los días a las 04:17 (hora del servidor), con 14 días de retención.
-17 4 * * * RESPALDOS_DIR=/mnt/respaldos/fivequestions /opt/FiveQuestions/infra/respaldos/respaldar.sh >> /var/log/fivequestions-respaldos.log 2>&1
+17 4 * * * RESPALDOS_DIR=/mnt/respaldos/viajatu /opt/ViajaTu/infra/respaldos/respaldar.sh >> /var/log/viajatu-respaldos.log 2>&1
 ```
 
-- Cada respaldo es `fivequestions-<fecha UTC>.dump` con su `.sha256`, solo legibles por quien los crea (`umask 077`).
+- Cada respaldo es `viajatu-<fecha UTC>.dump` con su `.sha256`, solo legibles por quien los crea (`umask 077`).
 - Un volcado que falla a medias, que `pg_restore` no puede leer o que no trae `perfil_version`, nunca queda con el
   nombre final.
 - La retención se cuenta por la fecha de modificación: si una copia al almacenamiento externo la cambia, cambia también
   qué se borra.
 - `cron` solo deja el error en el log. Conviene vigilar que el respaldo más nuevo tenga menos de un día, por ejemplo
-  con `find "$RESPALDOS_DIR" -name 'fivequestions-*.dump' -mtime -1 | grep -q .` en el monitoreo de la plataforma.
+  con `find "$RESPALDOS_DIR" -name 'viajatu-*.dump' -mtime -1 | grep -q .` en el monitoreo de la plataforma.
 
 ## P4 dentro del respaldo
 
 P4 va cifrada por campo (ADR-03). En el respaldo solo aparece en `perfil_version.p4_cifrado`, como un `bytea` con el
 formato del cifrador de la API: versión de clave, nonce y etiqueta de AES-GCM. La clave (`P4_ENCRYPTION_KEY`) no está
-en la base y, por lo tanto, tampoco en el respaldo (HD-FQ-PRIV-001). Se guarda aparte, en el gestor de secretos de la
+en la base y, por lo tanto, tampoco en el respaldo (HD-VT-PRIV-001). Se guarda aparte, en el gestor de secretos de la
 plataforma: un respaldo sin su clave no deja leer P4, y una clave perdida deja ilegible la P4 de todos los respaldos.
 
 `verificar_p4.py` lo comprueba sobre el volcado. Decodifica cada `p4_cifrado`, porque el volcado escribe los `bytea` en
@@ -48,7 +48,7 @@ los demás campos de la fila traigan P4 en claro. `--autoprueba` verifica que el
 ## Restaurar
 
 ```bash
-infra/respaldos/restaurar.sh /mnt/respaldos/fivequestions/fivequestions-20261106T041700Z.dump
+infra/respaldos/restaurar.sh /mnt/respaldos/viajatu/viajatu-20261106T041700Z.dump
 ```
 
 - La API debe tener la misma `P4_ENCRYPTION_KEY` que cuando se hizo el respaldo.
@@ -62,12 +62,12 @@ infra/respaldos/restaurar.sh /mnt/respaldos/fivequestions/fivequestions-20261106
 ## Simulacro
 
 `simulacro.sh` **borra la base del stack local**, por eso pide `--confirmo-borrar-la-base`. El respaldo queda en
-`RESPALDOS_DIR` (por defecto `~/fivequestions-respaldos`). Si algo falla después de borrar la base, el script dice cómo
+`RESPALDOS_DIR` (por defecto `~/viajatu-respaldos`). Si algo falla después de borrar la base, el script dice cómo
 recuperarla con `restaurar.sh`. Necesita el stack levantado con el catálogo cargado, `curl` y `python3`:
 
 ```bash
 docker compose up -d --build --wait
-docker compose exec -T api fq-catalogo cargar datos/catalogo_valdivia_sernatur.json
+docker compose exec -T api viajatu-catalogo cargar datos/catalogo_valdivia_sernatur.json
 infra/respaldos/simulacro.sh --confirmo-borrar-la-base
 ```
 

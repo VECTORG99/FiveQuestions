@@ -1,8 +1,8 @@
-# FiveQuestions
+# ViajaTú
 
 Tu viaje a Valdivia en 5 preguntas. El turista indica cuántos días se queda y responde 5 preguntas de alternativas; recibe un itinerario por día que respeta su presupuesto, el tamaño de su grupo y su salud, con el «por qué» de cada recomendación.
 
-> **Estado**: MVP funcional de punta a punta, con APIs reales y probadas: cuestionario, perfil, motor, itinerario con mapa, errores claros, respaldos y despliegue listos. El despliegue se publica cuando el dueño elija plataforma ([#37](https://github.com/VECTORG99/FiveQuestions/issues/37)). El plan está en los [milestones](https://github.com/VECTORG99/FiveQuestions/milestones) F0 a F7.
+> **Estado**: MVP funcional de punta a punta, con APIs reales y probadas: cuestionario, perfil, motor, itinerario con mapa, errores claros, respaldos y despliegue listos. El despliegue se publica cuando el dueño elija plataforma ([#37](https://github.com/VECTORG99/ViajaTu/issues/37)). El plan está en los [milestones](https://github.com/VECTORG99/ViajaTu/milestones) F0 a F7.
 
 ## Alcance del MVP
 
@@ -48,13 +48,13 @@ compose.yaml  entorno local con web, api y db
 En menos de 15 minutos, con Git, Docker con Compose v2 (o Podman con `podman compose`) y Python 3:
 
 ```bash
-git clone https://github.com/VECTORG99/FiveQuestions.git
-cd FiveQuestions
+git clone https://github.com/VECTORG99/ViajaTu.git
+cd ViajaTu
 
 # 1. Variables locales en .env, que no se versiona. La clave cifra P4: si se pierde, la P4 guardada queda ilegible.
 {
-  echo "POSTGRES_DB=fq"
-  echo "POSTGRES_USER=fq"
+  echo "POSTGRES_DB=viajatu"
+  echo "POSTGRES_USER=viajatu"
   echo "POSTGRES_PASSWORD=$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
   echo "P4_ENCRYPTION_KEY=$(python3 -c 'import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())')"
   echo "API_CORS_ORIGINS=http://localhost:3000,http://localhost:3001,http://127.0.0.1:3001"  # la web y la de los e2e
@@ -64,7 +64,7 @@ cd FiveQuestions
 docker compose up -d --build --wait
 
 # 3. El catálogo real de Valdivia: 40 servicios del registro de SERNATUR.
-docker compose exec -T api fq-catalogo cargar datos/catalogo_valdivia_sernatur.json
+docker compose exec -T api viajatu-catalogo cargar datos/catalogo_valdivia_sernatur.json
 ```
 
 - La web queda en <http://localhost:3000> y la API en <http://localhost:8000>, con su documentación en
@@ -81,7 +81,7 @@ completo contra PostgreSQL; `-m "not integracion"` es un atajo para correr en lo
 | Suite | Comando | Necesita |
 |---|---|---|
 | API: unitarias, de propiedades (Hypothesis) y del contrato OpenAPI | `cd apps/api && uv sync && uv run pytest -m "not integracion"` | [uv](https://docs.astral.sh/uv/) |
-| API: integración contra PostgreSQL real | `cd apps/api && uv run pytest` | `FQ_TEST_DATABASE_URL` (abajo) |
+| API: integración contra PostgreSQL real | `cd apps/api && uv run pytest` | `VT_TEST_DATABASE_URL` (abajo) |
 | API: lint, formato y tipos | `cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run mypy` | uv |
 | Web: lint, tipos, unitarias y build | `cd apps/web && npm ci && npm run lint && npm run typecheck && npm test && npm run build` | Node.js 24, como la CI (mínimo 23.6) |
 | E2E con Playwright y axe | `cd apps/web && npx playwright install chromium && npm run e2e` | Docker o Podman |
@@ -90,9 +90,9 @@ completo contra PostgreSQL; `-m "not integracion"` es un atajo para correr en lo
 Las pruebas de integración crean una base temporal en un servidor PostgreSQL real y la borran al terminar:
 
 ```bash
-docker run -d --name fq-pg-test -e POSTGRES_USER=fq -e POSTGRES_PASSWORD=fq-e2e -e POSTGRES_DB=fq \
+docker run -d --name viajatu-pg-test -e POSTGRES_USER=viajatu -e POSTGRES_PASSWORD=viajatu-e2e -e POSTGRES_DB=viajatu \
   -p 127.0.0.1:55432:5432 docker.io/library/postgres:17.11-alpine
-export FQ_TEST_DATABASE_URL=postgresql+psycopg://fq:fq-e2e@127.0.0.1:55432/postgres
+export VT_TEST_DATABASE_URL=postgresql+psycopg://viajatu:viajatu-e2e@127.0.0.1:55432/postgres
 ```
 
 Esos son el nombre, el puerto y la clave que espera también el modo local de los e2e (`E2E_MODO=local`).
@@ -106,15 +106,15 @@ rápido. Los simulacros operativos tienen su propia guía:
 ## Catálogo
 
 ```bash
-docker compose exec -T api fq-catalogo cargar datos/catalogo_valdivia_sernatur.json            # el real
-docker compose exec -T api fq-catalogo cargar datos/catalogo_valdivia_ejemplo.json --ejemplo   # solo pruebas
+docker compose exec -T api viajatu-catalogo cargar datos/catalogo_valdivia_sernatur.json            # el real
+docker compose exec -T api viajatu-catalogo cargar datos/catalogo_valdivia_ejemplo.json --ejemplo   # solo pruebas
 ```
 
 - **Validar.** `cargar` valida todo el archivo antes de escribir. Si una fila falla, no escribe nada, informa fila,
   campo y motivo, y termina con código 1. Volver a cargar actualiza por `id`, sin duplicar.
 - **Datos de ejemplo.** Solo entran con `--ejemplo`, así que nunca llegan por descuido a una base real. Los e2e sí los
   cargan en la base local, como se explica en «Pruebas».
-- **Regenerar desde SERNATUR.** `cd apps/api && uv run fq-catalogo sernatur --salida datos/catalogo_valdivia_sernatur.json`
+- **Regenerar desde SERNATUR.** `cd apps/api && uv run viajatu-catalogo sernatur --salida datos/catalogo_valdivia_sernatur.json`
   vuelve a consultar el registro público. Necesita red hacia SERNATUR y sobrescribe el archivo versionado, así que el
   resultado se revisa en un PR: `tests/test_catalogo_real.py` lo valida en la CI.
 - El formato de los archivos, los campos y los códigos de salida están en

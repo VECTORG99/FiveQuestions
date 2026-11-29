@@ -7,10 +7,10 @@ from uuid import uuid4
 
 import pytest
 
-from fivequestions.motor.aplicacion.traduccion import restricciones_de
-from fivequestions.motor.dominio.restricciones import Restricciones, traducir
-from fivequestions.perfil.aplicacion.servicio import PerfilParaMotor
-from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Intensidad, Motivo, Personas, Presupuesto, Salud
+from viajatu.motor.aplicacion.traduccion import restricciones_de
+from viajatu.motor.dominio.restricciones import Restricciones, traducir
+from viajatu.perfil.aplicacion.servicio import PerfilParaMotor
+from viajatu.vocabulario import Alergeno, Categoria, Duracion, Intensidad, Motivo, Personas, Presupuesto, Salud
 
 BASE = (Personas.DOS_PERSONAS, Presupuesto.DE_150000_A_400000, Categoria.NATURALEZA, Motivo.DESCANSAR)
 

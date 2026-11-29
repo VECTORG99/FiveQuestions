@@ -5,7 +5,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from fivequestions.motor.aplicacion.llm import PedidoLLM, RespuestaLLM
+from viajatu.motor.aplicacion.llm import PedidoLLM, RespuestaLLM
 
 ACTIVIDADES = {"actividad", "atractivo"}
 

@@ -8,10 +8,6 @@ from collections.abc import Callable
 
 import pytest
 
-from fivequestions.motor.aplicacion.generar import GenerarPlan, ResultadoMotor
-from fivequestions.motor.aplicacion.llm import VERSION_PROMPT, LimiteDeGasto, PedidoLLM, ProponenteLLM
-from fivequestions.motor.dominio.restricciones import Restricciones, traducir
-from fivequestions.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, Salud
 from llm_falso import (
     ClienteFalso,
     alojamiento_en_la_manana,
@@ -24,6 +20,10 @@ from llm_falso import (
     texto_libre,
 )
 from motor_apoyo import CatalogoFijo, perfiles_enumerados, servicios_de_la_semilla
+from viajatu.motor.aplicacion.generar import GenerarPlan, ResultadoMotor
+from viajatu.motor.aplicacion.llm import VERSION_PROMPT, LimiteDeGasto, PedidoLLM, ProponenteLLM
+from viajatu.motor.dominio.restricciones import Restricciones, traducir
+from viajatu.vocabulario import Alergeno, Categoria, Duracion, Motivo, Personas, Presupuesto, Salud
 
 SEMILLA = servicios_de_la_semilla()
 R = traducir(

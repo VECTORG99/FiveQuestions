@@ -13,7 +13,7 @@ const P4: PreguntaSalida = {
   titulo: "¿Alguien del grupo necesita cuidados de salud?",
   ayuda: "Si hay más de una, elige la que más limita lo que pueden hacer.",
   aviso: "Solo usamos esta respuesta para dejar fuera actividades y comidas que no les convienen.",
-  consentimiento: "Acepto que FiveQuestions guarde esta respuesta cifrada.",
+  consentimiento: "Acepto que ViajaTú guarde esta respuesta cifrada.",
   alternativas: [
     { id: "ninguna", texto: "No, nadie" },
     {

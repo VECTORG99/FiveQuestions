@@ -1,8 +1,8 @@
 # ADR-07 · Catálogo curado propio en el MVP
 
-- **Estado**: Aceptada (23-oct-2026), decisión del dueño en [#6](https://github.com/VECTORG99/FiveQuestions/issues/6).
+- **Estado**: Aceptada (23-oct-2026), decisión del dueño en [#6](https://github.com/VECTORG99/ViajaTu/issues/6).
 - **Fuente**: arc42 §3, §4, §8.1, §11.1 y §11.2.
-- **Issues que la implementan**: [#13](https://github.com/VECTORG99/FiveQuestions/issues/13), [#14](https://github.com/VECTORG99/FiveQuestions/issues/14), [#15](https://github.com/VECTORG99/FiveQuestions/issues/15), [#12](https://github.com/VECTORG99/FiveQuestions/issues/12)
+- **Issues que la implementan**: [#13](https://github.com/VECTORG99/ViajaTu/issues/13), [#14](https://github.com/VECTORG99/ViajaTu/issues/14), [#15](https://github.com/VECTORG99/ViajaTu/issues/15), [#12](https://github.com/VECTORG99/ViajaTu/issues/12)
 
 ## Contexto
 

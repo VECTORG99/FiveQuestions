@@ -16,7 +16,7 @@ labels: []
 - [ ] 
 
 ## Requerimientos y ADR relacionados
-<!-- IDs: RF-5Q-xx, RD-5Q-xx, RN-5Q-xx, RNF-5Q-xx, ADR-xx, Q1 a Q4 y políticas HD-FQ. -->
+<!-- IDs: RF-5Q-xx, RD-5Q-xx, RN-5Q-xx, RNF-5Q-xx, ADR-xx, Q1 a Q4 y políticas HD-VT. -->
 
 ## Depende de
 <!-- #N, o «Ninguno.» -->

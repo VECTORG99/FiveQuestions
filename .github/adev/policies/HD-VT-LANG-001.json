@@ -1,0 +1,63 @@
+{
+  "id": "HD-VT-LANG-001",
+  "statement": "Documentación, issues, PRs y commits se escriben en español de Chile (es-CL); los términos técnicos y los identificadores pueden quedar en inglés. ADEV.md se conserva en inglés como espejo del upstream.",
+  "level": "MUST",
+  "scope": {
+    "repositories": [
+      "VECTORG99/ViajaTu"
+    ],
+    "tasks": [
+      "docs",
+      "commit",
+      "pull_request",
+      "issue"
+    ],
+    "roles": [
+      "agente",
+      "desarrollador"
+    ],
+    "files": [
+      "**"
+    ],
+    "tools": [
+      "*"
+    ],
+    "environments": [
+      "local"
+    ]
+  },
+  "authority": {
+    "source": "Plan del dueño (idioma es-CL); prevalece sobre la regla 8 de ADEV.md",
+    "level": "user"
+  },
+  "precedence": {
+    "authorityRank": 2,
+    "priority": 80,
+    "tieBreaker": "narrower-scope"
+  },
+  "rationale": "El producto, sus usuarios y su equipo trabajan en español.",
+  "exceptions": [
+    {
+      "condition": "Espejos y archivos copiados del upstream de A-Dev",
+      "disposition": "not-applicable"
+    }
+  ],
+  "evidence": {
+    "requirements": [
+      "Revisión humana del PR"
+    ],
+    "retention": "report"
+  },
+  "owner": {
+    "role": "dueño del repositorio",
+    "reviewer": "revisor humano del PR"
+  },
+  "review": {
+    "trigger": "Cambio de idioma del equipo o del producto",
+    "dueOn": "2027-04-30"
+  },
+  "expiry": {
+    "expiresOn": "2027-10-31",
+    "action": "review"
+  }
+}

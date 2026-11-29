@@ -12,12 +12,12 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select, update
 
-from fivequestions.itinerario.adaptadores import tablas as tablas_itinerario
-from fivequestions.perfil.adaptadores import tablas as tablas_perfil
-from fivequestions.perfil.adaptadores.auditoria_sql import RegistroDeLecturasSQL
-from fivequestions.perfil.adaptadores.cifrado import CifradorAESGCM
-from fivequestions.perfil.adaptadores.repositorio_sql import RepositorioPerfilesSQL
-from fivequestions.perfil.aplicacion.servicio import RespuestasRecibidas, ServicioPerfiles
+from viajatu.itinerario.adaptadores import tablas as tablas_itinerario
+from viajatu.perfil.adaptadores import tablas as tablas_perfil
+from viajatu.perfil.adaptadores.auditoria_sql import RegistroDeLecturasSQL
+from viajatu.perfil.adaptadores.cifrado import CifradorAESGCM
+from viajatu.perfil.adaptadores.repositorio_sql import RepositorioPerfilesSQL
+from viajatu.perfil.aplicacion.servicio import RespuestasRecibidas, ServicioPerfiles
 
 pytestmark = pytest.mark.integracion
 
@@ -177,7 +177,7 @@ def test_si_un_observador_falla_la_edicion_igual_se_guarda(
             al_editar=[falla],
         )
         creado = servicio.crear(recibidas)
-        with caplog.at_level(logging.ERROR, logger="fivequestions.perfil"):
+        with caplog.at_level(logging.ERROR, logger="viajatu.perfil"):
             editado = servicio.editar(creado.version.perfil_id, creado.token, replace(recibidas, p5="aventura"))
         vigente = servicio.version_vigente(creado.version.perfil_id, creado.token)
     finally:

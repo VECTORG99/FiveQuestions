@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Respaldo de la base de FiveQuestions (#39, RNF-07): un volcado de PostgreSQL con fecha y suma SHA-256.
+# Respaldo de la base de ViajaTú (#39, RNF-07): un volcado de PostgreSQL con fecha y suma SHA-256.
 #
-#   RESPALDOS_DIR=/mnt/respaldos/fivequestions infra/respaldos/respaldar.sh
+#   RESPALDOS_DIR=/mnt/respaldos/viajatu infra/respaldos/respaldar.sh
 #
 # Variables:
 #   RESPALDOS_DIR   obligatoria: carpeta en almacenamiento externo (otro disco o un montaje remoto), nunca el volumen
@@ -29,7 +29,7 @@ suma() { # sha256sum en Linux, shasum en macOS
 
 mkdir -p "$destino"
 destino="$(cd "$destino" && pwd)"
-nombre="fivequestions-$(date -u +%Y%m%dT%H%M%SZ).dump"
+nombre="viajatu-$(date -u +%Y%m%dT%H%M%SZ).dump"
 if [[ -e "$destino/$nombre" ]]; then
   echo "Ya existe $nombre: espera un segundo y vuelve a correrlo." >&2
   exit 1
@@ -60,7 +60,7 @@ mv "$parcial" "$destino/$nombre"
 
 # Retención: se borran los respaldos, sus sumas y los volcados a medias de más de RESPALDOS_DIAS días.
 find "$destino" -maxdepth 1 -type f \
-  \( -name 'fivequestions-*.dump' -o -name 'fivequestions-*.dump.sha256' -o -name '.fivequestions-*.parcial*' \) \
+  \( -name 'viajatu-*.dump' -o -name 'viajatu-*.dump.sha256' -o -name '.viajatu-*.parcial*' \) \
   -mtime +"$dias" -delete
 
 echo "$destino/$nombre"

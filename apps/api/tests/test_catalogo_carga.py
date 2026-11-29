@@ -9,12 +9,12 @@ from pathlib import Path
 import pytest
 from sqlalchemy import Engine, create_engine, func, select
 
-from fivequestions.catalogo.adaptadores import tablas
-from fivequestions.catalogo.adaptadores.archivos import leer_archivo
-from fivequestions.catalogo.adaptadores.cli import main as cli
-from fivequestions.catalogo.adaptadores.repositorio_sql import RepositorioCatalogoSQL
-from fivequestions.catalogo.aplicacion.carga import CargarCatalogo, CargaRechazada, DatosDeEjemploNoPermitidos
-from fivequestions.catalogo.aplicacion.consulta import ConsultarCatalogo
+from viajatu.catalogo.adaptadores import tablas
+from viajatu.catalogo.adaptadores.archivos import leer_archivo
+from viajatu.catalogo.adaptadores.cli import main as cli
+from viajatu.catalogo.adaptadores.repositorio_sql import RepositorioCatalogoSQL
+from viajatu.catalogo.aplicacion.carga import CargarCatalogo, CargaRechazada, DatosDeEjemploNoPermitidos
+from viajatu.catalogo.aplicacion.consulta import ConsultarCatalogo
 
 pytestmark = pytest.mark.integracion
 
@@ -170,7 +170,7 @@ def test_el_comando_informa_los_errores_y_no_carga_nada(
 def test_el_comando_sin_base_termina_con_codigo_3(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://fq@127.0.0.1:1/fq")
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://viajatu@127.0.0.1:1/viajatu")
 
     codigo = cli(["cargar", str(SEMILLA), "--ejemplo"])
 

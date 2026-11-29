@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Restauración de la base de FiveQuestions (#39, RNF-08): reemplaza la base por la de un respaldo de respaldar.sh.
+# Restauración de la base de ViajaTú (#39, RNF-08): reemplaza la base por la de un respaldo de respaldar.sh.
 #
-#   infra/respaldos/restaurar.sh /mnt/respaldos/fivequestions/fivequestions-20261106T041700Z.dump
+#   infra/respaldos/restaurar.sh /mnt/respaldos/viajatu/viajatu-20261106T041700Z.dump
 #
 # Antes de tocar la base verifica la suma SHA-256 que respaldar.sh deja junto al respaldo; sin ella no restaura,
 # salvo con --sin-verificar. Detiene la API mientras restaura, para que nadie escriba a medias, y la vuelve a levantar.

@@ -1,8 +1,8 @@
 {
-  "name": "fivequestions-web",
+  "name": "viajatu-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Web de FiveQuestions: cuestionario de cinco preguntas e itinerario por día para Valdivia.",
+  "description": "Web de ViajaTú: cuestionario de cinco preguntas e itinerario por día para Valdivia.",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=23.6"

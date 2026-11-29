@@ -10,13 +10,13 @@ from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
 from sqlalchemy import Engine, create_engine, inspect
 
-import fivequestions.catalogo.adaptadores.tablas  # noqa: F401  registra las tablas en el metadata
+import viajatu.catalogo.adaptadores.tablas  # noqa: F401  registra las tablas en el metadata
 from conftest import config_alembic
-from fivequestions.catalogo.adaptadores.repositorio_sql import RepositorioCatalogoSQL
-from fivequestions.catalogo.aplicacion.consulta import ConsultarCatalogo
-from fivequestions.catalogo.dominio.servicio import Destino, ServicioTuristico
-from fivequestions.shared.db import metadata
-from fivequestions.vocabulario import Alergeno, Categoria, Intensidad, Motivo, TipoServicio
+from viajatu.catalogo.adaptadores.repositorio_sql import RepositorioCatalogoSQL
+from viajatu.catalogo.aplicacion.consulta import ConsultarCatalogo
+from viajatu.catalogo.dominio.servicio import Destino, ServicioTuristico
+from viajatu.shared.db import metadata
+from viajatu.vocabulario import Alergeno, Categoria, Intensidad, Motivo, TipoServicio
 
 pytestmark = pytest.mark.integracion
 

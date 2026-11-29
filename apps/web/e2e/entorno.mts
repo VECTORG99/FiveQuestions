@@ -63,7 +63,7 @@ function composeEjecutar(args: string[]): void {
 /** La base que levantamos la dejamos como estaba; la que ya corría, se reutiliza a propósito. */
 export function globalTeardown(): void {
   if (MODO_LOCAL && CREADA_POR_NOSOTROS) {
-    const r = spawnSync("podman", ["rm", "-f", "fq-e2e-pg"], { encoding: "utf8" });
+    const r = spawnSync("podman", ["rm", "-f", "viajatu-e2e-pg"], { encoding: "utf8" });
     if (r.status !== 0) process.stdout.write(r.stderr ?? "");
   }
 }
@@ -71,10 +71,10 @@ export function globalTeardown(): void {
 export default function globalSetup(): void {
   if (MODO_LOCAL) {
     // Si ya hay una base local (por ejemplo, la que usan las pruebas de la API), se reutiliza: el puerto y las
-    // credenciales son las mismas que espera FQ_TEST_DATABASE_URL.
+    // credenciales son las mismas que espera VT_TEST_DATABASE_URL.
     const enUso = spawnSync(
       "podman",
-      ["ps", "--filter", "name=fq-e2e-pg", "--filter", "name=fq-pg-test", "--format", "{{.Names}}"],
+      ["ps", "--filter", "name=viajatu-e2e-pg", "--filter", "name=viajatu-pg-test", "--format", "{{.Names}}"],
       {
         encoding: "utf8",
       },
@@ -86,13 +86,13 @@ export default function globalSetup(): void {
         "-d",
         "--rm",
         "--name",
-        "fq-e2e-pg",
+        "viajatu-e2e-pg",
         "-e",
-        "POSTGRES_DB=fq",
+        "POSTGRES_DB=viajatu",
         "-e",
-        "POSTGRES_USER=fq",
+        "POSTGRES_USER=viajatu",
         "-e",
-        "POSTGRES_PASSWORD=fq-e2e",
+        "POSTGRES_PASSWORD=viajatu-e2e",
         "-p",
         "127.0.0.1:55432:5432", // el huésped escucha en 55432; PostgreSQL, en 5432 dentro del contenedor
         "docker.io/library/postgres:17-alpine",
@@ -107,7 +107,7 @@ export default function globalSetup(): void {
       "exec",
       "-T",
       "api",
-      "fq-catalogo",
+      "viajatu-catalogo",
       "cargar",
       "datos/catalogo_valdivia_ejemplo.json",
       "--ejemplo",
@@ -119,7 +119,7 @@ export default function globalSetup(): void {
   // que usan las pruebas de la API.
   const ambiente = {
     API_CORS_ORIGINS: "http://localhost:3001",
-    DATABASE_URL: process.env.FQ_TEST_DATABASE_URL ?? "postgresql+psycopg://fq:fq-e2e@127.0.0.1:55432/fq",
+    DATABASE_URL: process.env.VT_TEST_DATABASE_URL ?? "postgresql+psycopg://viajatu:viajatu-e2e@127.0.0.1:55432/viajatu",
     P4_ENCRYPTION_KEY: CLAVE_DE_PRUEBA,
   };
 
@@ -128,7 +128,7 @@ export default function globalSetup(): void {
     [
       "run",
       "-m",
-      "fivequestions.catalogo.adaptadores.cli",
+      "viajatu.catalogo.adaptadores.cli",
       "cargar",
       "datos/catalogo_valdivia_ejemplo.json",
       "--ejemplo",
