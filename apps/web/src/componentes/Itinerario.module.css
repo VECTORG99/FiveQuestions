@@ -11,12 +11,6 @@
   gap: var(--espacio-3);
 }
 
-.marca {
-  margin: 0;
-  font-size: var(--tamano-marca);
-  font-weight: var(--peso-bold);
-}
-
 .titulo {
   margin: var(--espacio-5) 0 var(--espacio-1);
   font-size: var(--tamano-titulo-itinerario);

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Logo } from "@/componentes/Logo";
 import ui from "@/componentes/ui.module.css";
 
 import estilos from "./inicio.module.css";
@@ -10,7 +11,7 @@ export default function Inicio() {
   return (
     <main className={estilos.pagina}>
       <header className={estilos.cabecera}>
-        <p className={estilos.marca}>ViajaTú</p>
+        <Logo />
         <span className={ui.chip}>Valdivia</span>
       </header>
       <section className={estilos.portada} aria-labelledby="titulo-inicio">
