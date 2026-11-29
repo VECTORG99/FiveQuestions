@@ -77,21 +77,21 @@ def test_texto_legitimo_no_es_atribucion():
 
 def test_solo_los_scripts_del_harness_pueden_contener_los_patrones():
     assert not fallas(pr(lineas={".github/adev/scripts/revisar_pr.py": [f"Generado con {IA_NOMBRE}"]}))
-    assert fallas(pr(lineas={".github/adev/policies/HD-FQ-ATTR-001.json": [f"Generado con {IA_NOMBRE}"]}))
+    assert fallas(pr(lineas={".github/adev/policies/HD-VT-ATTR-001.json": [f"Generado con {IA_NOMBRE}"]}))
     assert fallas(pr(lineas={".github/adev/README.md": [f"Escrito por {IA_NOMBRE}"]}))
 
 
 def test_secretos_en_lineas_agregadas_fallan():
     token = "gh" + "p_" + "A" * 36
     clave = "-----BEGIN " + "PRIVATE KEY-----"
-    conexion = "postgresql://fq:" + "s3creta" + "@db:5432/fq"
+    conexion = "postgresql://viajatu:" + "s3creta" + "@db:5432/viajatu"
     for linea in (token, clave, conexion):
         assert hallazgos_secretos(linea), linea
         assert fallas(pr(lineas={"apps/api/config.py": [linea]})), linea
 
 
 def test_variables_de_entorno_en_cadenas_no_son_secretos():
-    assert not hallazgos_secretos("postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/fq")
+    assert not hallazgos_secretos("postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/viajatu")
 
 
 def test_archivos_sensibles_fallan_y_env_example_no():
@@ -109,7 +109,7 @@ def test_env_example_solo_admite_nombres():
 
 def test_rutas_sensibles_piden_aprobacion_sin_fallar():
     datos = pr(archivos=[("M", "docs/adr/ADR-02-motor-hibrido.md"), ("M", "apps/api/pyproject.toml")])
-    gov = [r for r in evaluar(datos) if r.politica == "HD-FQ-GOV-001"][0]
+    gov = [r for r in evaluar(datos) if r.politica == "HD-VT-GOV-001"][0]
     assert not gov.ok and gov.nivel == "APROBACION"
     assert "ADR" in gov.detalle and "dependencias" in gov.detalle
     assert not fallas(datos)

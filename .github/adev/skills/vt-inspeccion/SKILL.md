@@ -1,6 +1,6 @@
 ---
-name: fq-inspeccion
-description: Orientarse en FiveQuestions y reportar sin efectos, leyendo la doctrina, el harness, los issues, los PR y los checks para responder qué está hecho, qué falta y qué políticas aplican. Úsala al iniciar una sesión, para auditar o para armar el reporte de fase; no para editar, commitear, abrir PR ni cambiar nada remoto.
+name: vt-inspeccion
+description: Orientarse en ViajaTú y reportar sin efectos, leyendo la doctrina, el harness, los issues, los PR y los checks para responder qué está hecho, qué falta y qué políticas aplican. Úsala al iniciar una sesión, para auditar o para armar el reporte de fase; no para editar, commitear, abrir PR ni cambiar nada remoto.
 ---
 
 # Inspección de solo lectura
@@ -12,7 +12,7 @@ Inspeccionar el estado del proyecto y reportar lo pedido, las restricciones que 
 ## Activación
 
 - **Se activa con**: pedidos de inspeccionar, auditar, resumir, comparar o localizar; el inicio de una sesión; el reporte de fase.
-- **No se activa con**: ediciones, commits, ramas, PR, merges, mensajes, despliegues o cualquier tarea que cambie el estado local o remoto. Para eso se usa una skill cuyo contrato permita el efecto, como `fq-ciclo-issue`.
+- **No se activa con**: ediciones, commits, ramas, PR, merges, mensajes, despliegues o cualquier tarea que cambie el estado local o remoto. Para eso se usa una skill cuyo contrato permita el efecto, como `vt-ciclo-issue`.
 
 ## Entradas y salidas
 
@@ -31,7 +31,7 @@ Inspeccionar el estado del proyecto y reportar lo pedido, las restricciones que 
 
 1. El estado local y remoto queda intacto.
 2. Los hallazgos se separan de las inferencias, las propuestas y las brechas.
-3. `ADEV.md` es la doctrina; las políticas `HD-FQ-*` son la capa del proyecto.
+3. `ADEV.md` es la doctrina; las políticas `HD-VT-*` son la capa del proyecto.
 4. Un fixture, un ejemplo o una evaluación sintética no prueban un resultado operativo.
 5. Un issue cerrado no prueba que el trabajo esté en `main`: se verifica el artefacto (`git cat-file -e origin/main:<ruta>`).
 
@@ -57,7 +57,7 @@ Inspeccionar el estado del proyecto y reportar lo pedido, las restricciones que 
 
 ## Reporte de fase
 
-Al cerrar una fase con punto de control (HD-FQ-FASE-001):
+Al cerrar una fase con punto de control (HD-VT-FASE-001):
 
 ```json
 {
@@ -74,4 +74,4 @@ Los casos de evaluación están en [`evaluaciones.md`](evaluaciones.md).
 
 ---
 
-Derivado de `framework/hardness/skills/adev-read-only-inspection/SKILL.md` de [A-Dev](https://github.com/scanalesespinoza/adev) (commit `82bf9d8`), traducido y adaptado a FiveQuestions. Licencia Apache-2.0: ver [`LICENSE-ADEV`](../../LICENSE-ADEV).
+Derivado de `framework/hardness/skills/adev-read-only-inspection/SKILL.md` de [A-Dev](https://github.com/scanalesespinoza/adev) (commit `82bf9d8`), traducido y adaptado a ViajaTú. Licencia Apache-2.0: ver [`LICENSE-ADEV`](../../LICENSE-ADEV).

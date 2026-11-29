@@ -1,10 +1,10 @@
 {
-  "id": "HD-FQ-SEC-001",
+  "id": "HD-VT-SEC-001",
   "statement": "Ningún secreto entra al repositorio: solo .env.example con nombres de variables y sin valores; claves y credenciales llegan por entorno o por el gestor de secretos de la plataforma.",
   "level": "MUST",
   "scope": {
     "repositories": [
-      "VECTORG99/FiveQuestions"
+      "VECTORG99/ViajaTu"
     ],
     "tasks": [
       "commit",

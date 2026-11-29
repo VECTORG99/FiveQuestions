@@ -1,10 +1,10 @@
 {
-  "id": "HD-FQ-FASE-001",
+  "id": "HD-VT-FASE-001",
   "statement": "Al cerrar una fase con punto de control (F0, F2, F3, F4, F6 y F7) el agente publica el reporte de fase en el issue o PR de cierre y sigue con la fase siguiente, como indicó el dueño, salvo que esta dependa de una acción que requiere aprobación. Tras dos intentos fallidos con el mismo error, etiqueta el issue como 'bloqueado' y explica lo que probó.",
   "level": "MUST",
   "scope": {
     "repositories": [
-      "VECTORG99/FiveQuestions"
+      "VECTORG99/ViajaTu"
     ],
     "tasks": [
       "planificacion",

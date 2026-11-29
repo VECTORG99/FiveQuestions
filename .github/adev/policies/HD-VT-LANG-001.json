@@ -1,10 +1,10 @@
 {
-  "id": "HD-FQ-LANG-001",
+  "id": "HD-VT-LANG-001",
   "statement": "Documentación, issues, PRs y commits se escriben en español de Chile (es-CL); los términos técnicos y los identificadores pueden quedar en inglés. ADEV.md se conserva en inglés como espejo del upstream.",
   "level": "MUST",
   "scope": {
     "repositories": [
-      "VECTORG99/FiveQuestions"
+      "VECTORG99/ViajaTu"
     ],
     "tasks": [
       "docs",

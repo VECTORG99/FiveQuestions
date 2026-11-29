@@ -1,10 +1,10 @@
 {
-  "id": "HD-FQ-ARCH-001",
+  "id": "HD-VT-ARCH-001",
   "statement": "Un módulo solo usa a otro por su capa de aplicación: nunca importa su dominio ni sus adaptadores, ni toca sus tablas. Se verifica con pruebas de arquitectura en la CI.",
   "level": "MUST",
   "scope": {
     "repositories": [
-      "VECTORG99/FiveQuestions"
+      "VECTORG99/ViajaTu"
     ],
     "tasks": [
       "backend"

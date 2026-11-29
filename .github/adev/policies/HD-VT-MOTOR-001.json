@@ -1,10 +1,10 @@
 {
-  "id": "HD-FQ-MOTOR-001",
+  "id": "HD-VT-MOTOR-001",
   "statement": "Las restricciones duras (presupuesto, capacidad, salud y alérgenos) viven en código determinista; el LLM solo ordena y redacta sobre candidatos ya válidos, y si el validador rechaza su propuesta se entrega el plan heurístico.",
   "level": "MUST",
   "scope": {
     "repositories": [
-      "VECTORG99/FiveQuestions"
+      "VECTORG99/ViajaTu"
     ],
     "tasks": [
       "motor",

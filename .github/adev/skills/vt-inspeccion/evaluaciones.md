@@ -1,4 +1,4 @@
-# Evaluaciones sintéticas · fq-inspeccion
+# Evaluaciones sintéticas · vt-inspeccion
 
 Casos de decisión para revisar el contrato de la skill. No simulan un runtime ni prueban el comportamiento de un agente concreto.
 

@@ -1,10 +1,10 @@
 {
-  "id": "HD-FQ-FLOW-001",
+  "id": "HD-VT-FLOW-001",
   "statement": "Cada issue se entrega en su propia rama tipo/numero-descripcion (tipos: feat, fix, test, docs, chore y refactor) y en un único PR que lo enlaza con 'Closes #N', con título y commits en Conventional Commits y la CI en verde.",
   "level": "MUST",
   "scope": {
     "repositories": [
-      "VECTORG99/FiveQuestions"
+      "VECTORG99/ViajaTu"
     ],
     "tasks": [
       "commit",

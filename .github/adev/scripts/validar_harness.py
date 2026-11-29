@@ -4,7 +4,7 @@
 Comprueba, sin red y sin efectos:
 1. Que el validador de políticas funciona: el fixture válido del upstream pasa y el
    inválido (sin `owner`) falla.
-2. Que cada política `.github/adev/policies/HD-FQ-*.json` cumple el schema del upstream
+2. Que cada política `.github/adev/policies/HD-VT-*.json` cumple el schema del upstream
    y las reglas locales: id igual al nombre del archivo, ids únicos, rango de autoridad
    coherente con su nivel, y fechas de revisión y expiración vigentes.
 3. Que los espejos del upstream (ADEV.md, schema, fixtures y licencia) no tienen
@@ -33,7 +33,7 @@ RANGO_POR_NIVEL = {"safety": 1, "user": 2, "repository": 3, "overlay": 4, "skill
 ENTRADAS = ("AGENTS.md", "ADEV.md", ".github/adev/README.md", ".github/adev/expectativas.md",
             ".github/adev/upstream.json", ".github/adev/policy-schema.json")
 DOCS_QUE_CITAN = ("AGENTS.md", ".github/adev/README.md", ".github/adev/expectativas.md")
-RE_POLITICA = re.compile(r"\bHD-FQ-[A-Z]+-\d{3}\b")
+RE_POLITICA = re.compile(r"\bHD-VT-[A-Z]+-\d{3}\b")
 
 
 def raiz_por_defecto() -> Path:
@@ -90,8 +90,8 @@ def validar(raiz: Path, hoy: dt.date | None = None) -> tuple[list[str], list[str
         if not isinstance(politica, dict) or "id" not in politica:
             continue
         pid = politica["id"]
-        if not pid.startswith("HD-FQ-"):
-            errores.append(f"{nombre}: el id {pid} no usa el prefijo del proyecto HD-FQ-")
+        if not pid.startswith("HD-VT-"):
+            errores.append(f"{nombre}: el id {pid} no usa el prefijo del proyecto HD-VT-")
         if archivo.stem != pid:
             errores.append(f"{nombre}: el nombre del archivo no coincide con el id {pid}")
         if pid in ids:
@@ -126,7 +126,7 @@ def validar(raiz: Path, hoy: dt.date | None = None) -> tuple[list[str], list[str
         sha = hashlib.sha256(destino.read_bytes()).hexdigest()
         if sha != meta.get("sha256"):
             errores.append(f"{ruta} no coincide con el upstream fijado ({upstream.get('commit', '?')[:7]}): "
-                           "los cambios locales van en políticas HD-FQ, no en el espejo")
+                           "los cambios locales van en políticas HD-VT, no en el espejo")
 
     # 4. Skills.
     skills = sorted(p for p in (adev / "skills").glob("*") if p.is_dir())

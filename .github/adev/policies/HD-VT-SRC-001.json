@@ -1,10 +1,10 @@
 {
-  "id": "HD-FQ-SRC-001",
+  "id": "HD-VT-SRC-001",
   "statement": "Nada se inventa: lo que no está en los documentos fuente se abre como issue con la etiqueta 'pregunta' y se sigue con lo que no dependa de esa respuesta. Los datos que no son de ejemplo requieren la fuente que indique el dueño.",
   "level": "MUST",
   "scope": {
     "repositories": [
-      "VECTORG99/FiveQuestions"
+      "VECTORG99/ViajaTu"
     ],
     "tasks": [
       "planificacion",

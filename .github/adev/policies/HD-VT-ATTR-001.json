@@ -1,10 +1,10 @@
 {
-  "id": "HD-FQ-ATTR-001",
+  "id": "HD-VT-ATTR-001",
   "statement": "Ningún commit, PR, issue, changelog ni documento incluye trailers Co-Authored-By de una IA, líneas 'Generated with', enlaces a sesiones de agentes ni menciones a un agente como autor o contribuidor. El autor es el dueño del repositorio.",
   "level": "MUST",
   "scope": {
     "repositories": [
-      "VECTORG99/FiveQuestions"
+      "VECTORG99/ViajaTu"
     ],
     "tasks": [
       "commit",

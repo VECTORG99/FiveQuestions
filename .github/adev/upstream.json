@@ -26,8 +26,8 @@
     }
   },
   "derivados": {
-    ".github/adev/skills/fq-inspeccion/SKILL.md": "framework/hardness/skills/adev-read-only-inspection/SKILL.md, traducido y adaptado a FiveQuestions",
-    ".github/adev/skills/fq-ciclo-issue/SKILL.md": "estructura de framework/hardness/02-skill-contract-template.md",
+    ".github/adev/skills/vt-inspeccion/SKILL.md": "framework/hardness/skills/adev-read-only-inspection/SKILL.md, traducido y adaptado a ViajaTú",
+    ".github/adev/skills/vt-ciclo-issue/SKILL.md": "estructura de framework/hardness/02-skill-contract-template.md",
     ".github/adev/expectativas.md": "estructura de framework/hardness/03-human-expectations-contract.md y 04-action-risk-authority-model.md"
   }
 }

@@ -1,10 +1,10 @@
 {
-  "id": "HD-FQ-TEST-001",
+  "id": "HD-VT-TEST-001",
   "statement": "El MVP funciona contra APIs reales y probadas: la web consume la API real, sin datos simulados en el código del producto; cada endpoint tiene pruebas de integración contra PostgreSQL real; el contrato OpenAPI publicado no deriva del generado; y el flujo completo se prueba de punta a punta contra el stack levantado.",
   "level": "MUST",
   "scope": {
     "repositories": [
-      "VECTORG99/FiveQuestions"
+      "VECTORG99/ViajaTu"
     ],
     "tasks": [
       "backend",
