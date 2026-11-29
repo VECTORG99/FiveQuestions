@@ -1,8 +1,8 @@
 # apps/web
 
-Web de FiveQuestions en Next.js (App Router) con TypeScript (ADR-04): una sola aplicación adaptable a móvil y escritorio, sin app nativa (RNF-14).
+Web de ViajaTú en Next.js (App Router) con TypeScript (ADR-04): una sola aplicación adaptable a móvil y escritorio, sin app nativa (RNF-14).
 
-Consume la API real a través de un cliente tipado que se genera desde el contrato OpenAPI publicado en `docs/api`. El código del producto no lleva datos simulados (HD-FQ-TEST-001).
+Consume la API real a través de un cliente tipado que se genera desde el contrato OpenAPI publicado en `docs/api`. El código del producto no lleva datos simulados (HD-VT-TEST-001).
 
 ## Desarrollo local
 
@@ -63,7 +63,7 @@ Los e2e corren contra el stack real, sin mocks (#36): la web de Next en local y 
 npm run e2e
 ```
 
-Por defecto, `e2e/entorno.mts` levanta `api` y `db` con `docker compose` (o `podman compose`) usando `infra/compose.e2e.yml`, que deja la base accesible desde el huésped, y carga la semilla con `fq-catalogo cargar ... --ejemplo`. Con `E2E_MODO=local`, en vez de Compose, reutiliza una base PostgreSQL local que ya corra y arranca la API con `uv run uvicorn`: sirve en máquinas sin Docker. La URL de la base y la clave de P4 vienen del entorno, los mismos que usan las pruebas de la API.
+Por defecto, `e2e/entorno.mts` levanta `api` y `db` con `docker compose` (o `podman compose`) usando `infra/compose.e2e.yml`, que deja la base accesible desde el huésped, y carga la semilla con `viajatu-catalogo cargar ... --ejemplo`. Con `E2E_MODO=local`, en vez de Compose, reutiliza una base PostgreSQL local que ya corra y arranca la API con `uv run uvicorn`: sirve en máquinas sin Docker. La URL de la base y la clave de P4 vienen del entorno, los mismos que usan las pruebas de la API.
 
 Playwright corre cada escenario en escritorio (1440 × 900) y en móvil (390 × 844), los tamaños del prototipo. Los escenarios: flujo feliz, editar respuestas → itinerario desactualizado → regenerado, cuestionario solo con teclado, el caso de un itinerario sin el token de su pestaña, 0 errores de axe en inicio, preguntas, resumen e itinerario, y el mapa del itinerario (#77): sus marcadores, el detalle con teclado, axe con el mapa abierto y el aviso sin teselas. Las teselas son de un tercero, así que esos escenarios las sirven o las cortan con `page.route`. Los errores (#38): una dirección que no existe y un itinerario que no existe, en español y con axe.
 
@@ -83,11 +83,11 @@ con su extensión. Exige `noEmit`: si algún día se activa la emisión, `tsc` d
 
 | Issue                                                                                                                    | Qué agrega                                                               |
 | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| [#8](https://github.com/VECTORG99/FiveQuestions/issues/8)                                                                | Proyecto Next.js con TypeScript, ESLint, Vitest y una página vacía (F1). |
-| [#32](https://github.com/VECTORG99/FiveQuestions/issues/32)                                                              | Tokens del Design System: paleta río, coral y naranja, y Poppins (F6).   |
-| [#33](https://github.com/VECTORG99/FiveQuestions/issues/33)                                                              | Cliente de API tipado desde el OpenAPI (F6).                             |
-| [#34](https://github.com/VECTORG99/FiveQuestions/issues/34), [#35](https://github.com/VECTORG99/FiveQuestions/issues/35) | Pantallas del prototipo (F6).                                            |
-| [#36](https://github.com/VECTORG99/FiveQuestions/issues/36)                                                              | e2e con Playwright contra el stack real y auditoría con axe (F6).        |
-| [#77](https://github.com/VECTORG99/FiveQuestions/issues/77)                                                              | Mapa del itinerario con MapLibre y teselas de OpenStreetMap (F6).        |
+| [#8](https://github.com/VECTORG99/ViajaTu/issues/8)                                                                | Proyecto Next.js con TypeScript, ESLint, Vitest y una página vacía (F1). |
+| [#32](https://github.com/VECTORG99/ViajaTu/issues/32)                                                              | Tokens del Design System: paleta río, coral y naranja, y Poppins (F6).   |
+| [#33](https://github.com/VECTORG99/ViajaTu/issues/33)                                                              | Cliente de API tipado desde el OpenAPI (F6).                             |
+| [#34](https://github.com/VECTORG99/ViajaTu/issues/34), [#35](https://github.com/VECTORG99/ViajaTu/issues/35) | Pantallas del prototipo (F6).                                            |
+| [#36](https://github.com/VECTORG99/ViajaTu/issues/36)                                                              | e2e con Playwright contra el stack real y auditoría con axe (F6).        |
+| [#77](https://github.com/VECTORG99/ViajaTu/issues/77)                                                              | Mapa del itinerario con MapLibre y teselas de OpenStreetMap (F6).        |
 
-Las pantallas de referencia están en `docs/diseno/FiveQuestions_Prototipo_pantallas.pdf`.
+Las pantallas de referencia están en `docs/diseno/ViajaTu_Prototipo_pantallas.pdf`.

@@ -1,7 +1,7 @@
-"""Fixtures de prueba contra PostgreSQL real (HD-FQ-TEST-001).
+"""Fixtures de prueba contra PostgreSQL real (HD-VT-TEST-001).
 
 Las pruebas de integración crean una base temporal vacía en el servidor indicado por
-FQ_TEST_DATABASE_URL, le aplican las migraciones y la borran al terminar. No hay SQLite ni dobles.
+VT_TEST_DATABASE_URL, le aplican las migraciones y la borran al terminar. No hay SQLite ni dobles.
 """
 
 import base64
@@ -17,12 +17,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
-from fivequestions.catalogo.adaptadores.archivos import leer_archivo
-from fivequestions.catalogo.adaptadores.repositorio_sql import RepositorioCatalogoSQL
-from fivequestions.catalogo.aplicacion.carga import CargarCatalogo
-from fivequestions.main import create_app
-from fivequestions.shared.configuracion import Configuracion
-from fivequestions.shared.db import normalizar_url
+from viajatu.catalogo.adaptadores.archivos import leer_archivo
+from viajatu.catalogo.adaptadores.repositorio_sql import RepositorioCatalogoSQL
+from viajatu.catalogo.aplicacion.carga import CargarCatalogo
+from viajatu.main import create_app
+from viajatu.shared.configuracion import Configuracion
+from viajatu.shared.db import normalizar_url
 
 RAIZ_API = Path(__file__).resolve().parents[1]
 SEMILLA = RAIZ_API / "datos" / "catalogo_valdivia_ejemplo.json"
@@ -32,10 +32,10 @@ os.environ["P4_ENCRYPTION_KEY"] = base64.urlsafe_b64encode(os.urandom(32)).decod
 
 
 def _url_servidor() -> str:
-    url = os.environ.get("FQ_TEST_DATABASE_URL")
+    url = os.environ.get("VT_TEST_DATABASE_URL")
     if not url:
         pytest.fail(
-            "Las pruebas de integración necesitan un PostgreSQL real: define FQ_TEST_DATABASE_URL "
+            "Las pruebas de integración necesitan un PostgreSQL real: define VT_TEST_DATABASE_URL "
             "(ver apps/api/README.md) o corre solo las unitarias con -m 'not integracion'.",
             pytrace=False,
         )
@@ -51,7 +51,7 @@ def config_alembic(url: str) -> Config:
 
 def _crear_base() -> tuple[str, str]:
     servidor = make_url(_url_servidor())
-    nombre = f"fq_test_{uuid.uuid4().hex[:12]}"
+    nombre = f"viajatu_test_{uuid.uuid4().hex[:12]}"
     admin = create_engine(servidor, isolation_level="AUTOCOMMIT")
     with admin.connect() as conexion:
         conexion.execute(text(f'CREATE DATABASE "{nombre}"'))

@@ -4,8 +4,8 @@ from dataclasses import replace
 
 import pytest
 
-from fivequestions.catalogo.dominio.servicio import ServicioTuristico
-from fivequestions.vocabulario import Alergeno, Categoria, Intensidad, Motivo, TipoServicio
+from viajatu.catalogo.dominio.servicio import ServicioTuristico
+from viajatu.vocabulario import Alergeno, Categoria, Intensidad, Motivo, TipoServicio
 
 BASE = ServicioTuristico(
     id="vdv-cabanas",

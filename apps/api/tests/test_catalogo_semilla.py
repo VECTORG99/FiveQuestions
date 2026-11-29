@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from fivequestions.catalogo.adaptadores.archivos import ArchivoInvalido, leer_archivo
-from fivequestions.catalogo.dominio.servicio import ServicioTuristico
-from fivequestions.catalogo.dominio.validacion import validar_registro
-from fivequestions.vocabulario import Alergeno, Categoria, Motivo, TipoServicio
+from viajatu.catalogo.adaptadores.archivos import ArchivoInvalido, leer_archivo
+from viajatu.catalogo.dominio.servicio import ServicioTuristico
+from viajatu.catalogo.dominio.validacion import validar_registro
+from viajatu.vocabulario import Alergeno, Categoria, Motivo, TipoServicio
 
 SEMILLA = Path(__file__).resolve().parents[1] / "datos" / "catalogo_valdivia_ejemplo.json"
 

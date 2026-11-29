@@ -17,7 +17,7 @@ export async function desdeInicioHastaP5(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByText("Alergia alimentaria", { exact: true }).first().click();
   await page.getByText("Gluten", { exact: true }).first().click();
-  await page.getByText("Acepto que FiveQuestions").first().click();
+  await page.getByText("Acepto que ViajaTú").first().click();
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByText("Descansar", { exact: true }).first().click();
 }

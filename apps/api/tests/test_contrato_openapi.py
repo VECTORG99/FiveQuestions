@@ -7,10 +7,10 @@ from typing import Any
 
 import pytest
 
-from fivequestions.openapi import generar, serializar
+from viajatu.openapi import generar, serializar
 
 CONTRATO = Path(__file__).resolve().parents[3] / "docs" / "api" / "openapi.json"
-REGENERAR = "uv run python -m fivequestions.openapi --salida ../../docs/api/openapi.json"
+REGENERAR = "uv run python -m viajatu.openapi --salida ../../docs/api/openapi.json"
 
 
 @pytest.fixture(scope="module")

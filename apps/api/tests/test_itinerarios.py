@@ -17,14 +17,14 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select, update
 from sqlalchemy.exc import IntegrityError
 
-from fivequestions.itinerario.adaptadores import tablas as tablas_itinerario
-from fivequestions.itinerario.adaptadores.repositorio_sql import RepositorioItinerariosSQL
-from fivequestions.itinerario.dominio.itinerario import Estado, ItemDeItinerario, Itinerario, Origen, ServicioDelItem
-from fivequestions.perfil.adaptadores import tablas as tablas_perfil
-from fivequestions.perfil.adaptadores.auditoria_sql import RegistroDeLecturasSQL
-from fivequestions.perfil.aplicacion.puertos import MotivoDeLectura
-from fivequestions.shared.logs import FormatoJSON
-from fivequestions.vocabulario import Alergeno, Salud, TipoServicio
+from viajatu.itinerario.adaptadores import tablas as tablas_itinerario
+from viajatu.itinerario.adaptadores.repositorio_sql import RepositorioItinerariosSQL
+from viajatu.itinerario.dominio.itinerario import Estado, ItemDeItinerario, Itinerario, Origen, ServicioDelItem
+from viajatu.perfil.adaptadores import tablas as tablas_perfil
+from viajatu.perfil.adaptadores.auditoria_sql import RegistroDeLecturasSQL
+from viajatu.perfil.aplicacion.puertos import MotivoDeLectura
+from viajatu.shared.logs import FormatoJSON
+from viajatu.vocabulario import Alergeno, Salud, TipoServicio
 
 pytestmark = pytest.mark.integracion
 

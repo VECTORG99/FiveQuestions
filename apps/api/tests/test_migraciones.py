@@ -35,5 +35,5 @@ def test_upgrade_head_sobre_base_vacia_y_downgrade_base(
 
 
 def test_hay_una_sola_cabeza_de_migraciones(config_alembic: Callable[[str], Config]) -> None:
-    config = config_alembic("postgresql+psycopg://fq@localhost/fq")
+    config = config_alembic("postgresql+psycopg://viajatu@localhost/viajatu")
     assert len(ScriptDirectory.from_config(config).get_heads()) == 1

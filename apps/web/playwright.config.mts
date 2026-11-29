@@ -23,14 +23,14 @@ const SERVIDORES: NonNullable<PlaywrightTestConfig["webServer"]> = [
   ...(process.env.E2E_MODO === "local"
     ? [
         {
-          command: `${process.env.UV ?? "uv"} run uvicorn --factory fivequestions.main:create_app --port 8000`,
+          command: `${process.env.UV ?? "uv"} run uvicorn --factory viajatu.main:create_app --port 8000`,
           cwd: "../api",
           url: "http://localhost:8000/health",
           reuseExistingServer: !process.env.CI,
           timeout: 120_000,
           env: {
             API_CORS_ORIGINS: "http://localhost:3001",
-            DATABASE_URL: process.env.FQ_TEST_DATABASE_URL ?? "postgresql+psycopg://fq:fq-e2e@127.0.0.1:55432/fq",
+            DATABASE_URL: process.env.VT_TEST_DATABASE_URL ?? "postgresql+psycopg://viajatu:viajatu-e2e@127.0.0.1:55432/viajatu",
             P4_ENCRYPTION_KEY: CLAVE_DE_PRUEBA,
           },
         },

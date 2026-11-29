@@ -1,4 +1,4 @@
-"""Criterios de #21 contra PostgreSQL real (Q4, HD-FQ-PRIV-001).
+"""Criterios de #21 contra PostgreSQL real (Q4, HD-VT-PRIV-001).
 
 - Sin la clave, P4 es ilegible en el 100 % de los registros.
 - Los logs de crear, editar y leer un perfil no contienen P4.
@@ -19,11 +19,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, inspect, select
 
-from fivequestions.perfil.adaptadores import tablas
-from fivequestions.perfil.adaptadores.cifrado import CifradorAESGCM, DatosIlegibles
-from fivequestions.perfil.aplicacion.servicio import ServicioPerfiles
-from fivequestions.shared.logs import FormatoJSON
-from fivequestions.vocabulario import Alergeno, Intensidad, Salud
+from viajatu.perfil.adaptadores import tablas
+from viajatu.perfil.adaptadores.cifrado import CifradorAESGCM, DatosIlegibles
+from viajatu.perfil.aplicacion.servicio import ServicioPerfiles
+from viajatu.shared.logs import FormatoJSON
+from viajatu.vocabulario import Alergeno, Intensidad, Salud
 
 pytestmark = pytest.mark.integracion
 

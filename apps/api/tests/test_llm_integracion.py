@@ -9,15 +9,15 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 
-from fivequestions.catalogo.adaptadores.repositorio_sql import RepositorioCatalogoSQL
-from fivequestions.catalogo.aplicacion.consulta import ConsultarCatalogo
-from fivequestions.itinerario.adaptadores.repositorio_sql import RepositorioItinerariosSQL
-from fivequestions.itinerario.aplicacion.servicio import ServicioItinerarios
-from fivequestions.itinerario.dominio.itinerario import Origen
-from fivequestions.motor.aplicacion.generar import GenerarPlan
-from fivequestions.motor.aplicacion.llm import VERSION_PROMPT, LimiteDeGasto, ProponenteLLM
-from fivequestions.vocabulario import Alergeno, Salud
 from llm_falso import ClienteFalso, repetir_la_referencia
+from viajatu.catalogo.adaptadores.repositorio_sql import RepositorioCatalogoSQL
+from viajatu.catalogo.aplicacion.consulta import ConsultarCatalogo
+from viajatu.itinerario.adaptadores.repositorio_sql import RepositorioItinerariosSQL
+from viajatu.itinerario.aplicacion.servicio import ServicioItinerarios
+from viajatu.itinerario.dominio.itinerario import Origen
+from viajatu.motor.aplicacion.generar import GenerarPlan
+from viajatu.motor.aplicacion.llm import VERSION_PROMPT, LimiteDeGasto, ProponenteLLM
+from viajatu.vocabulario import Alergeno, Salud
 
 pytestmark = pytest.mark.integracion
 

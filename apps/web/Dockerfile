@@ -1,4 +1,4 @@
-# Web de FiveQuestions: build de Next.js en modo standalone y una imagen final sin dependencias de desarrollo.
+# Web de ViajaTú: build de Next.js en modo standalone y una imagen final sin dependencias de desarrollo.
 FROM docker.io/library/node:24-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./

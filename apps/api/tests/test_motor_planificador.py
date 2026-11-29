@@ -3,13 +3,14 @@ zona y cada ítem trae su justificación sin revelar P4."""
 
 from hypothesis import given, settings
 
-from fivequestions.motor.dominio.candidato import Candidato
-from fivequestions.motor.dominio.filtro import filtrar
-from fivequestions.motor.dominio.plan import ACTIVIDADES, TIPOS, Franja, Plan
-from fivequestions.motor.dominio.planificador import planificar
-from fivequestions.motor.dominio.ranking import ordenar
-from fivequestions.motor.dominio.restricciones import Restricciones, traducir
-from fivequestions.vocabulario import (
+from motor_apoyo import candidatos_de_la_semilla, catalogos, restricciones, restricciones_libres
+from viajatu.motor.dominio.candidato import Candidato
+from viajatu.motor.dominio.filtro import filtrar
+from viajatu.motor.dominio.plan import ACTIVIDADES, TIPOS, Franja, Plan
+from viajatu.motor.dominio.planificador import planificar
+from viajatu.motor.dominio.ranking import ordenar
+from viajatu.motor.dominio.restricciones import Restricciones, traducir
+from viajatu.vocabulario import (
     Alergeno,
     Categoria,
     Duracion,
@@ -19,7 +20,6 @@ from fivequestions.vocabulario import (
     Presupuesto,
     TipoServicio,
 )
-from motor_apoyo import candidatos_de_la_semilla, catalogos, restricciones, restricciones_libres
 
 PALABRAS_DE_SALUD = ("salud", "alerg", "movilidad", "esfuerzo", "intensidad", "accesib", "gluten", "marisco")
 

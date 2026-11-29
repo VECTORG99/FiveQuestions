@@ -6,11 +6,11 @@ import logging
 import pytest
 from fastapi.testclient import TestClient
 
-from fivequestions.main import create_app
-from fivequestions.shared.configuracion import Configuracion
-from fivequestions.shared.logs import FormatoJSON, request_id_valido
+from viajatu.main import create_app
+from viajatu.shared.configuracion import Configuracion
+from viajatu.shared.logs import FormatoJSON, request_id_valido
 
-URL_SIN_SERVIDOR = "postgresql+psycopg://fq@127.0.0.1:1/fq"
+URL_SIN_SERVIDOR = "postgresql+psycopg://viajatu@127.0.0.1:1/viajatu"
 
 
 @pytest.fixture
@@ -19,13 +19,13 @@ def cliente_sin_base() -> TestClient:
 
 
 def _registros_de_solicitud(caplog: pytest.LogCaptureFixture) -> list[logging.LogRecord]:
-    return [r for r in caplog.records if r.name == "fivequestions.solicitud"]
+    return [r for r in caplog.records if r.name == "viajatu.solicitud"]
 
 
 def test_reusa_el_request_id_entrante_y_lo_registra(
     cliente_sin_base: TestClient, caplog: pytest.LogCaptureFixture
 ) -> None:
-    caplog.set_level(logging.INFO, logger="fivequestions.solicitud")
+    caplog.set_level(logging.INFO, logger="viajatu.solicitud")
     with cliente_sin_base as cliente:
         respuesta = cliente.get("/health?token=no-debe-aparecer", headers={"X-Request-ID": "prueba-123"})
 
@@ -48,7 +48,7 @@ def test_genera_un_request_id_si_el_entrante_no_es_seguro(cliente_sin_base: Test
 
 
 def test_formato_json_incluye_los_campos_base() -> None:
-    registro = logging.LogRecord("fivequestions.x", logging.WARNING, __file__, 1, "hola %s", ("mundo",), None)
+    registro = logging.LogRecord("viajatu.x", logging.WARNING, __file__, 1, "hola %s", ("mundo",), None)
     datos = json.loads(FormatoJSON().format(registro))
 
     assert datos["mensaje"] == "hola mundo"
@@ -80,7 +80,7 @@ def test_un_error_no_controlado_responde_500_con_request_id_y_sin_filtrar_el_men
     assert respuesta.headers["x-request-id"] == "falla-1"
     assert respuesta.json()["error"]["codigo"] == "error_interno"
     assert "gluten" not in respuesta.text
-    (error,) = [r for r in caplog.records if r.name == "fivequestions.error"]
+    (error,) = [r for r in caplog.records if r.name == "viajatu.error"]
     linea = FormatoJSON().format(error)
     datos = json.loads(linea)
     assert datos["request_id"] == "falla-1"

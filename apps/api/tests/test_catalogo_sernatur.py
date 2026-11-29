@@ -5,8 +5,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from fivequestions.catalogo.adaptadores.cli import main as cli_main
-from fivequestions.catalogo.adaptadores.sernatur import (
+from viajatu.catalogo.adaptadores.cli import main as cli_main
+from viajatu.catalogo.adaptadores.sernatur import (
     COORDENADAS_ZONA,
     ClienteSernatur,
     TarjetaSernatur,
@@ -14,9 +14,9 @@ from fivequestions.catalogo.adaptadores.sernatur import (
     normalizar_coordenadas,
     normalizar_servicio_sernatur,
 )
-from fivequestions.catalogo.dominio.servicio import ServicioTuristico
-from fivequestions.catalogo.dominio.validacion import validar_registro
-from fivequestions.vocabulario import Categoria, TipoServicio
+from viajatu.catalogo.dominio.servicio import ServicioTuristico
+from viajatu.catalogo.dominio.validacion import validar_registro
+from viajatu.vocabulario import Categoria, TipoServicio
 
 HTML_RESULTADOS_FIXTURE = """
 <div class="row">
@@ -200,7 +200,7 @@ def test_cli_sernatur_guarda_archivo(tmp_path: Path) -> None:
     salida = tmp_path / "test_catalogo.json"
 
     with (
-        patch("fivequestions.catalogo.adaptadores.cli.extraer_catalogo_sernatur") as mock_extraer,
+        patch("viajatu.catalogo.adaptadores.cli.extraer_catalogo_sernatur") as mock_extraer,
     ):
         mock_extraer.return_value = (
             [{"id": "valdivia", "nombre": "Valdivia"}],

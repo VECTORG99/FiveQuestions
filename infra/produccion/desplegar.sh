@@ -2,7 +2,7 @@
 # Despliegue reproducible desde main (#40): construye y levanta exactamente el último commit de origin/main, y verifica
 # el resultado con verificar.sh.
 #
-#   DOMINIO=fivequestions.cl infra/produccion/desplegar.sh
+#   DOMINIO=viajatu.cl infra/produccion/desplegar.sh
 #
 # Variables:
 #   DOMINIO          obligatoria: el nombre del sitio. Su DNS debe apuntar a este servidor, con 80 y 443 abiertos.

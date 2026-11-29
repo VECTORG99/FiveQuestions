@@ -23,7 +23,7 @@ import {
 export type NombreDeOperacion = keyof Operaciones;
 
 export const MENSAJE_SIN_CONEXION =
-  "No pudimos conectarnos con FiveQuestions. Revisa tu conexión e inténtalo de nuevo.";
+  "No pudimos conectarnos con ViajaTú. Revisa tu conexión e inténtalo de nuevo.";
 export const MENSAJE_GENERICO = "Algo salió mal de nuestro lado. Inténtalo de nuevo en unos minutos.";
 
 const MENSAJES_POR_ESTADO: Readonly<Record<number, string>> = {

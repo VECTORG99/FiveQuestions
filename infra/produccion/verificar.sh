@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Verificación del despliegue (#40): comprueba desde fuera lo que exige RNF-12 en un entorno desplegado.
 #
-#   infra/produccion/verificar.sh fivequestions.cl
+#   infra/produccion/verificar.sh viajatu.cl
 #   infra/produccion/verificar.sh localhost --ca caddy-local.crt   # ensayo local, con la CA interna de Caddy
 #
 #   - Por HTTP plano solo hay una redirección permanente a HTTPS, en la raíz y en la API.

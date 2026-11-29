@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import ui from "@/componentes/ui.module.css";
 
-export const metadata: Metadata = { title: "Página no encontrada · FiveQuestions" };
+export const metadata: Metadata = { title: "Página no encontrada · ViajaTú" };
 
 /** Una dirección que no existe (#38): en español y con un camino de vuelta, en vez de la página 404 de Next. */
 export default function NoEncontrada() {

@@ -1,4 +1,4 @@
-# API de FiveQuestions: imagen de producción con las dependencias de uv.lock y sin herramientas de desarrollo.
+# API de ViajaTú: imagen de producción con las dependencias de uv.lock y sin herramientas de desarrollo.
 FROM ghcr.io/astral-sh/uv:0.13.4 AS uv
 
 FROM docker.io/library/python:3.12-slim AS build
@@ -11,15 +11,15 @@ COPY src ./src
 RUN uv sync --frozen --no-dev --no-editable
 
 FROM docker.io/library/python:3.12-slim
-RUN useradd --system --uid 10001 --home-dir /app fq
+RUN useradd --system --uid 10001 --home-dir /app viajatu
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
 COPY alembic.ini ./
 COPY migrations ./migrations
-# La semilla de ejemplo, para cargarla con `fq-catalogo` en entornos de prueba (#36).
+# La semilla de ejemplo, para cargarla con `viajatu-catalogo` en entornos de prueba (#36).
 COPY datos ./datos
 ENV PATH="/app/.venv/bin:${PATH}" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
-USER fq
+USER viajatu
 EXPOSE 8000
 # Aplica las migraciones pendientes y levanta la API.
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn --factory fivequestions.main:create_app --host 0.0.0.0 --port 8000 --no-access-log --proxy-headers"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn --factory viajatu.main:create_app --host 0.0.0.0 --port 8000 --no-access-log --proxy-headers"]

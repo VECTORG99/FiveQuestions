@@ -6,7 +6,7 @@ import "@/estilos/tokens.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "FiveQuestions · Valdivia",
+  title: "ViajaTú · Valdivia",
   description: "Responde cinco preguntas y recibe un itinerario por día para Valdivia.",
 };
 

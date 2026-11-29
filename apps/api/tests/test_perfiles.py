@@ -11,10 +11,10 @@ from fastapi.testclient import TestClient
 from httpx2 import Response
 from sqlalchemy import Engine, create_engine, select
 
-from fivequestions.perfil.adaptadores import tablas
-from fivequestions.perfil.adaptadores.cifrado import CifradorAESGCM, DatosIlegibles
-from fivequestions.perfil.dominio.perfil import DatosDeSalud
-from fivequestions.vocabulario import Alergeno, Salud
+from viajatu.perfil.adaptadores import tablas
+from viajatu.perfil.adaptadores.cifrado import CifradorAESGCM, DatosIlegibles
+from viajatu.perfil.dominio.perfil import DatosDeSalud
+from viajatu.vocabulario import Alergeno, Salud
 
 pytestmark = pytest.mark.integracion
 

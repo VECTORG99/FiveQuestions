@@ -10,7 +10,7 @@ export default function Inicio() {
   return (
     <main className={estilos.pagina}>
       <header className={estilos.cabecera}>
-        <p className={estilos.marca}>FiveQuestions</p>
+        <p className={estilos.marca}>ViajaTú</p>
         <span className={ui.chip}>Valdivia</span>
       </header>
       <section className={estilos.portada} aria-labelledby="titulo-inicio">

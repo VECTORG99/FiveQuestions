@@ -3,9 +3,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from fivequestions import __version__
-from fivequestions.main import create_app
-from fivequestions.shared.configuracion import Configuracion
+from viajatu import __version__
+from viajatu.main import create_app
+from viajatu.shared.configuracion import Configuracion
 
 
 @pytest.mark.integracion
@@ -18,7 +18,7 @@ def test_health_responde_200_con_la_base_conectada(cliente: TestClient) -> None:
 
 def test_health_informa_503_cuando_la_base_no_responde() -> None:
     # Puerto 1 en localhost: la conexión se rechaza al instante, sin servidor que responda.
-    app = create_app(Configuracion(database_url="postgresql+psycopg://fq@127.0.0.1:1/fq"))
+    app = create_app(Configuracion(database_url="postgresql+psycopg://viajatu@127.0.0.1:1/viajatu"))
     with TestClient(app) as cliente:
         respuesta = cliente.get("/health")
 

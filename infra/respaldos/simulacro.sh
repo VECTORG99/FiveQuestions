@@ -9,7 +9,7 @@
 #   5. Con el token del perfil, el perfil y el itinerario deben ser los mismos de antes, P4 incluida.
 #
 # BORRA LA BASE DEL STACK LOCAL: por eso pide --confirmo-borrar-la-base. El respaldo queda en RESPALDOS_DIR (por
-# defecto ~/fivequestions-respaldos), así que si algo falla después del paso 3 la base se recupera con restaurar.sh.
+# defecto ~/viajatu-respaldos), así que si algo falla después del paso 3 la base se recupera con restaurar.sh.
 # Necesita el stack levantado con el catálogo cargado, curl y python3. Variables: API_URL (por defecto
 # http://127.0.0.1:8000), RESPALDOS_DIR y COMPOSE.
 set -euo pipefail
@@ -22,7 +22,7 @@ fi
 aqui="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 raiz="$(cd "$aqui/../.." && pwd)"
 api="${API_URL:-http://127.0.0.1:8000}"
-export RESPALDOS_DIR="${RESPALDOS_DIR:-$HOME/fivequestions-respaldos}"
+export RESPALDOS_DIR="${RESPALDOS_DIR:-$HOME/viajatu-respaldos}"
 read -r -a compose <<< "${COMPOSE:-docker compose}"
 trabajo="$(mktemp -d)" # solo respuestas de la API para comparar; el respaldo va a RESPALDOS_DIR
 archivo=""

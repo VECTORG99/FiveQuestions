@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, select
 
-from fivequestions.perfil.adaptadores import tablas
+from viajatu.perfil.adaptadores import tablas
 
 pytestmark = pytest.mark.integracion
 
