@@ -1,0 +1,20 @@
+.logo {
+  display: inline-flex;
+  gap: var(--espacio-2);
+  align-items: center;
+  margin: 0;
+  color: var(--color-texto);
+  font-size: var(--tamano-marca);
+  font-weight: var(--peso-bold);
+  line-height: 1;
+}
+
+.pin {
+  flex: none;
+  width: 1.5em;
+  height: 1.875em;
+}
+
+.tu {
+  color: var(--color-rio);
+}

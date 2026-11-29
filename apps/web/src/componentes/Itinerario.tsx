@@ -10,6 +10,7 @@ import { ALERGIA, desdeElPerfil } from "@/estado/respuestas";
 import { problemaDe, textosDe, useCuestionario, type Problema } from "@/estado/useCuestionario";
 
 import { AvisoDeError, Cargando } from "./Estado";
+import { Logo } from "./Logo";
 import estilos from "./Itinerario.module.css";
 import { MapaItinerario } from "./MapaItinerario";
 import ui from "./ui.module.css";
@@ -90,7 +91,7 @@ export function VistaDeItinerario({ itinerario, perfil, preguntas }: DatosDeItin
   return (
     <main className={estilos.pagina}>
       <header className={estilos.cabecera}>
-        <p className={estilos.marca}>ViajaTú</p>
+        <Logo />
         <Link href="/resumen" className={ui.enlace}>
           Cambiar respuestas
         </Link>
