@@ -1,8 +1,9 @@
 # Respaldos y restauración
 
 Respaldo diario de la base (RNF-07) y restauración en menos de 24 horas (RNF-08, Q10), probada con un simulacro (#39).
-Mientras el dueño no elija plataforma ([#37](https://github.com/VECTORG99/ViajaTu/issues/37)), el MVP corre en
-local y los respaldos van a una carpeta fuera del volumen de la base.
+Estos scripts respaldan la base del stack de Compose (local o servidor propio), en una carpeta fuera del volumen de la
+base. En producción la base está en Neon, que guarda su propio historial para restaurar; la retención depende del plan
+contratado ([produccion](../produccion/README.md)).
 
 | Archivo | Qué hace |
 |---|---|

@@ -1,0 +1,47 @@
+# Copia a producción (#94): Render (API) y Vercel (web) despliegan desde tobaal123/FiveQuestions, rama main, otra
+# cuenta del dueño donde están instaladas sus apps de GitHub. Este job lleva allí cada commit de Deploy, en avance
+# rápido y sin forzar: si las historias divergen, falla y no pisa nada.
+#
+# Requiere el secreto de Actions TOBAAL123_TOKEN: un token fine-grained de tobaal123, solo para ese repositorio y
+# con permisos Contents y Workflows: Read and write (la copia lleva .github/workflows). Nunca va en el repositorio
+# (HD-VT-SEC-001). Solo corre por un push a Deploy: sin ejecución manual, ninguna otra rama usa el token.
+name: Copia a producción
+
+on:
+  push:
+    branches: [Deploy]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copia-produccion
+  cancel-in-progress: false
+
+jobs:
+  copiar:
+    name: Copiar Deploy a tobaal123/FiveQuestions
+    if: github.ref == 'refs/heads/Deploy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: Deploy
+          fetch-depth: 0 # el push necesita la historia para negociar con la copia
+          persist-credentials: false
+
+      - name: Push en avance rápido al main de la copia
+        env:
+          TOKEN: ${{ secrets.TOBAAL123_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Falta el secreto TOBAAL123_TOKEN (ver infra/produccion/README.md)."
+            exit 1
+          fi
+          # La credencial va por cabecera y no en la URL, así que git no la repite en sus mensajes ni en la salida.
+          basico="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          echo "::add-mask::$basico"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic ${basico}" \
+            push https://github.com/tobaal123/FiveQuestions.git HEAD:refs/heads/main
+          echo "Copia al día en $(git rev-parse --short HEAD)."

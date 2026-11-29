@@ -9,7 +9,7 @@ Infraestructura de ViajaTú.
 | [`respaldos/`](respaldos/README.md) | Volcado diario de PostgreSQL, restauración y simulacro probado con P4 cifrada. | [#39](https://github.com/VECTORG99/ViajaTu/issues/39) |
 | [`produccion/`](produccion/README.md), [`compose.produccion.yml`](compose.produccion.yml) | Despliegue desde `main` con Caddy (TLS y HTTP solo para redirigir), secretos en el gestor de la plataforma y verificación desde fuera. | [#40](https://github.com/VECTORG99/ViajaTu/issues/40) |
 
-El MVP corre en contenedores sobre un solo servidor (arc42, sección 7). La plataforma de despliegue se decide en [#37](https://github.com/VECTORG99/ViajaTu/issues/37).
+En producción, el MVP corre en Vercel (web), Render (API) y Neon (base); ver [produccion](produccion/README.md). Compose sirve para desarrollo, e2e y como alternativa en un servidor propio (arc42, sección 7).
 
 ## Entorno local con Docker Compose
 
