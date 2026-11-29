@@ -1,8 +1,8 @@
 # ADR-08 · Perfil anónimo con token en el MVP
 
-- **Estado**: Aceptada (23-oct-2026), decisión del dueño en [#6](https://github.com/VECTORG99/FiveQuestions/issues/6).
+- **Estado**: Aceptada (23-oct-2026), decisión del dueño en [#6](https://github.com/VECTORG99/ViajaTu/issues/6).
 - **Fuente**: arc42 §4, §9 y §11.2.
-- **Issues que la implementan**: [#20](https://github.com/VECTORG99/FiveQuestions/issues/20)
+- **Issues que la implementan**: [#20](https://github.com/VECTORG99/ViajaTu/issues/20)
 
 ## Contexto
 

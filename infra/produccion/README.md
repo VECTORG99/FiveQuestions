@@ -1,9 +1,9 @@
 # Despliegue
 
-Despliegue de FiveQuestions en un solo servidor con Docker Compose y Caddy como proxy inverso con TLS (arc42 §7,
+Despliegue de ViajaTú en un solo servidor con Docker Compose y Caddy como proxy inverso con TLS (arc42 §7,
 RNF-12, #40). Queda listo para la plataforma que elija el dueño
-([#37](https://github.com/VECTORG99/FiveQuestions/issues/37)): mientras no la elija, el MVP no se publica, y desplegar
-requiere su aprobación (HD-FQ-GOV-001).
+([#37](https://github.com/VECTORG99/ViajaTu/issues/37)): mientras no la elija, el MVP no se publica, y desplegar
+requiere su aprobación (HD-VT-GOV-001).
 
 | Archivo | Qué hace |
 |---|---|
@@ -19,7 +19,7 @@ Internet ──80/443──▶ proxy (Caddy) ──▶ web:3000   (red interna d
 
 ## Servidor
 
-- Linux con Docker y Compose 2.24 o superior, y el repositorio clonado (por ejemplo en `/opt/FiveQuestions`).
+- Linux con Docker y Compose 2.24 o superior, y el repositorio clonado (por ejemplo en `/opt/ViajaTu`).
 - El DNS del dominio apunta al servidor, con 80 y 443 abiertos. En el firewall, nada más hacia afuera.
 - Con 80 abierto, Caddy obtiene y renueva solo el certificado de Let's Encrypt, y por ese puerto únicamente redirige a
   HTTPS. Los certificados quedan en el volumen `certificados`.
@@ -27,16 +27,16 @@ Internet ──80/443──▶ proxy (Caddy) ──▶ web:3000   (red interna d
 ## Secretos
 
 `POSTGRES_PASSWORD` y `P4_ENCRYPTION_KEY` viven en el gestor de secretos de la plataforma, nunca en el repositorio
-(HD-FQ-SEC-001). La plataforma los deja en un archivo de entorno fuera del repositorio, solo legible por root (`600`),
+(HD-VT-SEC-001). La plataforma los deja en un archivo de entorno fuera del repositorio, solo legible por root (`600`),
 junto con `POSTGRES_DB`, `POSTGRES_USER` y `DOMINIO`, que no son secretos:
 
 ```bash
-# /etc/fivequestions/entorno, escrito por el gestor de secretos de la plataforma
+# /etc/viajatu/entorno, escrito por el gestor de secretos de la plataforma
 POSTGRES_DB=…
 POSTGRES_USER=…
 POSTGRES_PASSWORD=…
 P4_ENCRYPTION_KEY=…
-DOMINIO=fivequestions.cl
+DOMINIO=viajatu.cl
 ```
 
 Compose interpola esas variables en **cada** orden, también en `exec` y en los respaldos. Por eso todas las órdenes de
@@ -44,7 +44,7 @@ abajo usan la misma `COMPOSE`, que le pasa ese archivo a Compose. `cron` corre c
 podría respaldar:
 
 ```bash
-export COMPOSE="docker compose --env-file /etc/fivequestions/entorno -f compose.yaml -f infra/compose.produccion.yml"
+export COMPOSE="docker compose --env-file /etc/viajatu/entorno -f compose.yaml -f infra/compose.produccion.yml"
 ```
 
 La clave de P4 se respalda aparte de los respaldos de la base ([`../respaldos`](../respaldos/README.md)). Las variables
@@ -53,7 +53,7 @@ del LLM (`LLM_*`) todavía no llegan a la API: se agregan con su adaptador real,
 ## Desplegar
 
 ```bash
-DOMINIO=fivequestions.cl infra/produccion/desplegar.sh
+DOMINIO=viajatu.cl infra/produccion/desplegar.sh
 ```
 
 1. Se niega a desplegar un árbol con cambios sin commitear.
@@ -66,13 +66,13 @@ DOMINIO=fivequestions.cl infra/produccion/desplegar.sh
 En el primer despliegue se carga el catálogo, una sola vez:
 
 ```bash
-$COMPOSE exec -T api fq-catalogo cargar datos/catalogo_valdivia_sernatur.json
+$COMPOSE exec -T api viajatu-catalogo cargar datos/catalogo_valdivia_sernatur.json
 ```
 
 Respaldos diarios con el stack de producción, como en [`../respaldos`](../respaldos/README.md):
 
 ```cron
-17 4 * * * cd /opt/FiveQuestions && COMPOSE="docker compose --env-file /etc/fivequestions/entorno -f compose.yaml -f infra/compose.produccion.yml" RESPALDOS_DIR=/mnt/respaldos/fivequestions infra/respaldos/respaldar.sh >> /var/log/fivequestions-respaldos.log 2>&1
+17 4 * * * cd /opt/ViajaTu && COMPOSE="docker compose --env-file /etc/viajatu/entorno -f compose.yaml -f infra/compose.produccion.yml" RESPALDOS_DIR=/mnt/respaldos/viajatu infra/respaldos/respaldar.sh >> /var/log/viajatu-respaldos.log 2>&1
 ```
 
 Para volver a una versión anterior: `DESPLEGAR_REF=<commit> DOMINIO=… infra/produccion/desplegar.sh`. Solo sirve con
@@ -95,7 +95,7 @@ El flujo completo se prueba con los e2e contra el entorno desplegado, sin levant
 itinerarios de prueba, así que se corren contra staging, o contra producción antes de abrirla al público:
 
 ```bash
-cd apps/web && E2E_MODO=desplegado E2E_BASE_URL=https://fivequestions.cl npm run e2e
+cd apps/web && E2E_MODO=desplegado E2E_BASE_URL=https://viajatu.cl npm run e2e
 ```
 
 ## Ensayo local

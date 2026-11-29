@@ -1,8 +1,8 @@
 # ADR-02 · Motor de recomendación híbrido bajo un validador
 
-- **Estado**: Aceptada (23-oct-2026), decisión del dueño en [#6](https://github.com/VECTORG99/FiveQuestions/issues/6).
+- **Estado**: Aceptada (23-oct-2026), decisión del dueño en [#6](https://github.com/VECTORG99/ViajaTu/issues/6).
 - **Fuente**: arc42 §1.2, §4 («Dónde está la IA»), §5.2, §6.2 y §8.3.
-- **Issues que la implementan**: [#24](https://github.com/VECTORG99/FiveQuestions/issues/24), [#25](https://github.com/VECTORG99/FiveQuestions/issues/25), [#26](https://github.com/VECTORG99/FiveQuestions/issues/26), [#27](https://github.com/VECTORG99/FiveQuestions/issues/27), [#28](https://github.com/VECTORG99/FiveQuestions/issues/28), [#29](https://github.com/VECTORG99/FiveQuestions/issues/29)
+- **Issues que la implementan**: [#24](https://github.com/VECTORG99/ViajaTu/issues/24), [#25](https://github.com/VECTORG99/ViajaTu/issues/25), [#26](https://github.com/VECTORG99/ViajaTu/issues/26), [#27](https://github.com/VECTORG99/ViajaTu/issues/27), [#28](https://github.com/VECTORG99/ViajaTu/issues/28), [#29](https://github.com/VECTORG99/ViajaTu/issues/29)
 
 ## Contexto
 

@@ -1,15 +1,15 @@
 # infra
 
-Infraestructura de FiveQuestions.
+Infraestructura de ViajaTú.
 
 | Ruta | Contenido | Issue |
 |---|---|---|
-| `github/` | Configuración del repositorio como código: etiquetas, milestones y protección de `main`, aplicadas con `gh`. | [#4](https://github.com/VECTORG99/FiveQuestions/issues/4) |
-| [`../compose.yaml`](../compose.yaml) | Docker Compose con `web`, `api` y `db` para el entorno local. Está en la raíz para que `docker compose up` funcione sin opciones. | [#9](https://github.com/VECTORG99/FiveQuestions/issues/9) |
-| [`respaldos/`](respaldos/README.md) | Volcado diario de PostgreSQL, restauración y simulacro probado con P4 cifrada. | [#39](https://github.com/VECTORG99/FiveQuestions/issues/39) |
-| [`produccion/`](produccion/README.md), [`compose.produccion.yml`](compose.produccion.yml) | Despliegue desde `main` con Caddy (TLS y HTTP solo para redirigir), secretos en el gestor de la plataforma y verificación desde fuera. | [#40](https://github.com/VECTORG99/FiveQuestions/issues/40) |
+| `github/` | Configuración del repositorio como código: etiquetas, milestones y protección de `main`, aplicadas con `gh`. | [#4](https://github.com/VECTORG99/ViajaTu/issues/4) |
+| [`../compose.yaml`](../compose.yaml) | Docker Compose con `web`, `api` y `db` para el entorno local. Está en la raíz para que `docker compose up` funcione sin opciones. | [#9](https://github.com/VECTORG99/ViajaTu/issues/9) |
+| [`respaldos/`](respaldos/README.md) | Volcado diario de PostgreSQL, restauración y simulacro probado con P4 cifrada. | [#39](https://github.com/VECTORG99/ViajaTu/issues/39) |
+| [`produccion/`](produccion/README.md), [`compose.produccion.yml`](compose.produccion.yml) | Despliegue desde `main` con Caddy (TLS y HTTP solo para redirigir), secretos en el gestor de la plataforma y verificación desde fuera. | [#40](https://github.com/VECTORG99/ViajaTu/issues/40) |
 
-El MVP corre en contenedores sobre un solo servidor (arc42, sección 7). La plataforma de despliegue se decide en [#37](https://github.com/VECTORG99/FiveQuestions/issues/37).
+El MVP corre en contenedores sobre un solo servidor (arc42, sección 7). La plataforma de despliegue se decide en [#37](https://github.com/VECTORG99/ViajaTu/issues/37).
 
 ## Entorno local con Docker Compose
 

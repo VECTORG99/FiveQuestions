@@ -1,8 +1,8 @@
 # ADR-03 · P4 cifrada a nivel de campo y nunca enviada a un LLM
 
-- **Estado**: Aceptada (23-oct-2026), decisión del dueño en [#6](https://github.com/VECTORG99/FiveQuestions/issues/6).
+- **Estado**: Aceptada (23-oct-2026), decisión del dueño en [#6](https://github.com/VECTORG99/ViajaTu/issues/6).
 - **Fuente**: arc42 §1.2, §2, §4 y §8.2.
-- **Issues que la implementan**: [#21](https://github.com/VECTORG99/FiveQuestions/issues/21), [#17](https://github.com/VECTORG99/FiveQuestions/issues/17)
+- **Issues que la implementan**: [#21](https://github.com/VECTORG99/ViajaTu/issues/21), [#17](https://github.com/VECTORG99/ViajaTu/issues/17)
 
 ## Contexto
 
