@@ -95,6 +95,11 @@
   margin-top: var(--espacio-4);
 }
 
+/* Los alérgenos son palabras cortas: caben de a dos también en el teléfono. */
+.alergenos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .opcion {
   display: flex;
   gap: var(--espacio-3);

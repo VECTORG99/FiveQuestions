@@ -104,9 +104,7 @@ export function Pregunta(props: PropiedadesDePregunta) {
           {pregunta.aviso ? <p className={ui.aviso}>{pregunta.aviso}</p> : null}
           <div
             className={estilos.opciones}
-            style={
-{ "--columnas-escritorio": columnasEscritorio } as CSSProperties
-            }
+            style={{ "--columnas-escritorio": columnasEscritorio } as CSSProperties}
           >
             {pregunta.alternativas.map((alternativa, posicion) => {
               const simbolo = icono(paso, alternativa.id, posicion);
@@ -138,7 +136,7 @@ export function Pregunta(props: PropiedadesDePregunta) {
           <fieldset className={estilos.complemento}>
             <legend className={estilos.subtitulo}>{complemento.titulo}</legend>
             <p className={estilos.ayuda}>{complemento.ayuda}</p>
-            <div className={estilos.opciones} style={{ "--columnas-escritorio": 3 } as CSSProperties}>
+            <div className={`${estilos.opciones} ${estilos.alergenos}`} style={{ "--columnas-escritorio": 3 } as CSSProperties}>
               {complemento.alternativas
                 .filter((a) => esAlergeno(a.id))
                 .map((alternativa) => (

@@ -37,9 +37,23 @@ test("en el teléfono cada alternativa ocupa su fila y el radio no se sale de la
   await page.getByRole("link", { name: "Empezar" }).click();
   for (const { titulo, eleccion } of PREGUNTAS) {
     await revisarAlternativas(page, titulo);
+    if (titulo === PREGUNTAS[0]?.titulo) {
+      // La duración muestra sus alternativas con letra, de la A a la E.
+      await expect(page.getByRole("group", { name: titulo }).locator("label > span[aria-hidden='true']")).toHaveText([
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+      ]);
+    }
     await page.getByText(eleccion, { exact: true }).first().click();
-    const consentimiento = page.getByText("Acepto que ViajaTú");
-    if (await consentimiento.isVisible()) await consentimiento.click(); // P4 pide consentimiento con cualquier respuesta
+    if (titulo === "¿Alguien del grupo necesita cuidados de salud?") {
+      // P4 pide el consentimiento con cualquier respuesta.
+      const consentimiento = page.getByText("Acepto que ViajaTú");
+      await expect(consentimiento).toBeVisible();
+      await consentimiento.click();
+    }
     await page.locator('form button[type="submit"]').click(); // «Continuar», o «Ver resumen» en la última
   }
   await expect(page.getByRole("heading", { name: "Revisa tus respuestas" })).toBeVisible();
