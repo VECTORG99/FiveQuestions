@@ -1,9 +1,40 @@
 # Despliegue
 
-Despliegue de ViajaTú en un solo servidor con Docker Compose y Caddy como proxy inverso con TLS (arc42 §7,
-RNF-12, #40). Queda listo para la plataforma que elija el dueño
-([#37](https://github.com/VECTORG99/ViajaTu/issues/37)): mientras no la elija, el MVP no se publica, y desplegar
-requiere su aprobación (HD-VT-GOV-001).
+## Producción actual: Render, Vercel y Neon
+
+El dueño publicó el MVP en plataformas administradas (#94):
+
+| Pieza | Plataforma | Dirección |
+|---|---|---|
+| Web (Next.js) | Vercel, proyecto `viajatu`, raíz `apps/web` | <https://viajatu.vercel.app> (también `five-questions-one.vercel.app`) |
+| API (FastAPI) | Render, Web Service con Docker (`apps/api/Dockerfile`) | <https://fivequestions.onrender.com> |
+| Base (PostgreSQL) | Neon | Solo la API la usa, por `DATABASE_URL` |
+
+Render y Vercel despliegan desde **`tobaal123/FiveQuestions`, rama `main`**, otra cuenta del dueño donde están
+instaladas sus apps de GitHub. El desarrollo sigue en este repositorio, así que el camino a producción es:
+
+1. Mergear en `main` con el ciclo de siempre.
+2. Avanzar `Deploy` hasta `main`. Avanzar `Deploy` es desplegar, así que requiere la aprobación del dueño
+   (HD-VT-GOV-001).
+3. El workflow [`copia-produccion.yml`](../../.github/workflows/copia-produccion.yml) copia ese commit al `main` de
+   la copia, en avance rápido y sin forzar. Render y Vercel lo despliegan solos.
+
+El workflow usa el secreto de Actions `TOBAAL123_TOKEN`. Para crearlo:
+
+1. Con la cuenta **tobaal123**, crea un token fine-grained en GitHub → Settings → Developer settings → Personal
+   access tokens → Fine-grained tokens. Limítalo al repositorio `tobaal123/FiveQuestions`, con
+   **Contents: Read and write** y un vencimiento razonable.
+2. Guárdalo en este repositorio en Settings → Secrets and variables → Actions → New repository secret, con el
+   nombre `TOBAAL123_TOKEN`.
+
+Las variables de la API (`DATABASE_URL`, `P4_ENCRYPTION_KEY` y `API_CORS_ORIGINS` con las dos direcciones de la
+web) viven en Render, y `NEXT_PUBLIC_API_URL` vive en Vercel. Ninguna va en el repositorio (HD-VT-SEC-001).
+
+## Servidor propio con Docker Compose
+
+Alternativa: ViajaTú en un solo servidor con Docker Compose y Caddy como proxy inverso con TLS (arc42 §7, RNF-12,
+#40). Queda probado y documentado aquí por si se deja de usar Render y Vercel, y desplegar requiere la aprobación
+del dueño (HD-VT-GOV-001).
 
 | Archivo | Qué hace |
 |---|---|
