@@ -78,7 +78,7 @@ class Personas(StrEnum):
 
 
 class Presupuesto(StrEnum):
-    """Alternativas de P2, «¿Cuánto quieren gastar en total?»: todo el grupo, sin el viaje hasta Valdivia."""
+    """Alternativas de P2, el presupuesto estimativo: todo el grupo, sin el viaje hasta Valdivia."""
 
     HASTA_150000 = "hasta-150000"
     DE_150000_A_400000 = "150000-a-400000"

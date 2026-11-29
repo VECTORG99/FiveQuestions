@@ -31,7 +31,7 @@ export const PREGUNTAS: PreguntaSalida[] = [
   {
     id: "p2",
     etiqueta: "Pregunta 2 de 5",
-    titulo: "¿Cuánto quieren gastar en total?",
+    titulo: "¿Cuál es el presupuesto estimativo con el cual cuentas?",
     ayuda: "Para todo el grupo y todos los días, sin contar el viaje hasta Valdivia.",
     alternativas: alternativas([["150000-a-400000", "Entre $150.000 y $400.000"]]),
   },

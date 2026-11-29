@@ -22,7 +22,7 @@ PROTOTIPO = {
         ["Solo yo", "Dos personas", "De 3 a 5 personas", "6 o más"],
     ),
     "p2": (
-        "¿Cuánto quieren gastar en total?",
+        "¿Cuál es el presupuesto estimativo con el cual cuentas?",
         "Para todo el grupo y todos los días, sin contar el viaje hasta Valdivia.",
         ["Hasta $150.000", "Entre $150.000 y $400.000", "Entre $400.000 y $800.000", "Más de $800.000"],
     ),
