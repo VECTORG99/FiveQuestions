@@ -8,19 +8,19 @@ import { ALERGENOS, ALERGIA, faltaEn, requiereConsentimiento, type Paso, type Re
 import estilos from "./Pregunta.module.css";
 import ui from "./ui.module.css";
 
-// Columnas en móvil y en escritorio, como en el prototipo (páginas 3 a 8 y 15 a 20).
-const COLUMNAS: Record<Paso, [number, number]> = {
-  duracion: [3, 5],
-  p1: [2, 2],
-  p2: [1, 2],
-  p3: [2, 2],
-  p4: [1, 1],
-  p5: [2, 3],
+// Columnas en escritorio, como en el prototipo (páginas 15 a 20). En el teléfono va una alternativa por fila (#92).
+const COLUMNAS_ESCRITORIO: Record<Paso, number> = {
+  duracion: 5,
+  p1: 2,
+  p2: 2,
+  p3: 2,
+  p4: 1,
+  p5: 3,
 };
 
-/** El símbolo del ícono, según el id de la alternativa: `$` a más presupuesto, y el número de días. */
-function icono(paso: Paso, id: string): string | null {
-  if (paso === "duracion") return id.split("-")[0] ?? null;
+/** El símbolo del ícono: la letra de la alternativa en la duración (#92) y `$` a más presupuesto. */
+function icono(paso: Paso, id: string, posicion: number): string | null {
+  if (paso === "duracion") return String.fromCharCode(65 + posicion);
   if (paso === "p2")
     return "$".repeat(["hasta-150000", "150000-a-400000", "400000-a-800000", "mas-de-800000"].indexOf(id) + 1);
   return null;
@@ -54,7 +54,7 @@ export function Pregunta(props: PropiedadesDePregunta) {
   const falta = faltaEn(respuestas, paso);
   const elegida = pregunta.alternativas.find((a) => a.id === respuestas[paso]);
   const complemento = paso === "p4" && respuestas.p4 === ALERGIA ? elegida?.complemento : null;
-  const [columnas, columnasEscritorio] = COLUMNAS[paso];
+  const columnasEscritorio = COLUMNAS_ESCRITORIO[paso];
 
   useEffect(() => {
     titulo.current?.focus(); // al cambiar de paso, el lector de pantalla parte por la pregunta
@@ -104,15 +104,10 @@ export function Pregunta(props: PropiedadesDePregunta) {
           {pregunta.aviso ? <p className={ui.aviso}>{pregunta.aviso}</p> : null}
           <div
             className={estilos.opciones}
-            style={
-              {
-                "--columnas": columnas,
-                "--columnas-escritorio": columnasEscritorio,
-              } as CSSProperties
-            }
+            style={{ "--columnas-escritorio": columnasEscritorio } as CSSProperties}
           >
-            {pregunta.alternativas.map((alternativa) => {
-              const simbolo = icono(paso, alternativa.id);
+            {pregunta.alternativas.map((alternativa, posicion) => {
+              const simbolo = icono(paso, alternativa.id, posicion);
               return (
                 <label key={alternativa.id} className={estilos.opcion}>
                   {simbolo ? (
@@ -141,7 +136,7 @@ export function Pregunta(props: PropiedadesDePregunta) {
           <fieldset className={estilos.complemento}>
             <legend className={estilos.subtitulo}>{complemento.titulo}</legend>
             <p className={estilos.ayuda}>{complemento.ayuda}</p>
-            <div className={estilos.opciones} style={{ "--columnas": 2, "--columnas-escritorio": 3 } as CSSProperties}>
+            <div className={`${estilos.opciones} ${estilos.alergenos}`} style={{ "--columnas-escritorio": 3 } as CSSProperties}>
               {complemento.alternativas
                 .filter((a) => esAlergeno(a.id))
                 .map((alternativa) => (

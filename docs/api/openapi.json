@@ -664,7 +664,7 @@
         "type": "object"
       },
       "Presupuesto": {
-        "description": "Alternativas de P2, «¿Cuánto quieren gastar en total?»: todo el grupo, sin el viaje hasta Valdivia.",
+        "description": "Alternativas de P2, el presupuesto estimativo: todo el grupo, sin el viaje hasta Valdivia.",
         "enum": [
           "hasta-150000",
           "150000-a-400000",

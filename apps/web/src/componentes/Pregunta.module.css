@@ -87,11 +87,17 @@
   color: var(--color-texto-secundario);
 }
 
+/* En el teléfono, una alternativa por fila (#92); las columnas del prototipo quedan para el escritorio. */
 .opciones {
   display: grid;
-  grid-template-columns: repeat(var(--columnas, 1), minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espacio-3);
   margin-top: var(--espacio-4);
+}
+
+/* Los alérgenos son palabras cortas: caben de a dos también en el teléfono. */
+.alergenos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .opcion {
@@ -126,6 +132,7 @@
 .textos {
   display: grid;
   flex: 1;
+  min-width: 0;
   gap: var(--espacio-1);
 }
 

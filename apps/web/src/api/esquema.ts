@@ -161,7 +161,7 @@ export interface PreguntaSalida {
   titulo: string;
 }
 
-/** Alternativas de P2, «¿Cuánto quieren gastar en total?»: todo el grupo, sin el viaje hasta Valdivia. */
+/** Alternativas de P2, el presupuesto estimativo: todo el grupo, sin el viaje hasta Valdivia. */
 export type Presupuesto = "hasta-150000" | "150000-a-400000" | "400000-a-800000" | "mas-de-800000";
 
 export interface RespuestaError {

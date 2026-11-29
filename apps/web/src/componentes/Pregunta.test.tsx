@@ -139,4 +139,36 @@ describe("pregunta del cuestionario", () => {
     fireEvent.click(screen.getByRole("button", { name: "Volver" }));
     expect(props.onVolver).toHaveBeenCalledOnce();
   });
+
+  it("en la duración muestra las alternativas con letra y los radios conservan su nombre (#92)", () => {
+    const textos = ["1 día", "2 días", "3 días", "4 días", "5+ días"];
+    const ids = ["1-dia", "2-dias", "3-dias", "4-dias", "5-o-mas-dias"];
+    const duracion: PreguntaSalida = {
+      id: "duracion",
+      etiqueta: "Antes de empezar",
+      titulo: "¿Cuántos días vas a estar en Valdivia?",
+      ayuda: "Así sabemos cuántos días planificar.",
+      alternativas: ids.map((id, i) => ({ id, texto: textos[i] ?? id })),
+    };
+
+    const { container } = render(
+      <Pregunta
+        pregunta={duracion}
+        paso="duracion"
+        numero={null}
+        total={5}
+        respuestas={SIN_RESPUESTAS}
+        textoContinuar="Continuar"
+        onResponder={vi.fn()}
+        onAlergenos={vi.fn()}
+        onConsentimiento={vi.fn()}
+        onContinuar={vi.fn()}
+        onVolver={vi.fn()}
+      />,
+    );
+
+    const letras = [...container.querySelectorAll("label > span[aria-hidden='true']")].map((s) => s.textContent);
+    expect(letras).toEqual(["A", "B", "C", "D", "E"]);
+    for (const texto of textos) expect(screen.getByRole("radio", { name: texto })).toBeInTheDocument();
+  });
 });
