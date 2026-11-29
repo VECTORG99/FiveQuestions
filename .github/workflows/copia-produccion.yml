@@ -3,13 +3,13 @@
 # rápido y sin forzar: si las historias divergen, falla y no pisa nada.
 #
 # Requiere el secreto de Actions TOBAAL123_TOKEN: un token fine-grained de tobaal123, solo para ese repositorio y
-# con permiso Contents: Read and write. Nunca va en el repositorio (HD-VT-SEC-001).
+# con permisos Contents y Workflows: Read and write (la copia lleva .github/workflows). Nunca va en el repositorio
+# (HD-VT-SEC-001). Solo corre por un push a Deploy: sin ejecución manual, ninguna otra rama usa el token.
 name: Copia a producción
 
 on:
   push:
     branches: [Deploy]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,6 +21,7 @@ concurrency:
 jobs:
   copiar:
     name: Copiar Deploy a tobaal123/FiveQuestions
+    if: github.ref == 'refs/heads/Deploy'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -38,6 +39,9 @@ jobs:
             echo "::error::Falta el secreto TOBAAL123_TOKEN (ver infra/produccion/README.md)."
             exit 1
           fi
-          echo "::add-mask::$TOKEN"
-          git push "https://x-access-token:${TOKEN}@github.com/tobaal123/FiveQuestions.git" HEAD:refs/heads/main
+          # La credencial va por cabecera y no en la URL, así que git no la repite en sus mensajes ni en la salida.
+          basico="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          echo "::add-mask::$basico"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic ${basico}" \
+            push https://github.com/tobaal123/FiveQuestions.git HEAD:refs/heads/main
           echo "Copia al día en $(git rev-parse --short HEAD)."

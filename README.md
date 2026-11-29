@@ -2,7 +2,7 @@
 
 Tu viaje a Valdivia en 5 preguntas. El turista indica cuántos días se queda y responde 5 preguntas de alternativas; recibe un itinerario por día que respeta su presupuesto, el tamaño de su grupo y su salud, con el «por qué» de cada recomendación.
 
-> **Estado**: MVP funcional de punta a punta, con APIs reales y probadas: cuestionario, perfil, motor, itinerario con mapa, errores claros, respaldos y despliegue listos. El despliegue se publica cuando el dueño elija plataforma ([#37](https://github.com/VECTORG99/ViajaTu/issues/37)). El plan está en los [milestones](https://github.com/VECTORG99/ViajaTu/milestones) F0 a F7.
+> **Estado**: MVP funcional de punta a punta, con APIs reales y probadas: cuestionario, perfil, motor, itinerario con mapa, errores claros, respaldos y despliegue listos. Publicado en <https://viajatu.vercel.app>, con la API en Render y la base en Neon ([infra/produccion](infra/produccion/README.md)). El plan está en los [milestones](https://github.com/VECTORG99/ViajaTu/milestones) F0 a F7.
 
 ## Alcance del MVP
 

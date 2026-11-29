@@ -14,8 +14,8 @@ Render y Vercel despliegan desde **`tobaal123/FiveQuestions`, rama `main`**, otr
 instaladas sus apps de GitHub. El desarrollo sigue en este repositorio, así que el camino a producción es:
 
 1. Mergear en `main` con el ciclo de siempre.
-2. Avanzar `Deploy` hasta `main`. Avanzar `Deploy` es desplegar, así que requiere la aprobación del dueño
-   (HD-VT-GOV-001).
+2. Avanzar `Deploy` hasta `main` en avance rápido, con `git push origin main:Deploy`. Avanzar `Deploy` es
+   desplegar, así que requiere la aprobación del dueño (HD-VT-GOV-001).
 3. El workflow [`copia-produccion.yml`](../../.github/workflows/copia-produccion.yml) copia ese commit al `main` de
    la copia, en avance rápido y sin forzar. Render y Vercel lo despliegan solos.
 
@@ -23,7 +23,8 @@ El workflow usa el secreto de Actions `TOBAAL123_TOKEN`. Para crearlo:
 
 1. Con la cuenta **tobaal123**, crea un token fine-grained en GitHub → Settings → Developer settings → Personal
    access tokens → Fine-grained tokens. Limítalo al repositorio `tobaal123/FiveQuestions`, con
-   **Contents: Read and write** y un vencimiento razonable.
+   **Contents: Read and write** y **Workflows: Read and write**, y un vencimiento razonable. Workflows hace falta
+   porque cada copia lleva también los archivos de `.github/workflows`, y sin ese permiso GitHub rechaza el push.
 2. Guárdalo en este repositorio en Settings → Secrets and variables → Actions → New repository secret, con el
    nombre `TOBAAL123_TOKEN`.
 
@@ -148,4 +149,4 @@ navegador no conoce esa CA.
 - Solo el proxy publicaba puertos (80 y 443). `respaldar.sh`, con `COMPOSE` apuntando al stack de producción, dejó su
   respaldo con permisos `600`.
 - `DESPLEGAR_REF` hacia un commit sin este despliegue se rechazó antes del checkout, y el servidor quedó en su commit.
-- Pendiente con la plataforma de #37: repetir lo mismo con el dominio real y su certificado de Let's Encrypt.
+- Si se pasa a un servidor propio: repetir lo mismo con el dominio real y su certificado de Let's Encrypt.
